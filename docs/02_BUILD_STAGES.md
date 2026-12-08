@@ -92,6 +92,19 @@ trustledger/
 - Privacy masking (T5): one `mask_name()` / `mask_phone()` helper used by every public template.
 **Done when:** coordinator posts need → admin approves → ledger shows 2 entries and Verify is green; admin who created a case cannot approve it.
 
+**As built (Stage 2, done Tue 8 Dec)**
+- `app/core/ledger/service.py`: `append(event, col=, ref_id=, case_code=, facts=, extra=, actor=)` and `verify()`.
+  - Hash rule as built: `SHA256(prev_hash | seq | event | canonical_json({col, ref_id, case_code, facts, extra}) | actor | at)`, genesis = 64 zeros.
+  - `facts` = fields of the live record that must never change after the event (e.g. a case's `cap`, a donation's `amount`). `verify()` re-reads the live record and compares, so a direct MongoDB edit breaks at that entry. `extra` is hashed but not compared. Never put full beneficiary names/phones in facts or extra (the ledger is public).
+  - `verify()` also checks every case's `raised`/`spent` equals the sum of its paid donations/purchases. Returns `{ok, checked, broken_at, reason, problems[], head}`.
+- `app/core/cases/`: `models.py` (Pydantic `NeedIn`, 10-digit phone check), `service.py` (state machine: `create`, `approve` with cap ≤ estimate + 10%, `reject` with reason; separation of duties blocks approving/rejecting your own need and logs `case.self_approval_blocked`), `router.py`.
+- Pages: `/coordinator` (post-a-need form with item rows, live estimate, "Use my location"; list of my needs), `/admin` (pending queue with Approve + cap / Reject + reason; all cases table), `/needs` (public approved needs with progress bars), `/case/{code}` (public case page, beneficiary masked, case ledger entries; pending/rejected cases hidden from the public), `/ledger` (public ledger table + "Verify ledger" button showing green INTACT or red TAMPERING DETECTED AT ENTRY #n), JSON: `/api/ledger`, `/api/ledger/verify`, `/api/cases`.
+- Admins can also post needs (so separation of duties can be demoed with `admin@demo.org` + `admin2@demo.org`).
+- `app/core/web.go(path, msg=, err=)`: redirect with a safely encoded message.
+- Templates added: `_state.html` (state pill + progress macros), `coordinator.html`, `admin.html`, `needs.html`, `case.html`, `ledger.html`. Page slots available to add-ons: `home`, `nav_right`, `admin_top`, `admin_bottom`, `coordinator_side`, `case_main`, `case_side`.
+- Tests: `tests/core/test_cases_ledger.py` (post/approve, self-approval blocked, cap limit, reject, validation, masking, tamper detection).
+- **Check it:** log in as `coord@demo.org`, post a need; log in as `admin@demo.org`, approve it; open `/ledger` and press Verify → green. Tamper demo: in MongoDB Compass change the case's `cap`, press Verify → red at entry #2.
+
 ## Stage 3 — Razorpay test donations  [P0]
 **Build**
 - `services/payments.py`: `create_order(case, amount)` (rejects if amount > cap − raised), `verify_signature(order_id, payment_id, signature)`.

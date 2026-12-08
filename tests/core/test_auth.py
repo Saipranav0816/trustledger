@@ -41,3 +41,13 @@ def test_masking():
     from app.core.privacy import mask_name, mask_phone
     assert mask_name("Ramesh Kumar") == "R*** K***"
     assert mask_phone("9876543221") == "98******21"
+
+
+def test_login_returns_to_next_page(client):
+    r = client.post("/login", data={"email": "admin@demo.org", "password": "demo1234", "next": "/ledger"},
+                    follow_redirects=False)
+    assert r.headers["location"] == "/ledger"
+    client.cookies.clear()
+    r = client.post("/login", data={"email": "admin@demo.org", "password": "demo1234", "next": "//evil.com"},
+                    follow_redirects=False)
+    assert r.headers["location"] == "/admin"

@@ -93,3 +93,14 @@ def render(request, name: str, ctx: dict | None = None, status_code: int = 200):
     ctx["request"] = request
     ctx["slot"] = lambda slot_name, **kw: _slot(request, slot_name, **kw)
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
+
+
+def go(path: str, msg: str | None = None, err: str | None = None):
+    """Redirect after a form post, carrying a message safely in the query string."""
+    from urllib.parse import urlencode
+
+    from fastapi.responses import RedirectResponse
+
+    q = {k: v for k, v in (("msg", msg), ("err", err)) if v}
+    sep = "&" if "?" in path else "?"
+    return RedirectResponse(path + (sep + urlencode(q) if q else ""), status_code=303)

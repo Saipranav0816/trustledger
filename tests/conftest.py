@@ -25,6 +25,12 @@ def client():
         yield c
 
 
+def loc(r):
+    """Decoded redirect location (messages are URL-encoded)."""
+    from urllib.parse import unquote_plus
+    return unquote_plus(r.headers["location"])
+
+
 def login(client, email, password="demo1234"):
     r = client.post("/login", data={"email": email, "password": password}, follow_redirects=False)
     assert r.status_code == 303, r.text
@@ -40,3 +46,31 @@ def as_role(client):
         login(client, email)
         return client
     return _as
+
+
+NEED_FORM = {
+    "title": "School kit for 2 children", "description": "Bags, books, uniforms",
+    "ben_name": "Ramesh Kumar", "ben_phone": "9876543221", "ben_village": "Hosahalli",
+    "item_name": ["School bag", "Notebook set"], "item_qty": ["2", "2"], "item_cost": ["500", "250"],
+    "lat": "12.9716", "lng": "77.5946",
+}
+
+
+def post_need(client, **over):
+    data = {**NEED_FORM, **over}
+    r = client.post("/needs/new", data=data, follow_redirects=False)
+    assert r.status_code == 303, r.text
+    from app.db import get_db
+    return get_db().cases.find_one(sort=[("_id", -1)])
+
+
+@pytest.fixture()
+def approved_case(as_role):
+    """A case posted by the coordinator and approved by admin (cap = estimate 1500)."""
+    c = as_role("coordinator")
+    case = post_need(c)
+    c = as_role("admin")
+    r = c.post(f"/admin/cases/{case['_id']}/approve", data={"cap": "1500"}, follow_redirects=False)
+    assert "Approved" in loc(r), loc(r)
+    from app.db import get_db
+    return get_db().cases.find_one({"_id": case["_id"]})

@@ -1,0 +1,8 @@
+{% macro state_pill(state, labels) -%}
+<span class="pill {{ 'ok' if state == 'CLOSED' else ('bad' if state == 'REJECTED' else '') }}">{{ labels[state] }}</span>
+{%- endmacro %}
+{% macro progress(case) -%}
+{% set cap = case.cap or 0 %}{% set pct = (100 * case.raised / cap) | round | int if cap else 0 %}
+<div class="border border-black h-3 w-full"><div class="bg-black h-full" style="width: {{ [pct,100]|min }}%"></div></div>
+<div class="text-xs mt-1">{{ case.raised|rupees }} raised of {{ cap|rupees }} cap · {{ case.spent|rupees }} spent</div>
+{%- endmacro %}

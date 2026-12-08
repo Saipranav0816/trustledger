@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% from "_state.html" import state_pill %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black mb-4">Admin desk</h1>
+{{ slot('admin_top', user=user) }}
+<h2 class="text-xl font-black mb-2">Step 2 · Needs waiting for approval</h2>
+<table class="audit mb-8">
+  <tr><th>Code</th><th>Need</th><th>Items</th><th>Estimate</th><th>Posted by</th><th>Decision</th></tr>
+  {% for c in pending %}
+  <tr>
+    <td class="hash"><a class="underline" href="/case/{{ c.code }}">{{ c.code }}</a></td>
+    <td><b>{{ c.title }}</b><div class="text-xs">{{ c.beneficiary.name }} · {{ c.beneficiary.village }}</div></td>
+    <td class="text-xs">{% for i in c['items'] %}{{ i.qty }} × {{ i.name }} @ {{ i.unit_cost|rupees }}<br>{% endfor %}</td>
+    <td>{{ c.estimate|rupees }}</td>
+    <td>{{ c.created_by_name }}</td>
+    <td class="space-y-2">
+      {% if c.created_by == user.id %}<span class="text-xs bad">You posted this. Another admin must review it.</span>{% endif %}
+      <form method="post" action="/admin/cases/{{ c.id }}/approve" class="flex gap-1">
+        <input class="input w-28" type="number" name="cap" value="{{ c.estimate }}" min="1"><button class="btn">Approve</button>
+      </form>
+      <form method="post" action="/admin/cases/{{ c.id }}/reject" class="flex gap-1">
+        <input class="input" name="reason" placeholder="Reason"><button class="btn-ghost">Reject</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="6">Nothing waiting.</td></tr>{% endfor %}
+</table>
+{% block admin_sections %}{% endblock %}
+<h2 class="text-xl font-black mb-2">All cases</h2>
+<table class="audit">
+  <tr><th>Code</th><th>Need</th><th>Cap</th><th>Raised</th><th>Spent</th><th>State</th></tr>
+  {% for c in all_cases %}
+  <tr><td class="hash"><a class="underline" href="/case/{{ c.code }}">{{ c.code }}</a></td><td>{{ c.title }}</td><td>{{ c.cap|rupees if c.cap else '—' }}</td>
+      <td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td><td>{{ state_pill(c.state, labels) }}</td></tr>
+  {% endfor %}
+</table>
+{{ slot('admin_bottom', user=user) }}
+{% endblock %}

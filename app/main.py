@@ -65,14 +65,17 @@ def _core_nav():
         return
     _nav_done = True
     register_nav("Needs", "/needs", ("public",))
-    register_nav("Post a need", "/coordinator", ("coordinator",))
+    register_nav("Post a need", "/coordinator", ("coordinator", "admin"))
     register_nav("Admin", "/admin", ("admin",))
+    register_nav("Ledger", "/ledger", ("public",))
 
 
 def _core_routers():
     """Routers added stage by stage."""
-    routers = []
-    return routers
+    from app.core.cases.router import router as cases_router
+    from app.core.ledger.router import router as ledger_router
+
+    return [cases_router, ledger_router]
 
 
 app = create_app()

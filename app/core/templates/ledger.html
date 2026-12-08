@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Ledger{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black">Public ledger</h1>
+<p class="mb-4">Every action is chained to the one before it with SHA-256. Change one number anywhere and verification breaks at that exact entry.</p>
+<div class="flex flex-wrap gap-3 items-center mb-4">
+  <a class="btn" href="/ledger?verify=1">Verify ledger</a>
+  <a class="btn-ghost" href="/api/ledger/verify">Raw JSON</a>
+</div>
+{% if result %}
+  {% if result.ok %}
+  <div class="border-4 p-4 mb-4 ok" style="border-color:#15803d"><div class="text-2xl font-black">✓ LEDGER INTACT</div>
+    {{ result.checked }} entries checked; every hash, link and recorded amount matches the live records.<div class="hash text-xs mt-1">Head: {{ result.head }}</div></div>
+  {% else %}
+  <div class="border-4 p-4 mb-4 bad" style="border-color:#b91c1c"><div class="text-2xl font-black">✗ TAMPERING DETECTED{% if result.broken_at %} AT ENTRY #{{ result.broken_at }}{% endif %}</div>
+    <ul class="list-disc ml-5 mt-2">{% for p in result.problems %}<li>{% if p.seq %}<b>#{{ p.seq }}</b> {% endif %}{{ p.reason }}</li>{% endfor %}</ul></div>
+  {% endif %}
+{% endif %}
+<table class="audit text-xs">
+  <tr><th>#</th><th>Event</th><th>Need</th><th>Recorded facts</th><th>By</th><th>When</th><th>Prev hash → Hash</th></tr>
+  {% for e in rows %}
+  <tr class="{{ 'bad' if result and not result.ok and result.problems|selectattr('seq','equalto',e.seq)|list }}">
+    <td>{{ e.seq }}</td><td class="font-semibold">{{ e.event }}</td>
+    <td class="hash">{% if e.case_code %}<a class="underline" href="/case/{{ e.case_code }}">{{ e.case_code }}</a>{% endif %}</td>
+    <td class="hash">{% for k, v in e.facts.items() %}{{ k }}={{ v }}<br>{% endfor %}{% for k, v in e.extra.items() %}<span class="opacity-60">{{ k }}={{ v }}</span><br>{% endfor %}</td>
+    <td>{{ e.actor }}</td><td>{{ e.at|ist }}</td>
+    <td class="hash">{{ e.prev_hash[:10] }}… → <b>{{ e.hash[:10] }}…</b></td>
+  </tr>
+  {% else %}<tr><td colspan="7">The ledger is empty.</td></tr>{% endfor %}
+</table>
+<div class="mt-3 flex gap-3">{% if page > 1 %}<a class="underline" href="/ledger?page={{ page-1 }}">Newer</a>{% endif %}{% if rows|length == 100 %}<a class="underline" href="/ledger?page={{ page+1 }}">Older</a>{% endif %}</div>
+{% endblock %}

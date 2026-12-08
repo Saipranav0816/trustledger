@@ -10,8 +10,13 @@ router = APIRouter()
 HOME_BY_ROLE = {"admin": "/admin", "coordinator": "/coordinator", "donor": "/needs"}
 
 
-def _login_response(user: dict) -> RedirectResponse:
-    resp = RedirectResponse(HOME_BY_ROLE.get(user["role"], "/"), status_code=303)
+def _safe_next(nxt: str) -> str:
+    # only allow local paths, never another site
+    return nxt if nxt.startswith("/") and not nxt.startswith("//") and "\\" not in nxt else ""
+
+
+def _login_response(user: dict, nxt: str = "") -> RedirectResponse:
+    resp = RedirectResponse(_safe_next(nxt) or HOME_BY_ROLE.get(user["role"], "/"), status_code=303)
     resp.set_cookie(COOKIE, make_token(user["id"], user["role"]), httponly=True, samesite="lax")
     return resp
 
@@ -22,10 +27,10 @@ def login_page(request: Request, next: str = ""):
 
 
 @router.post("/login")
-def login(request: Request, email: str = Form(...), password: str = Form(...)):
+def login(request: Request, email: str = Form(...), password: str = Form(...), next: str = Form("")):
     user = service.authenticate(email, password)
     if not user:
-        return render(request, "login.html", {"error": "Wrong email or password."}, 401)
+        return render(request, "login.html", {"error": "Wrong email or password.", "next": next}, 401)
     for hook in post_login_hooks:  # optional extra step, e.g. admin 2FA add-on
         try:
             url = hook(user)
@@ -36,7 +41,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...)):
             resp.set_cookie(COOKIE, make_token(user["id"], user["role"], {"pending": True}),
                             httponly=True, samesite="lax")
             return resp
-    return _login_response(user)
+    return _login_response(user, next)
 
 
 @router.get("/logout")

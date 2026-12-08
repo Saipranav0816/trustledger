@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% from "_state.html" import state_pill %}
+{% block title %}Post a need{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black mb-4">Step 1 · Post a need</h1>
+<div class="grid lg:grid-cols-2 gap-6">
+<form method="post" action="/needs/new" class="card space-y-3">
+  {% if error %}<p class="bad font-semibold">{{ error }}</p>{% endif %}
+  <div><div class="label">What is needed</div><input class="input" name="title" required minlength="4" value="{{ form.title }}" placeholder="School kit for 2 children"></div>
+  <div><div class="label">Details</div><textarea class="input" name="description" rows="2">{{ form.description }}</textarea></div>
+  <div class="grid grid-cols-3 gap-2">
+    <div><div class="label">Beneficiary name</div><input class="input" name="ben_name" required value="{{ form.ben_name }}"></div>
+    <div><div class="label">Mobile</div><input class="input" name="ben_phone" required value="{{ form.ben_phone }}" placeholder="98xxxxxxxx"></div>
+    <div><div class="label">Village</div><input class="input" name="ben_village" required value="{{ form.ben_village }}"></div>
+  </div>
+  <div>
+    <div class="label">Items (quantity × cost per unit in ₹)</div>
+    <div id="items" class="space-y-1">
+      {% for i in range(3) %}
+      <div class="grid grid-cols-6 gap-1">
+        <input class="input col-span-3" name="item_name" placeholder="Item" {{ 'required' if i == 0 }}>
+        <input class="input" name="item_qty" type="number" min="1" placeholder="Qty">
+        <input class="input col-span-2" name="item_cost" type="number" min="0" placeholder="₹ each">
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-sm mt-1">Estimate: <b id="est">₹0</b></div>
+  </div>
+  <div class="grid grid-cols-3 gap-2 items-end">
+    <div><div class="label">Latitude</div><input class="input" name="lat" id="lat" required value="{{ form.lat }}"></div>
+    <div><div class="label">Longitude</div><input class="input" name="lng" id="lng" required value="{{ form.lng }}"></div>
+    <button type="button" class="btn-ghost" onclick="locate()">Use my location</button>
+  </div>
+  <button class="btn w-full">Post need for approval</button>
+</form>
+<div>
+  <h2 class="text-xl font-black mb-2">My needs</h2>
+  <table class="audit">
+    <tr><th>Code</th><th>Need</th><th>Estimate</th><th>State</th></tr>
+    {% for c in mine %}
+    <tr><td class="hash"><a class="underline" href="/case/{{ c.code }}">{{ c.code }}</a></td><td>{{ c.title }}<div class="text-xs">{{ c.beneficiary.village }}</div></td>
+        <td>{{ c.estimate|rupees }}</td><td>{{ state_pill(c.state, labels) }}</td></tr>
+    {% else %}<tr><td colspan="4">No needs posted yet.</td></tr>{% endfor %}
+  </table>
+  {{ slot('coordinator_side', user=user) }}
+</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function locate(){ navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude.toFixed(6);lng.value=p.coords.longitude.toFixed(6);}, e=>alert('Location not available: '+e.message)); }
+document.getElementById('items').addEventListener('input', ()=>{
+  let t=0; document.querySelectorAll('#items > div').forEach(r=>{const [n,q,c]=r.querySelectorAll('input'); t+=(+q.value||0)*(+c.value||0);});
+  document.getElementById('est').textContent='₹'+t.toLocaleString('en-IN');
+});
+</script>
+{% endblock %}

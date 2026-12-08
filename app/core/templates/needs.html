@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_state.html" import state_pill, progress %}
+{% block title %}Needs{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black">Step 3 · Fund a verified need</h1>
+<p class="mb-4">Every need below was posted by a field coordinator and approved by an admin. Your money is locked to the need you choose.</p>
+<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for c in open_cases %}
+  <div class="card flex flex-col gap-2">
+    <div class="flex justify-between"><span class="hash text-xs">{{ c.code }}</span>{{ state_pill(c.state, labels) }}</div>
+    <a href="/case/{{ c.code }}" class="text-lg font-black hover:underline">{{ c.title }}</a>
+    <div class="text-sm">For {{ c.beneficiary.name|mask_name }} · {{ c.beneficiary.village }}</div>
+    {{ progress(c) }}
+    <a class="btn text-center mt-auto" href="/case/{{ c.code }}">Donate to this need</a>
+  </div>
+  {% else %}<p>No approved needs right now.</p>{% endfor %}
+</div>
+{% if done %}
+<h2 class="text-xl font-black mt-8 mb-2">Funded and in delivery</h2>
+<table class="audit">
+  <tr><th>Code</th><th>Need</th><th>Raised</th><th>Spent</th><th>State</th></tr>
+  {% for c in done %}<tr><td class="hash"><a class="underline" href="/case/{{ c.code }}">{{ c.code }}</a></td><td>{{ c.title }}</td><td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td><td>{{ state_pill(c.state, labels) }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% endblock %}
