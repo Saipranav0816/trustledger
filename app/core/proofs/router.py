@@ -24,7 +24,10 @@ def deliver_page(request: Request, code: str, user=Depends(require_role(*STAFF))
     case = cases.get(code)
     if not case:
         raise HTTPException(404, "Case not found")
+    from app.core.witnesses import service as witnesses
     return render(request, "deliver.html", {"case": case, "st": proofs.status(case), "labels": cases.STATE_LABEL,
+                                            "witnesses": witnesses.for_village(case["beneficiary"]["village"]),
+                                            "methods": proofs.METHODS,
                                             "flash": msg or err or None, "flash_bad": bool(err)})
 
 
@@ -39,12 +42,24 @@ async def deliver_photo(code: str, photo: UploadFile = File(...), lat: str = For
 
 
 @router.post("/deliver/{code}/send-otp")
-def deliver_send_otp(code: str, user=Depends(require_role(*STAFF))):
+def deliver_send_otp(code: str, method: str = Form("beneficiary"), witness_id: str = Form(""),
+                     user=Depends(require_role(*STAFF))):
     try:
-        proofs.send_otp(code, user)
+        proofs.send_otp(code, user, method, witness_id or None)
     except proofs.ProofError as e:
         return go(f"/deliver/{code}", err=str(e))
-    return go(f"/deliver/{code}", msg="Code sent to the beneficiary's phone (simulated SMS). Ask them to read it out.")
+    who = "the village witness" if method == "witness" else "the beneficiary"
+    return go(f"/deliver/{code}", msg=f"Code sent to {who} (simulated SMS). Ask them to read it out.")
+
+
+@router.post("/deliver/{code}/paper")
+async def deliver_paper(code: str, slip: UploadFile = File(...), note: str = Form(""),
+                        user=Depends(require_role(*STAFF))):
+    try:
+        proofs.upload_paper_ack(code, await slip.read(), slip.filename, user, note)
+    except (proofs.ProofError, FileError) as e:
+        return go(f"/deliver/{code}", err=str(e))
+    return go(f"/deliver/{code}", msg="Paper slip saved. A yellow LOW_PROOF flag was raised; an admin will call or visit before closing.")
 
 
 @router.post("/deliver/{code}/verify-otp")
@@ -69,6 +84,7 @@ def review_page(request: Request, code: str, user=Depends(require_role("admin"))
     return render(request, "review.html", {
         "case": case, "st": proofs.status(case), "purchases": inv.purchases_for(code),
         "photos": proofs.photos(code), "flags": flags_for(case["id"]), "labels": cases.STATE_LABEL,
+        "checks": proofs.checks(case, user), "methods": proofs.METHODS,
         "flash": msg or err or None, "flash_bad": bool(err)})
 
 
@@ -97,3 +113,21 @@ def resolve(flag_id: str, code: str = Form(...), note: str = Form(""), user=Depe
     except ValueError as e:
         return go(f"/admin/review/{code}", err=str(e))
     return go(f"/admin/review/{code}", msg="Flag resolved with a note on the ledger.")
+
+
+@router.post("/admin/close-all-clean")
+def close_all_clean(user=Depends(require_role("admin"))):
+    done, skipped = proofs.close_all_clean(user)
+    if not done:
+        return go("/admin", err="No all-green cases to close. Open each amber/red case to review it.")
+    return go("/admin", msg=f"Closed {len(done)} all-green case(s): {', '.join(done)}. Each close is on the ledger."
+              + (f" {len(skipped)} need a manual look." if skipped else ""))
+
+
+@router.post("/admin/spot-check/{code}")
+def spot_check(code: str, outcome: str = Form(...), note: str = Form(""), user=Depends(require_role("admin"))):
+    try:
+        proofs.spot_check_done(code, outcome, note, user)
+    except proofs.ProofError as e:
+        return go("/admin", err=str(e))
+    return go("/admin", msg=f"Spot check for {code} recorded on the ledger.")

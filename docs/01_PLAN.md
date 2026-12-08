@@ -34,6 +34,8 @@ This is the whole app. Say it to judges exactly like this:
 3. DONATE    Donor pays through Razorpay for that exact need. Money is locked to it.
 4. DELIVER   Admin buys the items; coordinator delivers and uploads proof
              (invoice + photo), and the beneficiary confirms with an OTP.
+             No phone? The code goes to a registered village witness; as a last
+             resort a paper thumb-print slip, which an admin must check by call/visit.
 5. CLOSE     Admin verifies the proof and closes the case. The donor can see
              every rupee, and anyone can check the ledger was never altered.
 ```
@@ -152,7 +154,7 @@ The core never knows the add-ons exist. A broken or switched-off add-on can neve
 4. **Switch each add-on on or off** with one line in `.env`: `FEATURES=redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,twofa`. Missing names are not loaded; their links and page slots disappear.
 5. **Errors are caught.** Every event handler runs in `try/except`; errors are logged to a `feature_errors` collection and shown on the admin page, never raised into a core request.
 6. **Optional touch points only.** Signatures are an optional `sig` field on ledger entries, not part of the hash, and Verify skips them when the feature is off. 2FA is an optional step after password login. Trust Score leaves out the concerns metric if concerns is off. Page slots (`{% block feature_slots %}`) stay empty without their add-on.
-7. **Fixed event names (contract):** `case.created`, `case.approved`, `case.rejected`, `donation.paid`, `purchase.recorded`, `stock.moved`, `proof.photo_uploaded`, `proof.invoice_uploaded`, `proof.otp_verified`, `case.closed`, `case.sent_back`, `ledger.appended`. Changing one means updating all three docs.
+7. **Fixed event names (contract)** (`proof.otp_verified` fires for any delivery confirmation; `data.method` = beneficiary / witness / paper): `case.created`, `case.approved`, `case.rejected`, `donation.paid`, `purchase.recorded`, `stock.moved`, `proof.photo_uploaded`, `proof.invoice_uploaded`, `proof.otp_verified`, `case.closed`, `case.sent_back`, `ledger.appended`. Changing one means updating all three docs.
 8. **Tests.** `tests/core/` must pass with `FEATURES=` empty. Each add-on has `tests/features/<name>/`. Run core tests after every add-on change.
 
 ## 6. Architecture

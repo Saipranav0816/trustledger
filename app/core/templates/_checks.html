@@ -1,0 +1,6 @@
+{% macro light(level) -%}
+<span class="inline-block w-3 h-3 rounded-full border border-black align-middle" style="background: {{ {'green':'#15803d','amber':'#f59e0b','yellow':'#facc15','red':'#b91c1c'}[level] }}"></span>
+{%- endmacro %}
+{% macro checklist(checks) -%}
+<ul class="text-xs space-y-0.5">{% for c in checks %}<li>{{ light(c.level) }} <b>{{ c.name }}:</b> {{ c.detail }}</li>{% endfor %}</ul>
+{%- endmacro %}

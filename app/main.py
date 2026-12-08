@@ -62,7 +62,8 @@ def create_app() -> FastAPI:
 def _core_nav():
     register_nav("Needs", "/needs", ("public",))
     register_nav("Post a need", "/coordinator", ("coordinator", "admin"))
-    register_nav("Admin", "/admin", ("admin",))
+    register_nav("Today", "/admin", ("admin",))
+    register_nav("Witnesses", "/admin/witnesses", ("admin",))
     register_nav("Stock", "/admin/stock", ("admin",))
     register_nav("SMS inbox (simulated)", "/sms-inbox", ("coordinator", "admin"))
     register_nav("My donations", "/my-donations", ("donor",))
@@ -77,8 +78,10 @@ def _core_routers():
     from app.core.ledger.router import router as ledger_router
     from app.core.proofs.router import router as proofs_router
     from app.core.trail.router import router as trail_router
+    from app.core.witnesses.router import router as witnesses_router
 
-    return [cases_router, ledger_router, donations_router, inventory_router, proofs_router, trail_router]
+    return [cases_router, ledger_router, donations_router, inventory_router, proofs_router, trail_router,
+            witnesses_router]
 
 
 app = create_app()

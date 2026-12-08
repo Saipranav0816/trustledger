@@ -59,13 +59,12 @@ async def post_need(request: Request, user=Depends(require_role("coordinator", "
 
 @router.get("/admin")
 def admin_home(request: Request, user=Depends(require_role("admin")), msg: str = "", err: str = ""):
+    from app.core import inbox
     return render(request, "admin.html", {
-        "pending": cases.list_cases({"state": cases.PENDING}),
+        "inbox": inbox.build(user),
         "all_cases": cases.list_cases(),
-        "buyable": cases.list_cases({"state": {"$in": [cases.FUNDING, cases.ALLOCATED]}}),
-        "to_review": cases.list_cases({"state": cases.PROOF_SUBMITTED}),
-        "open_flags": _open_flag_counts(),
         "labels": cases.STATE_LABEL,
+        "open_flags": _open_flag_counts(),
         "flash": msg or err or None, "flash_bad": bool(err),
     })
 
@@ -122,3 +121,31 @@ def api_cases():
                     # rounded to ~1 km so a beneficiary's house cannot be located (DPDP)
                     "lat": round(c["lat"], 2), "lng": round(c["lng"], 2)})
     return out
+
+
+@router.post("/admin/cases/{case_id}/undo-auto")
+def undo_auto(case_id: str, user=Depends(require_role("admin"))):
+    try:
+        c = cases.undo_auto_approval(case_id, user)
+    except cases.CaseError as e:
+        return go("/admin", err=str(e))
+    return go("/admin", msg=f"Auto-approval of {c['code']} undone. It is back in the approval queue.")
+
+
+@router.post("/admin/approve-clean")
+async def approve_clean(request: Request, user=Depends(require_role("admin"))):
+    """Bulk approve the ticked pending needs at cap = estimate. Each is a normal, separately
+    ledgered approval; needs you posted yourself are skipped (separation of duties)."""
+    form = await request.form()
+    done, skipped = [], []
+    for cid in form.getlist("case_id"):
+        c = cases.get(cid)
+        try:
+            cases.approve(cid, c["estimate"] if c else 0, user)
+            done.append(c["code"])
+        except (cases.CaseError, TypeError):
+            skipped.append(c["code"] if c else cid)
+    if not done:
+        return go("/admin", err="Nothing approved. Tick needs posted by someone else.")
+    return go("/admin", msg=f"Approved {len(done)}: {', '.join(done)} (cap = estimate)."
+              + (f" Skipped {', '.join(skipped)}." if skipped else ""))

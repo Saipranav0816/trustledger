@@ -22,7 +22,14 @@ from app.core.ledger import service as ledger
 from app.core.privacy import mask_phone
 from app.core.proofs.exif import read_exif
 from app.db import get_db
-from app.flags import open_flags
+from app.flags import open_flags, raise_flag
+
+# How the beneficiary confirmed delivery (the "proof ladder"), strongest first.
+METHODS = {
+    "beneficiary": "Code to beneficiary's (or family) phone",
+    "witness": "Code to a registered village witness",
+    "paper": "Paper slip with thumb impression / signature (low proof)",
+}
 
 OTP_MINUTES = 10
 OTP_MAX_TRIES = 5
@@ -49,9 +56,11 @@ def status(case: dict) -> dict:
     db = get_db()
     r = _round(case)
     photo = db.proofs.find_one({"case_code": case["code"], "kind": "photo", "round": r}, sort=[("at", -1)])
-    otp = db.proofs.find_one({"case_code": case["code"], "kind": "otp", "round": r})
+    confirm = db.proofs.find_one({"case_code": case["code"], "kind": {"$in": ["otp", "ack"]}, "round": r},
+                                 sort=[("at", -1)])
     invoice = db.purchases.find_one({"case_code": case["code"]})
-    return {"invoice": invoice, "photo": photo, "otp": otp, "complete": bool(invoice and photo and otp)}
+    return {"invoice": invoice, "photo": photo, "otp": confirm, "confirm": confirm,
+            "complete": bool(invoice and photo and confirm)}
 
 
 def _maybe_submit(case: dict, user: dict) -> None:
@@ -95,23 +104,36 @@ def _otp_hash(case_code: str, code: str) -> str:
     return hmac.new(key, f"{case_code}:{code}".encode(), hashlib.sha256).hexdigest()
 
 
-def send_otp(code: str, user: dict) -> None:
+def send_otp(code: str, user: dict, method: str = "beneficiary", witness_id: str | None = None) -> None:
+    from app.core.witnesses import service as witnesses
+
     case = _case_for_delivery(code)
+    if method == "witness":
+        w = witnesses.get(witness_id or "")
+        why = witnesses.eligible(w, case)
+        if why:
+            raise ProofError(why)
+        to, who = w["phone"], f"{w['name'].split()[0]} ({w['role']})"
+        text_for = lambda otp: (f"TrustLedger: {who}, please visit {case['beneficiary']['name']} in {case['beneficiary']['village']} "
+                                f"and check the items for {case['code']} ({case['title']}) arrived. Share code {otp} with the "
+                                f"volunteer ONLY if you saw them received. Valid {OTP_MINUTES} min.")
+    elif method == "beneficiary":
+        w, to = None, case["beneficiary"]["phone"]
+        text_for = lambda otp: (f"TrustLedger: {case['beneficiary']['name'].split()[0]}, your items for {case['code']} "
+                                f"({case['title']}) are being delivered. Share code {otp} with the volunteer ONLY if you "
+                                f"received them. Valid {OTP_MINUTES} min.")
+    else:
+        raise ProofError("Unknown confirmation method.")
     otp = f"{secrets.randbelow(10**6):06d}"
     now = datetime.now(timezone.utc)
     db = get_db()
     db.otps.update_many({"case_code": case["code"], "used": False}, {"$set": {"used": True}})
     db.otps.insert_one({"case_code": case["code"], "hash": _otp_hash(case["code"], otp), "tries": 0,
-                        "used": False, "expires": (now + timedelta(minutes=OTP_MINUTES)).isoformat(),
+                        "method": method, "witness_id": str(w["_id"]) if w else None, "used": False, "expires": (now + timedelta(minutes=OTP_MINUTES)).isoformat(),
                         "at": now.isoformat()})
-    db.sms_inbox.insert_one({
-        "to": case["beneficiary"]["phone"], "case_code": case["code"], "at": now.isoformat(),
-        "text": f"TrustLedger: {case['beneficiary']['name'].split()[0]}, your items for {case['code']} "
-                f"({case['title']}) are being delivered. Share code {otp} with the volunteer ONLY if you "
-                f"received them. Valid {OTP_MINUTES} min.",
-    })
+    db.sms_inbox.insert_one({"to": to, "case_code": case["code"], "at": now.isoformat(), "text": text_for(otp)})
     ledger.append("proof.otp_sent", case_code=case["code"],
-                  extra={"to": mask_phone(case["beneficiary"]["phone"]), "channel": "simulated SMS"},
+                  extra={"to": mask_phone(to), "method": method, "channel": "simulated SMS"},
                   actor=ledger.actor_of(user))
 
 
@@ -130,18 +152,122 @@ def verify_otp(code: str, otp: str, user: dict) -> dict:
         raise ProofError("Wrong code.")
     db.otps.update_one({"_id": rec["_id"]}, {"$set": {"used": True}})
     now = datetime.now(timezone.utc).isoformat()
-    doc = {"case_code": case["code"], "case_id": case["id"], "kind": "otp", "round": _round(case),
-           "verified_at": now, "by": user["id"], "by_name": user["name"], "at": now}
+    method = rec.get("method", "beneficiary")
+    witness = None
+    if method == "witness":
+        from app.core.privacy import mask_name
+        from app.core.witnesses import service as witnesses
+        w = witnesses.get(rec.get("witness_id") or "")
+        witness = {"id": rec.get("witness_id"), "name": mask_name(w["name"]) if w else "", "role": w["role"] if w else ""}
+    doc = {"case_code": case["code"], "case_id": case["id"], "kind": "otp", "method": method, "witness": witness,
+           "round": _round(case), "verified_at": now, "by": user["id"], "by_name": user["name"], "at": now}
     doc["_id"] = db.proofs.insert_one(doc).inserted_id
     ledger.append("proof.otp_verified", col="proofs", ref_id=doc["_id"], case_code=case["code"],
-                  facts={"verified_at": now, "kind": "otp"}, extra={"round": _round(case)},
+                  facts={"verified_at": now, "kind": "otp", "method": method},
+                  extra={"round": _round(case), "method_label": METHODS[method],
+                         **({"witness": f"{witness['name']} ({witness['role']})"} if witness else {})},
                   actor=ledger.actor_of(user))
-    events.emit("proof.otp_verified", {"case_id": case["id"], "code": case["code"], "by": user["id"]})
+    events.emit("proof.otp_verified", {"case_id": case["id"], "code": case["code"], "by": user["id"],
+                                       "method": method})
     _maybe_submit(case, user)
     return doc
 
 
-def close(code: str, user: dict) -> dict:
+def upload_paper_ack(code: str, data: bytes, filename: str, user: dict, note: str = "") -> dict:
+    """Last resort when there is no phone at all: a photo of a paper slip with the beneficiary's
+    thumb impression or signature, held next to the person and the items. Accepted, but it raises
+    a yellow LOW_PROOF flag so an admin must call or visit before the case can close."""
+    case = _case_for_delivery(code)
+    f = save_upload(data, filename)
+    now = datetime.now(timezone.utc).isoformat()
+    doc = {"case_code": case["code"], "case_id": case["id"], "kind": "ack", "method": "paper",
+           "round": _round(case), "file": f["file"], "public_file": f["public_file"], "sha256": f["sha256"],
+           "note": (note or "").strip()[:300], "verified_at": now, "by": user["id"], "by_name": user["name"], "at": now}
+    doc["_id"] = get_db().proofs.insert_one(doc).inserted_id
+    ledger.append("proof.paper_ack_uploaded", col="proofs", ref_id=doc["_id"], case_code=case["code"],
+                  facts={"sha256": f["sha256"], "kind": "ack", "method": "paper"},
+                  extra={"round": _round(case), "method_label": METHODS["paper"]}, actor=ledger.actor_of(user))
+    raise_flag(case["id"], "LOW_PROOF",
+               "Confirmed with a paper slip only (no phone code). An admin must call or visit and write what they found.",
+               actor="system:core", severity="yellow")
+    events.emit("proof.otp_verified", {"case_id": case["id"], "code": case["code"], "by": user["id"], "method": "paper"})
+    _maybe_submit(case, user)
+    return doc
+
+
+def checks(case: dict, user: dict | None = None) -> list[dict]:
+    """Automatic checks shown to the admin as a traffic light (green / amber / red)."""
+    from app.core.geo import km_between
+
+    st = status(case)
+    out = []
+    spent, est = case.get("spent", 0), case.get("estimate", 0)
+    if st["invoice"]:
+        level = "green" if spent <= est else ("amber" if spent <= est * 1.1 else "red")
+        out.append({"name": "Invoice vs estimate", "level": level,
+                    "detail": f"spent ₹{spent} of ₹{est} estimate" + ("" if level == "green" else " (over estimate)")})
+    else:
+        out.append({"name": "Invoice", "level": "red", "detail": "missing"})
+    if st["photo"]:
+        km = km_between(st["photo"]["lat"], st["photo"]["lng"], case["lat"], case["lng"])
+        level = "green" if km <= 1 else ("amber" if km <= 5 else "red")
+        out.append({"name": "Photo location", "level": level, "detail": f"{km:.1f} km from the need ({st['photo']['gps_source']})"})
+    else:
+        out.append({"name": "Delivery photo", "level": "red", "detail": "missing"})
+    c = st["confirm"]
+    if c:
+        m = c.get("method", "beneficiary")
+        out.append({"name": "Confirmation", "level": {"beneficiary": "green", "witness": "amber"}.get(m, "red"),
+                    "detail": METHODS.get(m, m)})
+    else:
+        out.append({"name": "Confirmation", "level": "red", "detail": "missing"})
+    n = len(open_flags(case["id"]))
+    out.append({"name": "Open flags", "level": "green" if not n else "red", "detail": "none" if not n else f"{n} open"})
+    if user and case.get("created_by") == user["id"]:
+        out.append({"name": "Separation of duties", "level": "red", "detail": "you posted this need; another admin must close it"})
+    return out
+
+
+def is_clean(case: dict, user: dict | None = None) -> bool:
+    return all(c["level"] == "green" for c in checks(case, user))
+
+
+def close_all_clean(user: dict) -> tuple[list[str], list[str]]:
+    """Close every PROOF_SUBMITTED case whose checks are all green. Each close is a normal,
+    separately ledgered close. Returns (closed codes, skipped codes)."""
+    done, skipped = [], []
+    for case in cases.list_cases({"state": cases.PROOF_SUBMITTED}):
+        if is_clean(case, user):
+            try:
+                close(case["code"], user, batch=True)
+                done.append(case["code"])
+            except ProofError:
+                skipped.append(case["code"])
+        else:
+            skipped.append(case["code"])
+    return done, skipped
+
+
+def spot_check_done(code: str, outcome: str, note: str, user: dict) -> dict:
+    case = cases.get(code)
+    if not case or (case.get("spot_check") or {}).get("status") != "due":
+        raise ProofError("No spot check is due for this case.")
+    note = (note or "").strip()
+    if len(note) < 10:
+        raise ProofError("Write what you found on the call or visit (at least 10 characters).")
+    if outcome not in ("ok", "problem"):
+        raise ProofError("Pick an outcome.")
+    get_db().cases.update_one({"_id": ObjectId(case["id"])}, {"$set": {"spot_check": {
+        "status": "done", "outcome": outcome, "note": note, "by": user["id"], "by_name": user["name"],
+        "at": cases.now(), "picked_at": case["spot_check"].get("picked_at")}}})
+    ledger.append("spot_check.done", case_code=case["code"], extra={"outcome": outcome, "note": note},
+                  actor=ledger.actor_of(user))
+    if outcome == "problem":
+        raise_flag(case["id"], "SPOT_CHECK_PROBLEM", f"Spot check found a problem: {note}", actor=ledger.actor_of(user))
+    return case
+
+
+def close(code: str, user: dict, batch: bool = False) -> dict:
     case = cases.get(code)
     if not case:
         raise ProofError("Case not found")
@@ -156,10 +282,17 @@ def close(code: str, user: dict) -> dict:
         raise ProofError(f"Closure blocked: {len(flags)} open red flag(s) — " +
                          "; ".join(f"{f['rule']}: {f['detail']}" for f in flags))
     st = status(case)
-    cases._transition(case, cases.CLOSED, user, {"closed_by": user["id"], "closed_at": cases.now()})
+    # system-picked random spot check (about 1 in 10): the admin cannot choose or skip it
+    picked = secrets.randbelow(10_000) < int(get_settings().spot_check_rate * 10_000)
+    extra_fields = {"closed_by": user["id"], "closed_at": cases.now()}
+    if picked:
+        extra_fields["spot_check"] = {"status": "due", "picked_at": cases.now()}
+    cases._transition(case, cases.CLOSED, user, extra_fields)
     ledger.append("case.closed", col="cases", ref_id=case["id"], case_code=case["code"],
                   facts={"closed_by": user["id"]},
-                  extra={"raised": case["raised"], "spent": case["spent"], "photo_sha256": st["photo"]["sha256"]},
+                  extra={"raised": case["raised"], "spent": case["spent"], "photo_sha256": st["photo"]["sha256"],
+                         "confirmation": (st["confirm"] or {}).get("method", "beneficiary"),
+                         "spot_check": picked, "batch": batch},
                   actor=ledger.actor_of(user))
     events.emit("case.closed", {"case_id": case["id"], "code": case["code"], "by": user["id"],
                                 "raised": case["raised"], "spent": case["spent"]})
@@ -191,7 +324,7 @@ def photos(case_code: str) -> list[dict]:
 
 
 def otps_verified(case_code: str) -> list[dict]:
-    return list(get_db().proofs.find({"case_code": case_code, "kind": "otp"}).sort("at", 1))
+    return list(get_db().proofs.find({"case_code": case_code, "kind": {"$in": ["otp", "ack"]}}).sort("at", 1))
 
 
 def get_proof(pid: str) -> dict | None:

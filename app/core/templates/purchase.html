@@ -9,7 +9,7 @@
     <div><div class="label">Vendor</div><input class="input" name="vendor" required></div>
     <div><div class="label">Invoice number</div><input class="input" name="invoice_no" required></div>
   </div>
-  <div><div class="label">Invoice amount (₹)</div><input class="input" name="amount" type="number" min="1" required></div>
+  <div><div class="label">Invoice amount (₹)</div><input class="input" name="amount" type="number" min="1" value="{{ [case.estimate, case.raised - case.spent]|min }}" required></div>
   <div><div class="label">Items bought</div>
     {% for i in case['items'] %}
     <div class="grid grid-cols-4 gap-1 mb-1"><input class="input col-span-3" name="item_name" value="{{ i.name }}"><input class="input" name="item_qty" type="number" min="0" value="{{ i.qty }}"></div>

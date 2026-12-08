@@ -7,6 +7,8 @@ os.environ["AUTO_SEED"] = "true"
 os.environ["UPLOAD_DIR"] = "/tmp/tl_test_uploads"
 os.environ["RAZORPAY_KEY_ID"] = "rzp_test_dummykey"
 os.environ["RAZORPAY_KEY_SECRET"] = "test_secret_for_unit_tests"
+os.environ["SPOT_CHECK_RATE"] = "0"
+os.environ["AUTO_APPROVE_MAX"] = "0"
 
 import pytest
 from fastapi.testclient import TestClient

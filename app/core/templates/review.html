@@ -1,14 +1,15 @@
-{% extends "base.html" %}{% from "_state.html" import state_pill %}
+{% extends "base.html" %}{% from "_state.html" import state_pill %}{% from "_checks.html" import checklist %}
 {% block title %}Review {{ case.code }}{% endblock %}
 {% block content %}
 <h1 class="text-3xl font-black">Step 5 · Review proof for <span class="hash">{{ case.code }}</span></h1>
 <p class="mb-4">{{ case.title }} · {{ state_pill(case.state, labels) }} · raised {{ case.raised|rupees }} · spent {{ case.spent|rupees }} · estimate {{ case.estimate|rupees }}</p>
+<div class="card mb-4"><div class="label mb-1">Automatic checks</div>{{ checklist(checks) }}</div>
 {% set open = flags|selectattr('status','equalto','open')|list %}
 {% if flags %}
 <div class="border-4 p-3 mb-4 {{ 'bad' if open else '' }}" style="border-color: {{ '#b91c1c' if open else '#000' }}">
   <div class="font-black text-lg">{{ open|length }} open red flag(s){% if open %} · closing is blocked until each is resolved{% endif %}</div>
   {% for f in flags %}
-  <div class="border-t border-black mt-2 pt-2"><b>{{ f.rule }}</b> — {{ f.detail }} <span class="pill">{{ f.status }}</span>
+  <div class="border-t border-black mt-2 pt-2">{% if f.severity == 'yellow' %}<span class="pill" style="background:#facc15">yellow</span> {% endif %}<b>{{ f.rule }}</b> — {{ f.detail }} <span class="pill">{{ f.status }}</span>
     {% if f.status == 'open' %}
     <form method="post" action="/admin/flags/{{ f._id }}/resolve" class="flex gap-1 mt-1"><input type="hidden" name="code" value="{{ case.code }}">
       <input class="input" name="note" placeholder="How was this checked? (written to the ledger)" minlength="10" required><button class="btn">Resolve</button></form>
@@ -24,8 +25,11 @@
     {% if st.photo %}<a href="/uploads/{{ st.photo.file }}" target="_blank"><img src="/uploads/{{ st.photo.file }}" class="border border-black max-h-48"></a>
     <div class="text-xs mt-1">GPS {{ '%.5f'|format(st.photo.lat) }}, {{ '%.5f'|format(st.photo.lng) }} ({{ st.photo.gps_source }})<br>Need location {{ '%.5f'|format(case.lat) }}, {{ '%.5f'|format(case.lng) }}{% if st.photo.taken_at %}<br>Taken {{ st.photo.taken_at }}{% endif %}</div>
     {% else %}<span class="bad">missing</span>{% endif %}</div>
-  <div class="card"><div class="label mb-1">3 · Beneficiary OTP</div>
-    {% if st.otp %}<span class="ok font-bold">✓ Confirmed {{ st.otp.verified_at|ist }}</span>{% else %}<span class="bad">missing</span>{% endif %}</div>
+  <div class="card"><div class="label mb-1">3 · Beneficiary confirmation</div>
+    {% if st.confirm %}<span class="ok font-bold">✓ {{ methods[st.confirm.method or 'beneficiary'] }}</span>
+      <div class="text-xs">{{ st.confirm.verified_at|ist }}{% if st.confirm.witness %} · witness {{ st.confirm.witness.name }} ({{ st.confirm.witness.role }}){% endif %}</div>
+      {% if st.confirm.kind == 'ack' %}<a href="/uploads/{{ st.confirm.file }}" target="_blank"><img src="/uploads/{{ st.confirm.file }}" class="border border-black max-h-40 mt-1"></a>{% if st.confirm.note %}<div class="text-xs">{{ st.confirm.note }}</div>{% endif %}{% endif %}
+    {% else %}<span class="bad">missing</span>{% endif %}</div>
 </div>
 {{ slot('review', case=case) }}
 {% if case.state == 'PROOF_SUBMITTED' %}

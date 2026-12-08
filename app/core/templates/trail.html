@@ -18,6 +18,8 @@
     {% if s.event == 'case.approved' %}<div class="text-sm">Cap {{ s.facts.cap|rupees }}</div>{% endif %}
     {% if s.event == 'purchase.recorded' %}<div class="text-sm">{{ s.facts.vendor }} · invoice {{ s.facts.invoice_no }} · {{ s.facts.amount|rupees }}</div>{% endif %}
     {% if s.event == 'stock.moved' %}<div class="text-sm">{{ s.facts.qty }} out from batch {{ s.facts.batch_id }}</div>{% endif %}
+    {% if s.extra.method_label %}<div class="text-sm">{{ s.extra.method_label }}{% if s.extra.witness %} · {{ s.extra.witness }}{% endif %}</div>{% endif %}
+    {% if s.event == 'spot_check.done' %}<div class="text-sm">Outcome: {{ s.extra.outcome }}</div>{% endif %}
     {% if s.event == 'proof.photo_uploaded' %}<div class="text-sm">GPS from {{ s.extra.gps_source }}</div>{% endif %}
     {% if s.event in ('flag.raised', 'flag.resolved', 'case.sent_back') %}<div class="text-sm">{{ s.extra.detail or s.extra.note or s.extra.reason }}</div>{% endif %}
     <div class="hash text-xs mt-1">ledger #{{ s.seq }} · {{ s.hash }}</div>

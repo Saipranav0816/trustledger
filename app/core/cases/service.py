@@ -91,7 +91,65 @@ def create(need: NeedIn, user: dict) -> dict:
                          "items": len(doc["items"])},
                   actor=ledger.actor_of(user))
     events.emit("case.created", {"case_id": doc["id"], "code": doc["code"], "by": user["id"]})
+    _maybe_auto_approve(doc, user)
     return doc
+
+
+AUTO_ACTOR = "system:auto-approve"
+
+
+def auto_approve_reasons(case: dict) -> list[str]:
+    """Why this need can NOT be auto-approved (empty list = low risk, can be)."""
+    from app.config import get_settings
+    from app.db import get_db
+
+    limit = get_settings().auto_approve_max
+    db = get_db()
+    why = []
+    if limit <= 0:
+        why.append("auto-approve is off")
+    elif case["estimate"] >= limit:
+        why.append(f"estimate ₹{case['estimate']} is not under ₹{limit}")
+    mine = [c["code"] for c in db.cases.find({"created_by": case["created_by"]}, {"code": 1})]
+    if db.flags.count_documents({"case_code": {"$in": mine}, "status": "open"}):
+        why.append("the coordinator has open flags")
+    if db.cases.find_one({"code": {"$ne": case["code"]}, "state": {"$ne": REJECTED},
+                          "beneficiary.phone": case["beneficiary"]["phone"]}):
+        why.append("the beneficiary phone matches another need")
+    return why
+
+
+def _maybe_auto_approve(case: dict, user: dict) -> None:
+    if auto_approve_reasons(case):
+        return
+    from datetime import timedelta
+    until = (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat()
+    system = {"id": "system", "name": "System (auto-approve)"}
+    _transition(case, APPROVED, system, {"cap": case["estimate"], "approved_by": "system",
+                                         "approved_by_name": "System (auto-approve)", "approved_at": now(),
+                                         "auto_approved": True, "undo_until": until})
+    ledger.append("case.approved", col="cases", ref_id=case["id"], case_code=case["code"],
+                  facts={"cap": case["estimate"], "approved_by": "system"},
+                  extra={"estimate": case["estimate"], "auto": True,
+                         "rule": "low risk: small need, coordinator has no open flags, no duplicate beneficiary",
+                         "undo_until": until}, actor=AUTO_ACTOR)
+    events.emit("case.approved", {"case_id": case["id"], "code": case["code"], "cap": case["estimate"], "by": "system"})
+
+
+def undo_auto_approval(case_id: str, user: dict) -> dict:
+    case = get(case_id)
+    if not case or not case.get("auto_approved") or case["state"] != APPROVED:
+        raise CaseError("Only an auto-approved need with no donations yet can be undone.")
+    if case.get("raised", 0) > 0:
+        raise CaseError("Donations already arrived; it can no longer be undone.")
+    if case.get("undo_until", "") < now():
+        raise CaseError("The 24-hour undo window has passed.")
+    _transition(case, PENDING, user, {"cap": None, "approved_by": None, "auto_approved": False,
+                                      "auto_undone_by": user["id"]})
+    ledger.append("case.auto_approval_undone", col="cases", ref_id=case["id"], case_code=case["code"],
+                  facts={"cap": None, "approved_by": None},
+                  extra={"note": "returned to manual review"}, actor=ledger.actor_of(user))
+    return case
 
 
 def _transition(case: dict, to_state: str, user: dict, set_fields: dict | None = None) -> None:

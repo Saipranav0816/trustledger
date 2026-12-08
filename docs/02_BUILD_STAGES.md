@@ -160,6 +160,26 @@ trustledger/
 - `create_app()` now clears event listeners, nav links and slots before building, so tests and reloads never double-register add-ons.
 - **Check it (whole 5-step flow):** coord posts need → admin approves → donor pays → admin records purchase → coord opens "Collect proof", uploads a photo, presses "Send code", reads the code from SMS inbox, enters it → admin "Review proof" → Verify & close → donor opens "Follow my rupee" from My donations.
 
+
+## Stage 5b — Proof without a phone + lighter admin work  [P0/P1, added Tue 8 Dec at the team's request]
+**Why:** many beneficiaries have no phone or can't use an app; and the admin had too many separate pages.
+
+**As built**
+- **Proof ladder** (coordinator picks at the delivery step, method stored on the proof and the ledger):
+  - A · code to the beneficiary's own or family phone (the phone on the need) — `method: "beneficiary"`, strongest.
+  - B · code to a **village witness** — `method: "witness"`. Admin registers 1–2 trusted people per village at `/admin/witnesses` (`app/core/witnesses/`: name, phone, role = Panchayat member / ASHA worker / Teacher / SHG leader / Other, village; ledger `witness.added` / `witness.removed`). Only active witnesses of the beneficiary's village are offered; a witness can't be the beneficiary (same phone) or the person who posted the need (same name). The SMS goes to the witness.
+  - C · **paper slip** — `POST /deliver/{code}/paper`: photo of a slip with thumb impression/signature next to the person and items. Proof `kind: "ack", method: "paper"`, ledger `proof.paper_ack_uploaded`, and core raises a **yellow `LOW_PROOF` flag** (`raise_flag(..., severity="yellow")`) that blocks closing until an admin resolves it with a call/visit note.
+  - Event `proof.otp_verified` now fires for every confirmation with `data.method` = beneficiary / witness / paper.
+- **Random spot check:** at every close the system picks about 1 in 10 cases (`SPOT_CHECK_RATE=0.1`, unpredictable, recorded in the `case.closed` ledger entry as `spot_check: true`). The case shows in the admin's Today list until the admin records "All good" or "Problem" with a note (ledger `spot_check.done`; "Problem" raises `SPOT_CHECK_PROBLEM`).
+- **Today inbox** (`/admin`, `app/core/inbox.py`): one list of every admin task — approve need, undo auto-approval, buy items, check proof and close, open flag, spot check — each with its next-action buttons inline. Sorted red first, then amber/yellow, then green; oldest first within each.
+- **Traffic-light checks** (`proofs.checks()`): invoice vs estimate (green ≤ estimate, amber ≤ +10%), photo distance to the need (green ≤ 1 km, amber ≤ 5 km, red beyond), confirmation method (green phone, amber witness, red paper), open flags, separation of duties. Shown in the inbox and on `/admin/review/{code}`. All-green proof cases get a one-click **Verify & close** inline.
+- **Batch actions:** "✓ Close all clean (N)" (`POST /admin/close-all-clean`) closes only all-green cases, each as its own normal close on the ledger (`extra.batch: true`). "Approve ticked needs" (`POST /admin/approve-clean`) approves ticked needs at cap = estimate; needs the admin posted are skipped.
+- **Purchase form** pre-filled from the need's items, and the amount pre-filled with min(estimate, unspent).
+- **Risk-based auto-approve (P2, OFF by default):** set `AUTO_APPROVE_MAX=5000` to auto-approve needs under ₹5,000 when the coordinator has no open flags and the beneficiary phone matches no other need. Recorded as `case.approved` by `system:auto-approve` with `undo_until` (+24 h). Admin can "Undo auto-approval" (back to PENDING) while no donations have arrived (ledger `case.auto_approval_undone`). Off by default so the demo still shows a human approval.
+- **Ledger change:** `verify()` now compares the **latest** recorded value of each fact with the live record (so a legitimate later change, like re-approval after an undo, is fine, but a silent DB edit is still caught).
+- Tests: `tests/core/test_ladder_and_inbox.py` (witness flow, witness can't be beneficiary, paper slip → yellow flag blocks until resolved, close-all-clean + spot check, far photo not batch-closed, bulk approve skips own, auto-approve + undo, inbox order). Tests run with `SPOT_CHECK_RATE=0` and `AUTO_APPROVE_MAX=0` unless a test sets them.
+- **Check it:** as admin add a witness for "Hosahalli" under Witnesses; as coordinator deliver a need from Hosahalli and choose "B · village witness"; the code appears in the SMS inbox addressed to the witness. Try "C · paper slip" on another need → admin sees a yellow LOW_PROOF flag. On Today, a clean case shows a green bar and "Close all clean".
+
 ## Stage 6 — P1 Wow: red flags, QR, dashboard, Impact alerts, daily anchor
 Each item is its own folder under `app/features/` and its own name in `FEATURES`. Do not edit core files.
 **Build**

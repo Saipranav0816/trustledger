@@ -4,7 +4,7 @@
 <h1 class="text-3xl font-black">Step 4 · Deliver <span class="hash">{{ case.code }}</span></h1>
 <p class="mb-4">{{ case.title }} · for {{ case.beneficiary.name }} ({{ case.beneficiary.phone|mask_phone }}), {{ case.beneficiary.village }} · {{ state_pill(case.state, labels) }}</p>
 <div class="grid md:grid-cols-3 gap-3 mb-6">
-  {% for ok, label in [(st.invoice, "1. Vendor invoice"), (st.photo, "2. Delivery photo with GPS"), (st.otp, "3. Beneficiary OTP")] %}
+  {% for ok, label in [(st.invoice, "1. Vendor invoice"), (st.photo, "2. Delivery photo with GPS"), (st.confirm, "3. Beneficiary confirmation")] %}
   <div class="border-2 p-3 {{ 'ok' if ok else '' }}" style="border-color: {{ '#15803d' if ok else '#000' }}"><div class="text-2xl font-black">{{ '✓' if ok else '○' }}</div><div class="font-bold">{{ label }}</div></div>
   {% endfor %}
 </div>
@@ -23,14 +23,33 @@
     {% if st.photo %}<p class="text-xs">Last photo: GPS {{ '%.5f'|format(st.photo.lat) }}, {{ '%.5f'|format(st.photo.lng) }} from {{ st.photo.gps_source }}</p>{% endif %}
   </form>
   <div class="card space-y-3">
-    <div class="label">Beneficiary confirmation</div>
-    <p class="text-sm">The code goes to the beneficiary's phone, not yours. Only they can confirm the items arrived.</p>
-    <form method="post" action="/deliver/{{ case.code }}/send-otp"><button class="btn-ghost w-full">Send code to beneficiary</button></form>
+    <div class="label">Beneficiary confirmation · pick the first one that works</div>
+    <div class="border border-black p-2 space-y-2">
+      <div class="font-bold">A · Code to beneficiary's phone <span class="pill ok">strongest</span></div>
+      <p class="text-xs">Goes to {{ case.beneficiary.phone|mask_phone }} (their own or a family member's phone).</p>
+      <form method="post" action="/deliver/{{ case.code }}/send-otp"><input type="hidden" name="method" value="beneficiary"><button class="btn-ghost w-full">Send code to beneficiary</button></form>
+    </div>
+    <div class="border border-black p-2 space-y-2">
+      <div class="font-bold">B · No phone? Code to a village witness</div>
+      {% if witnesses %}
+      <form method="post" action="/deliver/{{ case.code }}/send-otp" class="flex gap-1"><input type="hidden" name="method" value="witness">
+        <select class="input" name="witness_id">{% for w in witnesses %}<option value="{{ w._id }}">{{ w.name }} · {{ w.role }}</option>{% endfor %}</select>
+        <button class="btn-ghost">Send</button></form>
+      {% else %}<p class="text-xs">No witness registered for {{ case.beneficiary.village }} yet. An admin can add one under Witnesses.</p>{% endif %}
+    </div>
     <form method="post" action="/deliver/{{ case.code }}/verify-otp" class="flex gap-2">
       <input class="input hash text-xl tracking-widest" name="otp" inputmode="numeric" maxlength="6" placeholder="6-digit code" required>
       <button class="btn">Confirm</button>
     </form>
     <a class="underline text-xs" href="/sms-inbox" target="_blank">Open the simulated SMS inbox (demo only)</a>
+    <details class="border border-black p-2"><summary class="font-bold cursor-pointer">C · No phone and no witness: paper slip <span class="pill" style="background:#facc15">low proof</span></summary>
+      <form method="post" action="/deliver/{{ case.code }}/paper" enctype="multipart/form-data" class="space-y-2 mt-2">
+        <p class="text-xs">Photograph a slip with the beneficiary's thumb impression or signature, held next to the person and the items. This raises a yellow flag: an admin must call or visit before the need can close.</p>
+        <input class="input" type="file" name="slip" accept="image/*" capture="environment" required>
+        <input class="input" name="note" placeholder="Why no phone or witness? (optional)">
+        <button class="btn-ghost w-full">Upload paper slip</button>
+      </form>
+    </details>
   </div>
 </div>
 {% elif case.state == 'PROOF_SUBMITTED' %}

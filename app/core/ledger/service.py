@@ -99,6 +99,8 @@ def verify() -> dict:
     prev = GENESIS
     checked = 0
     problems: list[dict] = []
+    latest: dict = {}
+    live_cache: dict = {}
     for e in db.ledger.find().sort("seq", 1):
         checked += 1
         if e.get("prev_hash") != prev:
@@ -107,15 +109,23 @@ def verify() -> dict:
             problems.append({"seq": e["seq"], "reason": "Entry was edited: its hash no longer matches its contents."})
         prev = e.get("hash")
         if e.get("col") and e.get("ref_id") and e.get("facts"):
-            live = _live_doc(e["col"], e["ref_id"])
-            if live is None:
-                problems.append({"seq": e["seq"], "reason": f"Record {e['col']}/{e['ref_id']} is missing from the database."})
-            else:
-                for field, value in e["facts"].items():
-                    got = _get_path(live, field)
-                    if canonical(got) != canonical(value):
-                        problems.append({"seq": e["seq"], "reason":
-                                         f"Database was edited: {e['col']}.{field} is {got!r} but the ledger recorded {value!r}."})
+            for field, value in e["facts"].items():
+                # a later entry may legitimately record a new value (e.g. re-approval);
+                # the LATEST recorded value must match the live record
+                latest[(e["col"], e["ref_id"], field)] = (e["seq"], value)
+    for (col, ref_id, field), (seq, value) in latest.items():
+        live = live_cache.get((col, ref_id))
+        if (col, ref_id) not in live_cache:
+            live = live_cache[(col, ref_id)] = _live_doc(col, ref_id)
+        if live is None:
+            missing = f"Record {col}/{ref_id} is missing from the database."
+            if not any(p["reason"] == missing for p in problems):
+                problems.append({"seq": seq, "reason": missing})
+            continue
+        got = _get_path(live, field)
+        if canonical(got) != canonical(value):
+            problems.append({"seq": seq, "reason":
+                             f"Database was edited: {col}.{field} is {got!r} but the ledger recorded {value!r}."})
     # Running totals on cases must equal the sum of the ledgered records behind them.
     for case in db.cases.find():
         paid = sum(d["amount"] for d in db.donations.find({"case_id": str(case["_id"]), "status": "paid"}))

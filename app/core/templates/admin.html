@@ -1,58 +1,71 @@
-{% extends "base.html" %}{% from "_state.html" import state_pill %}
-{% block title %}Admin{% endblock %}
+{% extends "base.html" %}{% from "_state.html" import state_pill %}{% from "_checks.html" import light, checklist %}
+{% block title %}Today{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black mb-4">Admin desk</h1>
+<div class="flex flex-wrap items-end gap-4 mb-2">
+  <h1 class="text-3xl font-black">Today</h1>
+  <div class="text-sm">{{ inbox.tasks|length }} task{{ 's' if inbox.tasks|length != 1 }} · problems first, then oldest first</div>
+  {% if inbox.clean_close %}
+  <form method="post" action="/admin/close-all-clean" class="ml-auto" onsubmit="return confirm('Close all {{ inbox.clean_close }} all-green case(s)? Each close is written to the ledger.')">
+    <button class="btn">✓ Close all clean ({{ inbox.clean_close }})</button></form>
+  {% endif %}
+</div>
+<p class="text-xs mb-4">{{ light('green') }} all checks passed · {{ light('amber') }} look before acting · {{ light('yellow') }} weak proof, call or visit · {{ light('red') }} blocked until fixed</p>
 {{ slot('admin_top', user=user) }}
-<h2 class="text-xl font-black mb-2">Step 2 · Needs waiting for approval</h2>
-<table class="audit mb-8">
-  <tr><th>Code</th><th>Need</th><th>Items</th><th>Estimate</th><th>Posted by</th><th>Decision</th></tr>
-  {% for c in pending %}
-  <tr>
-    <td class="hash"><a class="underline" href="/case/{{ c.code }}">{{ c.code }}</a></td>
-    <td><b>{{ c.title }}</b><div class="text-xs">{{ c.beneficiary.name }} · {{ c.beneficiary.village }}</div></td>
-    <td class="text-xs">{% for i in c['items'] %}{{ i.qty }} × {{ i.name }} @ {{ i.unit_cost|rupees }}<br>{% endfor %}</td>
-    <td>{{ c.estimate|rupees }}</td>
-    <td>{{ c.created_by_name }}</td>
-    <td class="space-y-2">
-      {% if open_flags.get(c.code) %}<a class="pill bad" href="/admin/review/{{ c.code }}">⚑ {{ open_flags[c.code] }} flag(s)</a>{% endif %}
-      {% if c.created_by == user.id %}<span class="text-xs bad">You posted this. Another admin must review it.</span>{% endif %}
-      <form method="post" action="/admin/cases/{{ c.id }}/approve" class="flex gap-1">
-        <input class="input w-28" type="number" name="cap" value="{{ c.estimate }}" min="1"><button class="btn">Approve</button>
+<form id="bulk-approve" method="post" action="/admin/approve-clean"></form>
+<div class="space-y-2">
+{% for t in inbox.tasks %}{% set c = t.case %}
+<div class="border-2 border-black p-3 grid md:grid-cols-12 gap-3 items-start" style="border-left: 10px solid {{ {'green':'#15803d','amber':'#f59e0b','yellow':'#facc15','red':'#b91c1c'}[t.level] }}">
+  <div class="md:col-span-4">
+    <div class="label">{{ t.title }}</div>
+    <a class="font-black hover:underline" href="/case/{{ c.code }}"><span class="hash">{{ c.code }}</span> · {{ c.title }}</a>
+    <div class="text-xs">{{ c.beneficiary.village }} · {{ state_pill(c.state, labels) }} · since {{ t.since|ist }}</div>
+  </div>
+  <div class="md:col-span-4">
+    {% if t.kind == 'approve' %}<div class="text-sm">Estimate <b>{{ c.estimate|rupees }}</b> · {{ c['items']|length }} item(s)</div>{% endif %}
+    {% if t.kind == 'flag' %}<div class="text-sm">{{ t.flag.detail }}</div>{% endif %}
+    {% if t.kind == 'buy' %}<div class="text-sm">Unspent {{ (c.raised - c.spent)|rupees }} · estimate {{ c.estimate|rupees }}</div>{% endif %}
+    {{ checklist(t.checks) }}
+  </div>
+  <div class="md:col-span-4 flex flex-wrap gap-2 md:justify-end">
+    {% if t.kind == 'approve' %}
+      {% if t.level == 'green' %}<label class="text-xs flex items-center gap-1"><input type="checkbox" form="bulk-approve" name="case_id" value="{{ c.id }}"> tick</label>{% endif %}
+      {% if c.created_by != user.id %}
+      <form method="post" action="/admin/cases/{{ c.id }}/approve" class="flex gap-1"><input class="input w-24" type="number" name="cap" value="{{ c.estimate }}" min="1"><button class="btn">Approve</button></form>
+      <form method="post" action="/admin/cases/{{ c.id }}/reject" class="flex gap-1"><input class="input w-28" name="reason" placeholder="Reason"><button class="btn-ghost">Reject</button></form>
+      {% endif %}
+    {% elif t.kind == 'auto' %}
+      <form method="post" action="/admin/cases/{{ c.id }}/undo-auto"><button class="btn-ghost">Undo auto-approval</button></form>
+    {% elif t.kind == 'buy' %}
+      <a class="btn" href="/admin/purchase/{{ c.code }}">Record purchase</a>
+    {% elif t.kind == 'review' %}
+      {% if t.level == 'green' %}<form method="post" action="/admin/review/{{ c.code }}/close"><button class="btn">Verify &amp; close</button></form>{% endif %}
+      <a class="btn-ghost" href="/admin/review/{{ c.code }}">Open proof</a>
+    {% elif t.kind == 'flag' %}
+      <a class="btn" href="/admin/review/{{ c.code }}">Resolve</a>
+    {% elif t.kind == 'spot' %}
+      <form method="post" action="/admin/spot-check/{{ c.code }}" class="w-full space-y-1">
+        <input class="input" name="note" placeholder="Who you called/visited and what you found" required minlength="10">
+        <div class="flex gap-1 justify-end"><button class="btn" name="outcome" value="ok">All good</button><button class="btn-ghost" name="outcome" value="problem">Problem</button></div>
       </form>
-      <form method="post" action="/admin/cases/{{ c.id }}/reject" class="flex gap-1">
-        <input class="input" name="reason" placeholder="Reason"><button class="btn-ghost">Reject</button>
-      </form>
-    </td>
-  </tr>
-  {% else %}<tr><td colspan="6">Nothing waiting.</td></tr>{% endfor %}
-</table>
-<h2 class="text-xl font-black mb-2">Step 4 · Buy items with donated money</h2>
-<table class="audit mb-8">
-  <tr><th>Code</th><th>Need</th><th>Raised</th><th>Spent</th><th>Unspent</th><th>State</th><th></th></tr>
-  {% for c in buyable %}
-  <tr><td class="hash">{{ c.code }}</td><td>{{ c.title }}</td><td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td>
-      <td><b>{{ (c.raised - c.spent)|rupees }}</b></td><td>{{ state_pill(c.state, labels) }}</td>
-      <td><a class="btn" href="/admin/purchase/{{ c.code }}">Record purchase</a></td></tr>
-  {% else %}<tr><td colspan="7">No funded needs waiting for purchase.</td></tr>{% endfor %}
-</table>
-<h2 class="text-xl font-black mb-2">Step 5 · Verify proof and close</h2>
-<table class="audit mb-8">
-  <tr><th>Code</th><th>Need</th><th>Spent</th><th>Red flags</th><th></th></tr>
-  {% for c in to_review %}
-  <tr><td class="hash">{{ c.code }}</td><td>{{ c.title }}</td><td>{{ c.spent|rupees }}</td>
-      <td>{% if open_flags.get(c.code) %}<span class="pill bad">{{ open_flags[c.code] }} open</span>{% else %}none{% endif %}</td>
-      <td><a class="btn" href="/admin/review/{{ c.code }}">Review proof</a></td></tr>
-  {% else %}<tr><td colspan="5">No proof waiting for review.</td></tr>{% endfor %}
-</table>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card text-center"><div class="text-2xl font-black">Nothing to do. 🎉</div><p>New needs, purchases, proofs and flags will appear here.</p></div>
+{% endfor %}
+</div>
+{% if inbox.counts.approve %}
+<div class="mt-3 text-right"><button class="btn-ghost" form="bulk-approve">Approve ticked needs (cap = estimate)</button></div>
+{% endif %}
 {% block admin_sections %}{% endblock %}
-<h2 class="text-xl font-black mb-2">All cases</h2>
-<table class="audit">
+<details class="mt-8"><summary class="text-xl font-black cursor-pointer">All cases ({{ all_cases|length }})</summary>
+<table class="audit mt-2">
   <tr><th>Code</th><th>Need</th><th>Cap</th><th>Raised</th><th>Spent</th><th>State</th><th>Flags</th></tr>
   {% for c in all_cases %}
-  <tr><td class="hash"><a class="underline" href="/case/{{ c.code }}">{{ c.code }}</a></td><td>{{ c.title }}</td><td>{{ c.cap|rupees if c.cap else '—' }}</td>
+  <tr><td class="hash"><a class="underline" href="/case/{{ c.code }}">{{ c.code }}</a></td><td>{{ c.title }}{% if c.auto_approved %} <span class="pill">auto</span>{% endif %}</td><td>{{ c.cap|rupees if c.cap else '—' }}</td>
       <td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td><td>{{ state_pill(c.state, labels) }}</td>
       <td>{% if open_flags.get(c.code) %}<a class="pill bad" href="/admin/review/{{ c.code }}">{{ open_flags[c.code] }} open</a>{% endif %}</td></tr>
   {% endfor %}
-</table>
+</table></details>
 {{ slot('admin_bottom', user=user) }}
 {% endblock %}

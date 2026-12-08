@@ -15,7 +15,7 @@ def test_full_flow_to_closed(as_role, bought_case):
     case = deliver_all(as_role, bought_case["code"])
     assert case["state"] == "PROOF_SUBMITTED"
     c = as_role("admin")
-    assert "Review proof" in c.get("/admin").text
+    assert "Check proof and close" in c.get("/admin").text
     assert c.get(f"/admin/review/{case['code']}").status_code == 200
     r = c.post(f"/admin/review/{case['code']}/close", follow_redirects=False)
     assert "verified and closed" in loc(r), loc(r)
@@ -26,7 +26,7 @@ def test_full_flow_to_closed(as_role, bought_case):
     don = get_db().donations.find_one()
     html = c.get(f"/trail/{don['contribution_id']}").text
     for step in ["Need posted", "approved", "Donation received", "Items bought", "Delivery photo uploaded",
-                 "Beneficiary confirmed", "Verified &amp; closed", "Ledger verified"]:
+                 "Delivery confirmed with a one-time code", "Verified &amp; closed", "Ledger verified"]:
         assert step in html, step
     assert "Ramesh" not in html
 

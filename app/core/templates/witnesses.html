@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Village witnesses{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black">Village witnesses</h1>
+<p class="mb-4">Trusted local people who can confirm a delivery when the beneficiary has no phone. Register 1–2 per village. The code then goes to the witness, never to the coordinator.</p>
+<div class="grid lg:grid-cols-3 gap-6">
+<form method="post" class="card space-y-2">
+  <div class="label">Add a witness</div>
+  <input class="input" name="name" placeholder="Full name" required>
+  <input class="input" name="phone" placeholder="10-digit mobile" required>
+  <select class="input" name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
+  <input class="input" name="village" placeholder="Village (same spelling as on needs)" required>
+  <button class="btn w-full">Add witness</button>
+</form>
+<div class="lg:col-span-2">
+<table class="audit">
+  <tr><th>Village</th><th>Name</th><th>Role</th><th>Phone</th><th>Status</th><th></th></tr>
+  {% for x in rows %}
+  <tr><td>{{ x.village }}</td><td>{{ x.name }}</td><td>{{ x.role }}</td><td class="hash">{{ x.phone|mask_phone }}</td>
+      <td><span class="pill">{{ 'active' if x.active else 'removed' }}</span></td>
+      <td>{% if x.active %}<form method="post" action="/admin/witnesses/{{ x._id }}/remove"><button class="underline text-sm">Remove</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6">No witnesses yet.</td></tr>{% endfor %}
+</table>
+</div>
+</div>
+{% endblock %}

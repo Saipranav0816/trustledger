@@ -11,7 +11,10 @@ from bson import ObjectId
 from app.db import get_db
 
 
-def raise_flag(case_id: str, rule: str, detail: str, actor: str = "system:redflags") -> dict | None:
+def raise_flag(case_id: str, rule: str, detail: str, actor: str = "system:redflags",
+               severity: str = "red") -> dict | None:
+    """severity "red" = possible fraud, "yellow" = weaker proof that needs an admin call or visit.
+    Both block closing until resolved with a note."""
     from app.core.cases import service as cases
     from app.core.ledger import service as ledger
 
@@ -23,10 +26,11 @@ def raise_flag(case_id: str, rule: str, detail: str, actor: str = "system:redfla
     if existing:
         return existing  # same warning twice is noise
     flag = {"case_id": case["id"], "case_code": case["code"], "rule": rule, "detail": detail[:500],
-            "status": "open", "raised_by": actor, "at": datetime.now(timezone.utc).isoformat()}
+            "status": "open", "severity": severity, "raised_by": actor, "at": datetime.now(timezone.utc).isoformat()}
     flag["_id"] = db.flags.insert_one(flag).inserted_id
     ledger.append("flag.raised", col="flags", ref_id=flag["_id"], case_code=case["code"],
-                  facts={"rule": rule, "case_id": case["id"]}, extra={"detail": flag["detail"]}, actor=actor)
+                  facts={"rule": rule, "case_id": case["id"]}, extra={"detail": flag["detail"], "severity": severity},
+                  actor=actor)
     return flag
 
 
