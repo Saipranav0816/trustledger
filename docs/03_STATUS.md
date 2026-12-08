@@ -4,8 +4,8 @@
 > To continue the build: read `01_PLAN.md`, then `02_BUILD_STAGES.md`, then the "Next step" below.
 
 ## Current state
-- **Current stage:** On hold before Stage 1. The team asked to set up the GitHub repo (in an account they will name) before any code is written.
-- **Last updated:** Tue 8 Dec 2026, ~7:55 PM IST
+- **Current stage:** On hold before Stage 1, waiting for the team to say go.
+- **Last updated:** Tue 8 Dec 2026, ~8:00 PM IST
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger (branch `main`). Docs in `docs/`. The repo is public, so never commit `.env` or keys.
 - **Next step:** repo created and docs committed. Start Stage 1 per `02_BUILD_STAGES.md` once the team says go.
 
