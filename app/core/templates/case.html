@@ -33,8 +33,11 @@
     {% if open %}
     <div class="card" id="donate">
       <div class="label">Step 3 · Donate to this need</div>
-      <div class="text-sm mb-2">Still needed: <b>{{ remaining|rupees }}</b> · {{ donors }} donation{{ 's' if donors != 1 }} so far</div>
-      {% if not rzp_ready %}
+      {% if remaining > 0 %}<div class="text-sm mb-2">Still needed: <b>{{ remaining|rupees }}</b> · {{ donors }} donation{{ 's' if donors != 1 }} so far</div>{% endif %}
+      {% if remaining <= 0 %}
+        <p class="ok font-bold text-lg">Fully funded. Thank you!</p>
+        <p class="text-sm">The NGO will now buy the items. Follow progress below.</p>
+      {% elif not rzp_ready %}
         <p class="bad font-semibold">Razorpay test keys not configured. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to .env.</p>
       {% elif not user %}
         <a class="btn w-full text-center" href="/login?next=/case/{{ case.code }}">Log in to donate</a>
@@ -59,7 +62,7 @@
 </div>
 {% endblock %}
 {% block scripts %}
-{% if open and rzp_ready and user and user.role == 'donor' %}
+{% if open and remaining > 0 and rzp_ready and user and user.role == 'donor' %}
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
 function post(url, data){ const f=document.createElement('form'); f.method='post'; f.action=url;

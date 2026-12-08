@@ -64,3 +64,9 @@ def test_missing_keys_message(as_role, approved_case, monkeypatch):
     assert "Razorpay test keys not configured" in c.get(f"/case/{approved_case['code']}").text
     r = c.post(f"/donate/{approved_case['code']}/order", data={"amount": "500"})
     assert r.status_code == 400
+
+
+def test_fully_funded_hides_donate_form(as_role, funded_case):
+    c = as_role("donor")
+    html = c.get(f"/case/{funded_case['code']}").text
+    assert "Fully funded" in html and "Pay with Razorpay" not in html
