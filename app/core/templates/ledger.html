@@ -6,6 +6,7 @@
   <a class="btn" href="/ledger?verify=1">Verify ledger</a>
   <a class="btn-ghost" href="/api/ledger/verify">Raw JSON</a>
 </div>
+{{ slot('ledger_top', result=result) }}
 {% if result %}
   {% if result.ok %}
   <div class="border-4 p-4 mb-4 ok" style="border-color:#15803d"><div class="text-2xl font-black">✓ LEDGER INTACT</div>

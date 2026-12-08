@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}My impact{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black mb-4">My impact</h1>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+  {% for k, v in [("Given", im.given|rupees), ("Proven delivered", im.verified|rupees), ("Families helped", im.families), ("Villages", im.villages|length)] %}
+  <div class="border border-black p-3"><div class="label">{{ k }}</div><div class="text-3xl font-black">{{ v }}</div></div>
+  {% endfor %}
+</div>
+<div class="grid lg:grid-cols-3 gap-6 mt-6">
+  <div class="lg:col-span-2"><div id="map" class="border-2 border-black" style="height: 360px"></div>
+    <p class="text-xs mt-1">Villages: {{ im.villages|join(', ') or '—' }} (pins rounded to ~1 km)</p></div>
+  <div class="space-y-3">
+    <div class="card"><div class="label mb-1">Milestones</div>
+      <ul class="text-sm">{% for m in im.milestones %}<li>✓ {{ m }}</li>{% else %}<li>Make your first donation to start.</li>{% endfor %}</ul></div>
+    <div class="card"><div class="label mb-1">Share your impact</div>
+      <a href="/my-impact/card.png" target="_blank"><img src="/my-impact/card.png" class="border border-black w-full"></a>
+      <a class="btn mt-2 inline-block" href="/my-impact/card.png" download="my-impact.png">Download card</a></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const pins = {{ im.pins|tojson }};
+const map = L.map('map').setView([12.97, 77.59], 7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '&copy; OpenStreetMap'}).addTo(map);
+pins.forEach(p => L.circleMarker([p.lat, p.lng], {radius: 9, color: '#000', fillColor: p.state === 'CLOSED' ? '#15803d' : '#fff', fillOpacity: 1}).addTo(map)
+  .bindPopup(document.createTextNode(p.code + ' · ' + p.title + ' · ' + p.village + ' · ' + p.state)));
+if (pins.length) map.fitBounds(pins.map(p => [p.lat, p.lng]), {padding: [30, 30], maxZoom: 11});
+</script>
+{% endblock %}

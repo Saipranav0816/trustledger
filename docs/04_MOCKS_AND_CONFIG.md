@@ -25,6 +25,9 @@
 | 11 | **Email alerts off** unless Gmail SMTP is set; donors still get the in-app 🔔 bell. | `app/features/notify/listeners.py` (`_send_emails()`) | Create a Gmail app password (Google Account → Security → 2-Step Verification → App passwords) and set both values. | `SMTP_USER`, `SMTP_APP_PASSWORD`, `BASE_URL` (links in emails) |
 | 12 | **Nightly ledger anchor skipped** until GitHub has a database secret. Mongomock data can't be anchored. | `scripts/anchor.py`, `.github/workflows/anchor.yml` | Use a real MongoDB (row 1), then add repo secret `MONGO_URL` (ideally a read-only user) under GitHub → Settings → Secrets and variables → Actions. Run once by hand from the Actions tab. | GitHub secrets `MONGO_URL`, optional `MONGO_DB` |
 
+| 13 | **Admin 2FA off** by default so demo logins are quick. | `app/features/twofa/`, `app/config.py` (`features`) | Add `twofa` to `FEATURES`; each admin scans the QR once with an authenticator app. | `FEATURES=...,twofa` |
+| 14 | **Signing keys are generated automatically** and encrypted with a key derived from `JWT_SECRET`. | `app/features/signatures/__init__.py` (`key_for()`) | Set a strong `JWT_SECRET` before real use; changing it later makes old private keys unreadable (old signatures stay checkable with the stored public keys). | `JWT_SECRET` |
+
 ## Planned stand-ins (not in the code yet)
 | Stand-in | How to make it real | `.env` |
 | --- | --- | --- |

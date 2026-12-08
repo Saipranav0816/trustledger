@@ -133,3 +133,14 @@ def test_anchor_merkle_and_check(tmp_path, as_role, bought_case):
     assert all(r["ok"] for r in anchor.check_all(db, tmp_path))
     db.ledger.update_one({"seq": 1}, {"$set": {"hash": "f" * 64}})
     assert not any(r["ok"] for r in anchor.check_all(db, tmp_path))
+
+
+@P1
+def test_photo_too_old_uses_ist(as_role, bought_case):
+    from datetime import datetime, timedelta, timezone
+    created = datetime.fromisoformat(get_db().cases.find_one({"_id": bought_case["_id"]})["created_at"])
+    ist_two_hours_before = (created - timedelta(hours=2)).astimezone(timezone(timedelta(hours=5, minutes=30)))
+    c = as_role("coordinator")
+    c.post(f"/deliver/{bought_case['code']}/photo",
+           files={"photo": ("p.jpg", jpeg_with_gps(12.9716, 77.5946, taken=ist_two_hours_before.strftime("%Y:%m:%d %H:%M:%S")), "image/jpeg")})
+    assert get_db().flags.find_one({"rule": "PHOTO_TOO_OLD"})

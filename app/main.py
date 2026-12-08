@@ -42,6 +42,8 @@ def create_app() -> FastAPI:
     # start clean (tests build the app many times), then core nav; add-ons append theirs
     events.clear()
     reset_plugins()
+    from app.core.auth.security import post_login_hooks
+    post_login_hooks.clear()
     _core_nav()
 
     app.include_router(auth_router)

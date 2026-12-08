@@ -52,7 +52,9 @@
     </details>
   </div>
 </div>
-{% elif case.state == 'PROOF_SUBMITTED' %}
+{% endif %}
+{{ slot('deliver', case=case, st=st) }}
+{% if case.state == 'PROOF_SUBMITTED' %}
 <div class="card ok">All proof submitted. Waiting for an admin to verify and close.</div>
 {% endif %}
 {% endblock %}

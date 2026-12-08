@@ -48,10 +48,17 @@ def on_photo(d):
     if km > rules.FAR_KM:
         raise_flag(d["case_id"], "PHOTO_FAR_FROM_SITE",
                    f"Delivery photo was taken {km:.1f} km from the need's location (limit {rules.FAR_KM:.0f} km, GPS from {d['gps_source']}).", ACTOR)
-    if d.get("taken_at") and d["taken_at"] < d["case_created_at"][:19]:
+    if d.get("taken_at") and _exif_to_utc(d["taken_at"]) < datetime.fromisoformat(d["case_created_at"]):
         raise_flag(d["case_id"], "PHOTO_TOO_OLD",
                    f"Photo was taken on {d['taken_at'][:10]}, before this need was posted ({d['case_created_at'][:10]}).", ACTOR)
     _photo_reuse(d)
+
+
+def _exif_to_utc(taken_at: str) -> datetime:
+    """EXIF time has no zone; phones here are set to IST (UTC+5:30)."""
+    from datetime import timedelta
+    ist = timezone(timedelta(hours=5, minutes=30))
+    return datetime.fromisoformat(taken_at).replace(tzinfo=ist).astimezone(timezone.utc)
 
 
 def _photo_reuse(d):

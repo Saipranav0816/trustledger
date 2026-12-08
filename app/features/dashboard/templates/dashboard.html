@@ -7,7 +7,7 @@
   {{ '✓ Ledger intact · ' ~ verify.checked ~ ' entries verified just now' if verify.ok else '✗ Ledger verification FAILED' }} · <a class="underline" href="/ledger?verify=1">details</a></div>
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
   {% for k, v in [("Total raised", s.raised|rupees), ("Spent on needs", s.spent|rupees), ("Unspent (locked to needs)", s.unspent|rupees), ("Spending verified with proof", s.verified_pct ~ "%"),
-                  ("Needs funded", s.needs), ("Verified & closed", s.closed), ("Donations", s.donations ~ " from " ~ s.donors ~ " donors"), ("Open red flags", s.open_flags)] %}
+                  ("Needs approved", s.needs), ("Verified & closed", s.closed), ("Donations", s.donations ~ " from " ~ s.donors ~ (" donor" if s.donors == 1 else " donors")), ("Open red flags", s.open_flags)] %}
   <div class="border border-black p-3"><div class="label">{{ k }}</div><div class="text-2xl font-black">{{ v }}</div></div>
   {% endfor %}
 </div>

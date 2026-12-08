@@ -211,6 +211,17 @@ Each item is its own folder under `app/features/` and its own name in `FEATURES`
 - `twofa` (T4): `pyotp` TOTP as the optional extra login step for admins; QR shown on first login.
 **Done when:** core tests pass with these off; each add-on works when switched on.
 
+**As built (Stage 7, done Wed 9 Dec)** — ON by default: `myimpact, concerns, trust, signatures, thanks`. `twofa` is OFF by default (keeps demo logins quick); add it to `FEATURES` to require it.
+- `myimpact` (I2): `/my-impact` (donor): given, proven delivered, families helped, villages, milestones, Leaflet map (pins ~1 km); `/my-impact/card.png` 1080×1080 share card (Pillow) with a QR to `/dashboard`. Nav "My impact".
+- `concerns` (I4): "Raise a concern" box on every public need (slot `case_side`, anyone, name optional); public list with answers (slot `case_main`); `/admin/concerns` to publish answers; banner on Today. Ledger events `concern.raised`, `concern.answered`.
+- `trust` (I4): `/trust` and `/api/trust`, score card on the home page. 40 pts spending proven, 20 speed (median days approval→close; ≤ 14 full, 60+ zero), 20 open flags (−5 each), 20 concerns unanswered > 7 days (−5 each; part dropped and the rest rescaled if `concerns` is off).
+- `signatures` (T2): Ed25519 key per staff member (`signing_keys`, private key encrypted with a key derived from `JWT_SECRET`). On `ledger.appended` for approvals, rejections, purchases, proofs, flag resolutions, send-backs and closes, the entry hash is signed and saved in the entry's `sig` field (outside the hash). `/signatures` lists public keys and checks every signature; the Verify ledger page shows a signatures line (slot `ledger_top`).
+- `thanks` (I3): after a phone/witness confirmation, the deliver page (slot `deliver`) offers a thank-you box with a consent tick; shown on the need page and donors' trail pages; sent to donors' bells if `notify` is on. Not offered for paper-slip deliveries.
+- `twofa` (T4): `post_login_hooks` sends admins to `/2fa/setup` (QR + secret for any authenticator app) or `/2fa`; only a correct TOTP code (pyotp, ±30 s) gives the full login cookie. Others log in as normal.
+- Fixes from Stage 6 testing: `PHOTO_TOO_OLD` treats EXIF time as IST before comparing; dashboard tile "Needs approved"; "1 donor" singular.
+- Tests: `tests/features/test_p2_p3.py` (my impact + card, concern raise/answer, trust score up after a close, trust without concerns, signatures valid/tampered, thank-you consent, 2FA setup/login, no 2FA when off). Total 75 passed.
+- **Check it:** as the donor open "My impact" and download the card; on any need raise a concern, answer it as admin; open `/trust`; press Verify on `/ledger` → signatures line; after confirming a delivery save a thank-you; set `FEATURES=...,twofa` and log in as admin to see the 2FA QR.
+
 ## Stage 8 — Demo data, deploy, rehearse
 **Build**
 - `scripts/seed.py --demo`: 8 cases across states, 3 donors, 2 planted frauds (photo 18 km away; duplicate beneficiary), a demo photo with known GPS.

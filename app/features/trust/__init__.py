@@ -1,0 +1,78 @@
+"""NGO Trust Score (I4): a public score out of 100 computed from the records themselves.
+
+  40 pts  share of spent money that is proven (needs verified & closed)
+  20 pts  speed: median days from approval to close (≤ 14 days = full, 60+ days = 0)
+  20 pts  open red flags (−5 each)
+  20 pts  concerns unanswered for more than 7 days (−5 each)   [only if the concerns add-on is on]
+If concerns is off, the other parts are scaled up to 100.
+"""
+import statistics
+from datetime import datetime
+from pathlib import Path
+
+from fastapi import APIRouter, Request
+from markupsafe import Markup
+
+from app.core.web import render
+from app.db import get_db
+
+router = APIRouter()
+
+
+def score() -> dict:
+    from app.features import is_on
+
+    db = get_db()
+    live = list(db.cases.find({"state": {"$nin": ["PENDING", "REJECTED"]}}))
+    spent = sum(c.get("spent", 0) for c in live)
+    proven = sum(c.get("spent", 0) for c in live if c["state"] == "CLOSED")
+    parts = []
+    verified_pct = (proven / spent) if spent else 0
+    parts.append({"name": "Spending proven with delivery proof", "max": 40, "got": round(40 * verified_pct),
+                  "detail": f"{round(100 * verified_pct)}% of ₹{spent} spent"})
+    days = []
+    for c in live:
+        if c["state"] == "CLOSED" and c.get("approved_at") and c.get("closed_at"):
+            d = (datetime.fromisoformat(c["closed_at"]) - datetime.fromisoformat(c["approved_at"])).total_seconds() / 86400
+            days.append(d)
+    if days:
+        med = statistics.median(days)
+        got = 20 if med <= 14 else max(0, round(20 * (60 - med) / 46))
+        parts.append({"name": "Speed from approval to close", "max": 20, "got": got, "detail": f"median {med:.1f} days"})
+    else:
+        parts.append({"name": "Speed from approval to close", "max": 20, "got": 0, "detail": "no closed needs yet"})
+    flags = db.flags.count_documents({"status": "open"})
+    parts.append({"name": "Open red flags", "max": 20, "got": max(0, 20 - 5 * flags), "detail": f"{flags} open"})
+    if is_on("concerns"):
+        from app.features.concerns import unanswered_count
+        n = unanswered_count(older_than_days=7)
+        parts.append({"name": "Public concerns answered within 7 days", "max": 20, "got": max(0, 20 - 5 * n),
+                      "detail": f"{n} overdue"})
+    total_max = sum(p["max"] for p in parts)
+    total = round(100 * sum(p["got"] for p in parts) / total_max) if total_max else 0
+    return {"score": total, "parts": parts}
+
+
+@router.get("/trust")
+def page(request: Request):
+    return render(request, "trust.html", {"t": score()})
+
+
+@router.get("/api/trust")
+def api():
+    return score()
+
+
+def home_slot(request, **_):
+    s = score()["score"]
+    return Markup(f'<a href="/trust" class="block border-2 border-black p-4 mt-4"><span class="label">NGO Trust Score</span>'
+                  f'<span class="text-4xl font-black ml-3">{s}/100</span><span class="ml-3 underline text-sm">how it is computed →</span></a>')
+
+
+def register(app):
+    from app.core.web import add_template_dir, register_nav, register_slot
+
+    app.include_router(router)
+    add_template_dir(str(Path(__file__).parent / "templates"))
+    register_nav("Trust score", "/trust", ("public",))
+    register_slot("home", home_slot)

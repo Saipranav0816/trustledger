@@ -1,0 +1,6 @@
+<details class="card"><summary class="font-bold cursor-pointer">⚑ Raise a concern about this need</summary>
+<form method="post" action="/case/{{ case.code }}/concern" class="space-y-2 mt-2">
+  {% if not user %}<input class="input" name="name" placeholder="Your name (optional)">{% endif %}
+  <textarea class="input" name="text" rows="3" minlength="10" required placeholder="Something looks wrong? Say what and why. It will be public."></textarea>
+  <button class="btn w-full">Submit concern</button>
+</form></details>

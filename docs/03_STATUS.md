@@ -4,12 +4,12 @@
 > To continue the build: read `01_PLAN.md`, then `02_BUILD_STAGES.md`, then the "Next step" below. `04_MOCKS_AND_CONFIG.md` lists what is mock and how to make it real.
 
 ## Current state
-- **Current stage:** Stage 6 (P1) done. Next: Stage 7 (P2 My Impact, Concerns + Trust Score, signatures; then P3 thank-you, admin 2FA).
-- **Last updated:** Wed 9 Dec 2026, ~12:45 AM IST
+- **Current stage:** Stage 7 (P2 + P3) done. Next: Stage 8 (demo data, offline styling, deploy, rehearse).
+- **Last updated:** Wed 9 Dec 2026, ~1:10 AM IST
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger, working branch `claude/project-thread-m75ra5` (merge to `main` when the team is happy). The repo is public, so never commit `.env` or keys.
 - **How to run:** see "How to run (as built)" at the top of `02_BUILD_STAGES.md`.
 - **Mock vs real setup:** every demo stand-in (demo payment gateway, simulated SMS, in-memory DB, demo accounts...) and the `.env` settings that replace it are listed in [`04_MOCKS_AND_CONFIG.md`](04_MOCKS_AND_CONFIG.md). Update it whenever a stand-in is added or removed.
-- **Next step:** Stage 7 per `02_BUILD_STAGES.md`. Add-ons go in `app/features/<name>/` with `register(app)`; use `events.on`, `register_slot`, `register_nav`, `add_template_dir`, `raise_flag`. Do not edit core files.
+- **Next step:** Stage 8 per `02_BUILD_STAGES.md`. Add-ons go in `app/features/<name>/` with `register(app)`; use `events.on`, `register_slot`, `register_nav`, `add_template_dir`, `raise_flag`. Do not edit core files.
 
 ## Stage checklist
 | Stage | Status | Notes |
@@ -21,7 +21,7 @@
 | 5 Proof, OTP, closure + trail [P0] | **Done** | Full flow PENDING → VERIFIED & CLOSED works; 41 tests pass |
 | 5b Proof without phone + lighter admin | **Done** | Witness OTP, paper slip + yellow flag, 1-in-10 spot checks, Today inbox, traffic lights, close-all-clean, bulk approve, auto-approve (off by default). 54 tests pass |
 | 6 P1 Wow | **Done** | Red flags (incl. photo reuse), QR, dashboard, Impact alerts, daily anchor; 66 tests pass |
-| 7 P2 Delight + P3 Polish | Not started | My Impact, concerns + Trust Score, signatures; then thank-you, admin 2FA |
+| 7 P2 Delight + P3 Polish | **Done** | My Impact + card, concerns + Trust Score, signatures, thank-you, admin 2FA (off by default); 75 tests pass |
 | 8 Demo data, deploy, rehearse | Not started | |
 
 ## Open questions for the team
@@ -36,6 +36,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Wed 9 Dec, ~1:10 AM IST** — Stage 7 built: My Impact page + share card, Raise a Concern + public answers, NGO Trust Score, Ed25519 staff signatures, beneficiary thank-you, admin 2FA (off by default). Stage 6 test notes fixed (EXIF time as IST, dashboard labels). Tests: 75 passed.
 - **Wed 9 Dec, ~12:45 AM IST** — Team lifted the hold. Stage 6 built (from the saved draft, updated for 5b): red-flag rules, QR on receipt, public dashboard + map, donor alerts (bell + optional Gmail), nightly ledger anchor script + GitHub Action. Add-ons ON by default. Tests: 66 passed.
 - **Wed 9 Dec, ~12:25 AM IST** — Added `docs/04_MOCKS_AND_CONFIG.md` (every mock/demo stand-in, where it is in the code, how to switch to real, which `.env` variables). SMS sending moved into one function `send_sms()` so a real provider can be dropped in.
 - **Wed 9 Dec, ~12:05 AM IST** — Stage 5b (team asked): proof ladder for beneficiaries without phones (village witness code, paper slip with yellow LOW_PROOF flag), random 1-in-10 spot checks, admin "Today" inbox with traffic-light checks, one-click close, "Close all clean", bulk approve, pre-filled purchase, optional auto-approve under ₹5,000 with 24 h undo. Verify now checks the latest recorded value per fact. Tests: 54 passed. Stage 6 still on hold.

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Concerns{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black mb-4">Public concerns</h1>
+<table class="audit">
+  <tr><th>Need</th><th>Concern</th><th>Raised</th><th>Answer (public)</th></tr>
+  {% for c in rows %}
+  <tr><td class="hash"><a class="underline" href="/case/{{ c.case_code }}">{{ c.case_code }}</a></td><td><b>{{ c.by_name }}:</b> {{ c.text }}</td><td>{{ c.at|ist }}</td>
+    <td>{% if c.status == 'open' %}<form method="post" action="/admin/concerns/{{ c._id }}/answer" class="space-y-1"><textarea class="input" name="answer" rows="2" required minlength="10"></textarea><button class="btn">Publish answer</button></form>
+        {% else %}{{ c.answer }}<div class="text-xs">{{ c.answered_by }} · {{ c.answered_at|ist }}</div>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4">No concerns raised.</td></tr>{% endfor %}
+</table>
+{% endblock %}

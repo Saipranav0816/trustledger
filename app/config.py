@@ -17,7 +17,8 @@ class Settings(BaseSettings):
     payment_mode: str = "auto"  # auto | razorpay | demo
     smtp_user: str = ""
     smtp_app_password: str = ""
-    features: str = "redflags,qr,dashboard,notify"  # empty = core only
+    # empty = core only. twofa is left out by default so the demo login stays quick.
+    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks"
     spot_check_rate: float = 0.1      # share of closed cases picked for a random call/visit check
     auto_approve_max: int = 0         # e.g. 5000: low-risk needs under this are approved by the system (0 = off)
     auto_seed: bool = True
