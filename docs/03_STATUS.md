@@ -4,11 +4,11 @@
 > To continue the build: read `01_PLAN.md`, then `02_BUILD_STAGES.md`, then the "Next step" below.
 
 ## Current state
-- **Current stage:** Stages 1–4 done. Next: Stage 5 (proof, OTP, closure, trail page).
-- **Last updated:** Tue 8 Dec 2026, ~9:35 PM IST
+- **Current stage:** P0 core complete (Stages 1–5). Next: Stage 6 (P1 add-ons: red flags, QR, dashboard, Impact alerts, daily anchor).
+- **Last updated:** Tue 8 Dec 2026, ~10:00 PM IST
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger, working branch `claude/project-thread-m75ra5` (merge to `main` when the team is happy). The repo is public, so never commit `.env` or keys.
 - **How to run:** see "How to run (as built)" at the top of `02_BUILD_STAGES.md`.
-- **Next step:** Stage 5 per `02_BUILD_STAGES.md`.
+- **Next step:** Stage 6 per `02_BUILD_STAGES.md`. Add-ons go in `app/features/<name>/` with `register(app)`; use `events.on`, `register_slot`, `register_nav`, `add_template_dir`, `raise_flag`. Do not edit core files.
 
 ## Stage checklist
 | Stage | Status | Notes |
@@ -17,7 +17,7 @@
 | 2 Ledger + needs + approval [P0] | **Done** | Tamper test works (edit cap in DB → Verify red at #2) |
 | 3 Razorpay test donations [P0] | **Done** (tested with a fake Razorpay in unit tests) | Real checkout needs the team's Test Mode Key ID + Secret in `.env` |
 | 4 Purchases and stock [P0] | **Done** | Overspend and negative stock blocked |
-| 5 Proof, OTP, closure + trail [P0] | Not started | |
+| 5 Proof, OTP, closure + trail [P0] | **Done** | Full flow PENDING → VERIFIED & CLOSED works; 41 tests pass |
 | 6 P1 Wow | Not started | Red flags (incl. photo reuse), QR, dashboard, Impact alerts, daily anchor |
 | 7 P2 Delight + P3 Polish | Not started | My Impact, concerns + Trust Score, signatures; then thank-you, admin 2FA |
 | 8 Demo data, deploy, rehearse | Not started | |
@@ -29,9 +29,11 @@
 
 ## Known issues
 - Live Razorpay checkout not yet run end to end (waiting for the team's test keys). Unit tests cover order, cap and signature logic.
+- Tamper demo with the in-memory DB needs a way to edit records: plan a demo-only admin "tamper" button in Stage 8, or run with a real MongoDB and use Compass.
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Tue 8 Dec, 10:00 PM IST** — Stage 5 built: delivery photo with EXIF/browser GPS, beneficiary OTP via simulated SMS inbox, auto PROOF SUBMITTED, admin review with Verify & close / Send back, red-flag `raise_flag()` + resolve with note, closure blocked by open flags, public follow-my-rupee trail page. P0 core is complete. Tests: 41 passed.
 - **Tue 8 Dec, 9:35 PM IST** — Stage 4 built: record purchase with invoice upload (SHA-256 on ledger), stock batches in/out, overspend and negative stock blocked, Verify also checks stock balances. Tests: 30 passed.
 - **Tue 8 Dec, 9:15 PM IST** — Stage 3 built: Razorpay test-mode donations with cap check, signature check, receipt page, My donations. GPS rounded to ~1 km on public pages (testing thread finding). Tests: 23 passed. Live checkout not yet tried with real test keys.
 - **Tue 8 Dec, 8:55 PM IST** — Stage 2 built: hash-chained ledger with Verify page (also catches direct DB edits), post a need, admin approve with cap / reject, separation of duties, public needs and case pages with masked beneficiary. Login now returns to the page you asked for (`next`). Tests: 16 passed.

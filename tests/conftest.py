@@ -128,3 +128,49 @@ def funded_case(as_role, approved_case):
     donate(c, approved_case["code"], 1500)
     from app.db import get_db
     return get_db().cases.find_one({"_id": approved_case["_id"]})
+
+
+def jpeg_with_gps(lat, lng, taken="2026:12:09 10:00:00", seed=0):
+    """A small JPEG carrying EXIF GPS + capture time (like a phone photo)."""
+    import io
+
+    from PIL import Image
+    img = Image.new("RGB", (64, 64), (seed % 255, 120, 200))
+    for x in range(0, 64, 8):  # some structure so perceptual hashes differ by seed
+        for y in range(0, 64, 8):
+            img.putpixel((x, y), ((x * seed) % 255, (y * 7) % 255, (x + y + seed) % 255))
+    exif = Image.Exif()
+
+    def dms(v):
+        v = abs(v); d = int(v); m = int((v - d) * 60); s = round(((v - d) * 60 - m) * 60, 2)
+        return (d, m, s)
+    exif[0x8825] = {1: "N" if lat >= 0 else "S", 2: dms(lat), 3: "E" if lng >= 0 else "W", 4: dms(lng)}
+    exif[306] = taken
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", exif=exif)
+    return buf.getvalue()
+
+
+def deliver_all(client_factory, case_code, lat=12.9716, lng=77.5946, seed=0):
+    """As coordinator: upload photo + send and confirm OTP. Returns the case."""
+    import re
+
+    from app.db import get_db
+    c = client_factory("coordinator")
+    r = c.post(f"/deliver/{case_code}/photo", files={"photo": ("p.jpg", jpeg_with_gps(lat, lng, seed=seed), "image/jpeg")},
+               follow_redirects=False)
+    assert "Delivery photo saved" in loc(r), loc(r)
+    c.post(f"/deliver/{case_code}/send-otp")
+    sms = get_db().sms_inbox.find_one({"case_code": case_code}, sort=[("at", -1)])
+    code = re.search(r"code (\d{6})", sms["text"]).group(1)
+    r = c.post(f"/deliver/{case_code}/verify-otp", data={"otp": code}, follow_redirects=False)
+    assert "confirmed" in loc(r), loc(r)
+    return get_db().cases.find_one({"code": case_code})
+
+
+@pytest.fixture()
+def bought_case(as_role, funded_case):
+    c = as_role("admin")
+    purchase(c, funded_case["code"], 1400)
+    from app.db import get_db
+    return get_db().cases.find_one({"_id": funded_case["_id"]})

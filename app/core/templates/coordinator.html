@@ -1,6 +1,14 @@
 {% extends "base.html" %}{% from "_state.html" import state_pill %}
 {% block title %}Post a need{% endblock %}
 {% block content %}
+{% if deliver %}
+<h2 class="text-xl font-black mb-2">Step 4 · Deliver and collect proof</h2>
+<table class="audit mb-6">
+  <tr><th>Code</th><th>Need</th><th>Village</th><th></th></tr>
+  {% for c in deliver %}<tr><td class="hash">{{ c.code }}</td><td>{{ c.title }}</td><td>{{ c.beneficiary.village }}</td>
+    <td><a class="btn" href="/deliver/{{ c.code }}">Collect proof</a></td></tr>{% endfor %}
+</table>
+{% endif %}
 <h1 class="text-3xl font-black mb-4">Step 1 · Post a need</h1>
 <div class="grid lg:grid-cols-2 gap-6">
 <form method="post" action="/needs/new" class="card space-y-3">

@@ -34,13 +34,23 @@
       <td><a class="btn" href="/admin/purchase/{{ c.code }}">Record purchase</a></td></tr>
   {% else %}<tr><td colspan="7">No funded needs waiting for purchase.</td></tr>{% endfor %}
 </table>
+<h2 class="text-xl font-black mb-2">Step 5 · Verify proof and close</h2>
+<table class="audit mb-8">
+  <tr><th>Code</th><th>Need</th><th>Spent</th><th>Red flags</th><th></th></tr>
+  {% for c in to_review %}
+  <tr><td class="hash">{{ c.code }}</td><td>{{ c.title }}</td><td>{{ c.spent|rupees }}</td>
+      <td>{% if open_flags.get(c.code) %}<span class="pill bad">{{ open_flags[c.code] }} open</span>{% else %}none{% endif %}</td>
+      <td><a class="btn" href="/admin/review/{{ c.code }}">Review proof</a></td></tr>
+  {% else %}<tr><td colspan="5">No proof waiting for review.</td></tr>{% endfor %}
+</table>
 {% block admin_sections %}{% endblock %}
 <h2 class="text-xl font-black mb-2">All cases</h2>
 <table class="audit">
-  <tr><th>Code</th><th>Need</th><th>Cap</th><th>Raised</th><th>Spent</th><th>State</th></tr>
+  <tr><th>Code</th><th>Need</th><th>Cap</th><th>Raised</th><th>Spent</th><th>State</th><th>Flags</th></tr>
   {% for c in all_cases %}
   <tr><td class="hash"><a class="underline" href="/case/{{ c.code }}">{{ c.code }}</a></td><td>{{ c.title }}</td><td>{{ c.cap|rupees if c.cap else '—' }}</td>
-      <td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td><td>{{ state_pill(c.state, labels) }}</td></tr>
+      <td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td><td>{{ state_pill(c.state, labels) }}</td>
+      <td>{% if open_flags.get(c.code) %}<a class="pill bad" href="/admin/review/{{ c.code }}">{{ open_flags[c.code] }} open</a>{% endif %}</td></tr>
   {% endfor %}
 </table>
 {{ slot('admin_bottom', user=user) }}

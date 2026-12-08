@@ -14,9 +14,18 @@ def _errors(e: ValidationError) -> str:
     return "; ".join(f"{'.'.join(str(x) for x in err['loc'])}: {err['msg']}" for err in e.errors())
 
 
+def _open_flag_counts() -> dict:
+    from app.db import get_db
+    counts: dict = {}
+    for f in get_db().flags.find({"status": "open"}):
+        counts[f["case_code"]] = counts.get(f["case_code"], 0) + 1
+    return counts
+
+
 def _coordinator_page(request, user, error=None, flash=None, form=None):
     mine = cases.list_cases({"created_by": user["id"]})
-    return render(request, "coordinator.html", {"mine": mine, "error": error, "flash": flash,
+    deliver = cases.list_cases({"state": cases.ALLOCATED})
+    return render(request, "coordinator.html", {"mine": mine, "deliver": deliver, "error": error, "flash": flash,
                                                  "form": form or {}, "labels": cases.STATE_LABEL},
                   400 if error else 200)
 
@@ -54,6 +63,8 @@ def admin_home(request: Request, user=Depends(require_role("admin")), msg: str =
         "pending": cases.list_cases({"state": cases.PENDING}),
         "all_cases": cases.list_cases(),
         "buyable": cases.list_cases({"state": {"$in": [cases.FUNDING, cases.ALLOCATED]}}),
+        "to_review": cases.list_cases({"state": cases.PROOF_SUBMITTED}),
+        "open_flags": _open_flag_counts(),
         "labels": cases.STATE_LABEL,
         "flash": msg or err or None, "flash_bad": bool(err),
     })
@@ -91,7 +102,11 @@ def case_page(request: Request, code: str):
     if not case or (case["state"] in (cases.PENDING, cases.REJECTED) and not staff):
         raise HTTPException(404, "No such need.")
     from app.core.donations import service as donations
+    from app.core.inventory import service as inv
+    from app.core.proofs import service as proofs
     return render(request, "case.html", {
+        "purchases": inv.purchases_for(case["code"]), "photos": proofs.photos(case["code"]),
+        "otps": proofs.otps_verified(case["code"]),
         "case": case, "entries": ledger.entries_for_case(case["code"]), "labels": cases.STATE_LABEL,
         "open": case["state"] in cases.OPEN_FOR_DONATIONS, "remaining": donations.remaining(case),
         "rzp_ready": donations.keys_configured(), "donors": len(donations.for_case(case["id"])),

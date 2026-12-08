@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% from "_state.html" import state_pill %}
+{% block title %}Deliver {{ case.code }}{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black">Step 4 · Deliver <span class="hash">{{ case.code }}</span></h1>
+<p class="mb-4">{{ case.title }} · for {{ case.beneficiary.name }} ({{ case.beneficiary.phone|mask_phone }}), {{ case.beneficiary.village }} · {{ state_pill(case.state, labels) }}</p>
+<div class="grid md:grid-cols-3 gap-3 mb-6">
+  {% for ok, label in [(st.invoice, "1. Vendor invoice"), (st.photo, "2. Delivery photo with GPS"), (st.otp, "3. Beneficiary OTP")] %}
+  <div class="border-2 p-3 {{ 'ok' if ok else '' }}" style="border-color: {{ '#15803d' if ok else '#000' }}"><div class="text-2xl font-black">{{ '✓' if ok else '○' }}</div><div class="font-bold">{{ label }}</div></div>
+  {% endfor %}
+</div>
+{% if case.state == 'ALLOCATED' %}
+<div class="grid lg:grid-cols-2 gap-6">
+  <form method="post" action="/deliver/{{ case.code }}/photo" enctype="multipart/form-data" class="card space-y-3">
+    <div class="label">Delivery photo</div>
+    <input class="input" type="file" name="photo" accept="image/*" capture="environment" required>
+    <input type="hidden" name="lat" id="lat"><input type="hidden" name="lng" id="lng">
+    <p class="text-xs" id="geo">Getting your location… (used only if the photo has no GPS)</p>
+    <button class="btn w-full">Upload photo</button>
+    {% if st.photo %}<p class="text-xs">Last photo: GPS {{ '%.5f'|format(st.photo.lat) }}, {{ '%.5f'|format(st.photo.lng) }} from {{ st.photo.gps_source }}</p>{% endif %}
+  </form>
+  <div class="card space-y-3">
+    <div class="label">Beneficiary confirmation</div>
+    <p class="text-sm">The code goes to the beneficiary's phone, not yours. Only they can confirm the items arrived.</p>
+    <form method="post" action="/deliver/{{ case.code }}/send-otp"><button class="btn-ghost w-full">Send code to beneficiary</button></form>
+    <form method="post" action="/deliver/{{ case.code }}/verify-otp" class="flex gap-2">
+      <input class="input hash text-xl tracking-widest" name="otp" inputmode="numeric" maxlength="6" placeholder="6-digit code" required>
+      <button class="btn">Confirm</button>
+    </form>
+    <a class="underline text-xs" href="/sms-inbox" target="_blank">Open the simulated SMS inbox (demo only)</a>
+  </div>
+</div>
+{% elif case.state == 'PROOF_SUBMITTED' %}
+<div class="card ok">All proof submitted. Waiting for an admin to verify and close.</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+const g=document.getElementById('geo');
+if (g && navigator.geolocation) navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude;lng.value=p.coords.longitude;g.textContent='Browser location ready: '+p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);}, e=>{g.textContent='Browser location not available ('+e.message+'). The photo must carry GPS.';});
+</script>
+{% endblock %}
