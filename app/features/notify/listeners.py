@@ -13,7 +13,7 @@ log = logging.getLogger("trustledger.notify")
 STEPS = {
     "donation.paid": ("Donated", "Thank you! Your ₹{amount} is locked to {code} and can only be spent on it."),
     "purchase.recorded": ("Bought", "Items for {code} were bought from {vendor} (invoice {invoice_no}, ₹{amount})."),
-    "proof.otp_verified": ("Delivered", "The family confirmed delivery of {code} with their own one-time code."),
+    "proof.otp_verified": ("Delivered", "Delivery of {code} was confirmed {how}."),
     "case.closed": ("Closed", "{code} is verified and closed. Every rupee is accounted for on the public ledger."),
     "case.sent_back": ("Rechecking", "An admin sent the proof for {code} back for correction. We'll tell you when it's fixed."),
 }
@@ -38,7 +38,10 @@ def notify(event: str, d: dict):
         donors = set(db.donations.distinct("donor_id", {"case_id": d["case_id"], "status": "paid"}))
     if not donors:
         return
-    msg = template.format(**{"amount": "", "vendor": "", "invoice_no": "", **d})
+    how = {"beneficiary": "by the family with their own one-time code",
+           "witness": "by a trusted village witness with a one-time code",
+           "paper": "on a signed paper slip; an admin will check by call or visit"}.get(d.get("method"), "")
+    msg = template.format(**{"amount": "", "vendor": "", "invoice_no": "", "how": how, **d})
     seq = _ledger_seq(d["code"], "donation.paid" if event == "donation.paid" else event)
     now = datetime.now(timezone.utc).isoformat()
     for uid in donors:

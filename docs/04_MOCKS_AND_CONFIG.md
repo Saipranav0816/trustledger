@@ -17,16 +17,17 @@
 | 7 | **Location and SMS links use localhost.** | `app/config.py` (`base_url`) | Set to the public URL after deploying (used in links inside messages). | `BASE_URL=https://your-app.onrender.com` |
 | 8 | **Test data in automated tests**: fake Razorpay order creation, fixed test secret, generated photos with fake GPS. | `tests/conftest.py` (`fake_razorpay`, `sign()`, `jpeg_with_gps()`, `make_png()`) | Test-only; never used by the running app. No change needed. | set inside `tests/conftest.py` |
 | 9 | **Spot-check rate** 1 in 10 and **auto-approve off**. Not mock data, but demo-friendly defaults. | `app/config.py`, `app/core/proofs/service.py` (`close()`), `app/core/cases/service.py` (`_maybe_auto_approve()`) | Tune for real use. | `SPOT_CHECK_RATE=0.1`, `AUTO_APPROVE_MAX=0` (e.g. `5000`) |
-| 10 | **Tailwind CSS and map tiles from the internet (CDN)**. Pages lose styling with no internet. | `app/core/templates/base.html` (`cdn.tailwindcss.com`) | Planned for Stage 8: build a local CSS file and serve it from the app. | none |
+| 10 | **Tailwind CSS, Leaflet and OpenStreetMap map tiles from the internet (CDN)**. Pages lose styling with no internet. | `app/core/templates/base.html` (`cdn.tailwindcss.com`) | Planned for Stage 8: build a local CSS file and serve it from the app. | none |
 
 ## Not mock, but needs real values before a public demo
 - `MONGO_URL` (row 1), `JWT_SECRET` (row 5), `BASE_URL` (row 7), `AUTO_SEED=false` after creating real staff (row 4).
 
-## Planned stand-ins (in the paused Stage 6 draft, not in the code yet)
+| 11 | **Email alerts off** unless Gmail SMTP is set; donors still get the in-app 🔔 bell. | `app/features/notify/listeners.py` (`_send_emails()`) | Create a Gmail app password (Google Account → Security → 2-Step Verification → App passwords) and set both values. | `SMTP_USER`, `SMTP_APP_PASSWORD`, `BASE_URL` (links in emails) |
+| 12 | **Nightly ledger anchor skipped** until GitHub has a database secret. Mongomock data can't be anchored. | `scripts/anchor.py`, `.github/workflows/anchor.yml` | Use a real MongoDB (row 1), then add repo secret `MONGO_URL` (ideally a read-only user) under GitHub → Settings → Secrets and variables → Actions. Run once by hand from the Actions tab. | GitHub secrets `MONGO_URL`, optional `MONGO_DB` |
+
+## Planned stand-ins (not in the code yet)
 | Stand-in | How to make it real | `.env` |
 | --- | --- | --- |
-| Email alerts only if Gmail SMTP is set; otherwise only the in-app bell | Create a Gmail app password (Google Account → Security → 2-Step Verification → App passwords) | `SMTP_USER`, `SMTP_APP_PASSWORD` |
-| Nightly ledger anchor skipped if no database secret in GitHub | Add repo secret `MONGO_URL` (read-only user) under GitHub → Settings → Secrets → Actions | GitHub secret `MONGO_URL`, optional `MONGO_DB` |
 | Demo cases and planted fraud cases from `scripts/seed.py --demo` (Stage 8) | Don't run `--demo` on a real deployment | — |
 
 ## Quick checks
