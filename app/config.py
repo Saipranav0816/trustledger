@@ -23,7 +23,11 @@ class Settings(BaseSettings):
     auto_approve_max: int = 0         # e.g. 5000: low-risk needs under this are approved by the system (0 = off)
     auto_seed: bool = True
     demo_data: bool = True    # load 9 sample needs (incl. 2 planted frauds) if the DB has no needs yet
-    demo_tools: bool = True   # admin "Tamper demo" page that edits the DB directly; turn OFF for real use
+    demo_tools: bool = True
+    # Where the demo is presented (default: RNSIT, Bengaluru). The "live delivery" demo need is placed
+    # here so a photo/browser location taken at the venue is not flagged as far away.
+    demo_site_lat: float = 12.9020
+    demo_site_lng: float = 77.5186   # admin "Tamper demo" page that edits the DB directly; turn OFF for real use
     upload_dir: str = "uploads"
     base_url: str = "http://localhost:8000"
 

@@ -6,7 +6,7 @@ add-ons react (red flags, alerts, signatures) and Verify stays green.
   TL-0002  closed, confirmed by a village witness        TL-0007  approved, no donations yet
   TL-0003  proof submitted, all green (one-click close)  TL-0008  pending, DUPLICATE beneficiary (fraud)
   TL-0004  proof submitted, photo 18 km away (fraud)     TL-0009  pending, clean (approve it live)
-  TL-0005  items bought, waiting for delivery
+  TL-0005  items bought, waiting for delivery (placed at DEMO_SITE_LAT/LNG, the venue)
 """
 import io
 import logging
@@ -109,8 +109,13 @@ def seed_demo() -> bool:
                                          ("Shobha K", "9123456782", "Teacher", "Malur")]:
         witnesses.add(wname, wphone, role, village, admin)
 
+    from app.config import get_settings
+    st = get_settings()
+    needs = list(NEEDS)
+    t, b, ph, _v, _la, _ln, it = needs[4]  # TL-0005 is delivered live on stage: put it at the venue
+    needs[4] = (t, b, ph, "Uttarahalli", st.demo_site_lat, st.demo_site_lng, it)
     made = []
-    for title, ben, phone, village, lat, lng, items in NEEDS:
+    for title, ben, phone, village, lat, lng, items in needs:
         need = NeedIn(title=title, description="Verified by the field coordinator during a home visit.",
                       beneficiary={"name": ben, "phone": phone, "village": village},
                       items=[{"name": n, "qty": q, "unit_cost": c} for n, q, c in items], lat=lat, lng=lng)
@@ -134,7 +139,7 @@ def seed_demo() -> bool:
                4: "Hoskote Sewing Centre", 5: "Jan Aushadhi Kendra"}
     for i, vendor in vendors.items():
         inv.record_purchase(c[i]["code"], vendor, f"INV-{2400 + i}", c[i]["estimate"],
-                            [{"name": n, "qty": q} for n, q, _ in NEEDS[i - 1][6]], (_invoice(i), f"invoice{i}.png"), admin2)
+                            [{"name": n, "qty": q} for n, q, _ in needs[i - 1][6]], (_invoice(i), f"invoice{i}.png"), admin2)
 
     # deliveries
     for i in (1, 2, 3):

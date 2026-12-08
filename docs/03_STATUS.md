@@ -35,6 +35,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Wed 9 Dec, ~2:00 AM IST** — Demo fix from testing: TL-0005 (delivered live on stage) is seeded at the venue (`DEMO_SITE_LAT/LNG`, default RNSIT Bengaluru) so a venue photo is not flagged far away; demo script gives a safe sample phone for the live new need.
 - **Wed 9 Dec, ~1:50 AM IST** — Fixes from Stage 7 testing: signatures page flags staff entries with a missing signature; Trust Score skips parts with no data and says "not enough data yet" on a fresh install. Tests: 78 passed.
 - **Wed 9 Dec, ~1:40 AM IST** — Stage 8 built: demo data loaded at startup (9 needs, 2 planted frauds), admin Tamper demo page, offline Tailwind + Leaflet, render.yaml, README, 05_DEMO_SCRIPT.md.
 - **Wed 9 Dec, ~1:10 AM IST** — Stage 7 built: My Impact page + share card, Raise a Concern + public answers, NGO Trust Score, Ed25519 staff signatures, beneficiary thank-you, admin 2FA (off by default). Stage 6 test notes fixed (EXIF time as IST, dashboard labels). Tests: 75 passed.
