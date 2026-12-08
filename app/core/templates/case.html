@@ -48,7 +48,7 @@
       {% if remaining <= 0 %}
         <p class="ok font-bold text-lg">Fully funded. Thank you!</p>
         <p class="text-sm">The NGO will now buy the items. Follow progress below.</p>
-      {% elif not rzp_ready %}
+      {% elif not gateway %}
         <p class="bad font-semibold">Razorpay test keys not configured. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to .env.</p>
       {% elif not user %}
         <a class="btn w-full text-center" href="/login?next=/case/{{ case.code }}">Log in to donate</a>
@@ -60,9 +60,14 @@
           <div class="flex gap-1">{% for a in [500, 1000, 2000] if a <= remaining %}<button type="button" class="btn-ghost text-sm" onclick="amt.value={{ a }}">₹{{ a }}</button>{% endfor %}
             <button type="button" class="btn-ghost text-sm" onclick="amt.value={{ remaining }}">All ₹{{ remaining }}</button></div>
           <input class="input" id="amt" name="amount" type="number" min="10" value="{{ [500, remaining]|min }}" required>
+          {% if gateway == 'demo' %}
+          <button class="btn w-full">Pay with demo gateway</button>
+          <p class="text-xs font-bold border border-black p-1">DEMO PAYMENT MODE · no real money · Razorpay test keys not set on this server</p>
+          {% else %}
           <button class="btn w-full">Pay with Razorpay (test mode)</button>
+          {% endif %}
           <p id="donate-err" class="bad text-sm font-semibold"></p>
-          <p class="text-xs">Test card 4384 7968 2770 3274 (Visa) or 5312 6865 5677 9641 (Mastercard), any future date, any CVV, then press Success. No real money moves.</p>
+          {% if gateway == 'razorpay' %}<p class="text-xs">Test card 4384 7968 2770 3274 (Visa) or 5312 6865 5677 9641 (Mastercard), any future date, any CVV, then press Success. No real money moves.</p>{% endif %}
         </form>
       {% endif %}
     </div>
@@ -73,8 +78,8 @@
 </div>
 {% endblock %}
 {% block scripts %}
-{% if open and remaining > 0 and rzp_ready and user and user.role == 'donor' %}
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% if open and remaining > 0 and gateway and user and user.role == 'donor' %}
+{% if gateway == 'razorpay' %}<script src="https://checkout.razorpay.com/v1/checkout.js"></script>{% endif %}
 <script>
 function post(url, data){ const f=document.createElement('form'); f.method='post'; f.action=url;
   for (const [k,v] of Object.entries(data)){ const i=document.createElement('input'); i.type='hidden'; i.name=k; i.value=v; f.appendChild(i);} document.body.appendChild(f); f.submit(); }
@@ -82,6 +87,7 @@ document.getElementById('donate-form').addEventListener('submit', async (ev)=>{
   ev.preventDefault(); const err=document.getElementById('donate-err'); err.textContent='';
   const r = await fetch('/donate/{{ case.code }}/order', {method:'POST', body:new FormData(ev.target)});
   const o = await r.json(); if(!r.ok){ err.textContent=o.error||'Could not start payment'; return; }
+  if (o.gateway === 'demo') { location.href = '/donate/demo/' + encodeURIComponent(o.order_id); return; }
   const rzp = new Razorpay({ key:o.key_id, amount:o.amount_paise, currency:'INR', order_id:o.order_id,
     name:'TrustLedger', description:o.case_code+' · '+o.case_title,
     prefill:{name:o.donor_name, email:o.donor_email}, notes:{contribution_id:o.contribution_id},

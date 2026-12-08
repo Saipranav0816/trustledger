@@ -49,3 +49,34 @@ def receipt(request: Request, cid: str):
 def my_donations(request: Request, user=Depends(require_role("donor")), msg: str = "", err: str = ""):
     return render(request, "my_donations.html", {"rows": donations.for_donor(user["id"]),
                                                  "flash": msg or err or None, "flash_bad": bool(err)})
+
+
+# ---- Built-in DEMO gateway (used when no Razorpay keys are set) -------------------
+def _own_demo_order(order_id: str, user: dict) -> dict:
+    from app.db import get_db
+    don = get_db().donations.find_one({"razorpay_order_id": order_id})
+    if not don or don.get("gateway") != "demo" or don["donor_id"] != user["id"]:
+        raise HTTPException(404, "No such demo order.")
+    return don
+
+
+@router.get("/donate/demo/{order_id}")
+def demo_checkout(request: Request, order_id: str, user=Depends(require_role("donor"))):
+    don = _own_demo_order(order_id, user)
+    if don["status"] != "created":
+        return go(f"/case/{don['case_code']}", err="This order is already finished.")
+    return render(request, "demo_checkout.html", {"don": don})
+
+
+@router.post("/donate/demo/{order_id}/pay")
+def demo_pay(request: Request, order_id: str, outcome: str = Form("success"), user=Depends(require_role("donor"))):
+    import secrets
+    don = _own_demo_order(order_id, user)
+    if outcome != "success":
+        donations.mark_failed(order_id, "Demo payment failed (donor pressed Failure)")
+        return go(f"/case/{don['case_code']}", err="Demo payment failed. No donation was recorded.")
+    payment_id = "pay_demo_" + secrets.token_hex(7)
+    # The "gateway" signs; the same /donate/verify path then checks the signature.
+    return render(request, "demo_return.html", {
+        "fields": {"razorpay_order_id": order_id, "razorpay_payment_id": payment_id,
+                   "razorpay_signature": donations.demo_sign(order_id, payment_id)}})

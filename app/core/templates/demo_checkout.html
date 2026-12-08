@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Demo payment{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto border-4 border-black">
+  <div class="bg-black text-white p-3 font-black">DEMO PAYMENT GATEWAY · NO REAL MONEY</div>
+  <div class="p-5 space-y-3">
+    <p class="text-sm">This screen stands in for Razorpay Checkout because no Razorpay test keys are set on this server. It behaves the same way: the gateway signs the payment, and TrustLedger checks that signature before counting the money.</p>
+    <table class="audit">
+      <tr><th>Pay to</th><td>TrustLedger · need <span class="hash">{{ don.case_code }}</span></td></tr>
+      <tr><th>Amount</th><td class="text-2xl font-black">{{ don.amount|rupees }}</td></tr>
+      <tr><th>Order</th><td class="hash text-xs">{{ don.razorpay_order_id }}</td></tr>
+      <tr><th>Contribution ID</th><td class="hash">{{ don.contribution_id }}</td></tr>
+    </table>
+    <form method="post" action="/donate/demo/{{ don.razorpay_order_id }}/pay" class="flex gap-2">
+      <button class="btn flex-1" name="outcome" value="success">Success · pay {{ don.amount|rupees }}</button>
+      <button class="btn-ghost" name="outcome" value="failure">Failure</button>
+    </form>
+    <a class="underline text-sm" href="/case/{{ don.case_code }}">Cancel</a>
+  </div>
+</div>
+{% endblock %}

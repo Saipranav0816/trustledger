@@ -15,7 +15,7 @@
 - **Hard rules from the team:**
   1. The app must fully work, end to end, live.
   2. **No paid APIs or paid keys anywhere.** Only free tiers and open source.
-  3. **Payments use Razorpay in Test Mode** (free, no real money).
+  3. **Payments use Razorpay in Test Mode** (free, no real money). Update 8 Dec: the team cannot get Razorpay keys (onboarding needs a PAN), so the app uses a clearly labelled built-in **demo payment gateway** when no keys are set; Razorpay switches on automatically if keys are added later.
   4. **The workflow must be simple** and easy to explain to judges in one breath.
   5. Look: plain black-and-white, "audit-ready".
   6. Stack from the synopsis: Tailwind CSS UI, FastAPI (REST, Pydantic, RBAC), Python engine, MongoDB.

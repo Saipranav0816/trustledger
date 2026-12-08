@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Confirming payment{% endblock %}
+{% block content %}
+<p class="font-bold">Payment signed by the demo gateway. Checking the signature…</p>
+<form id="ret" method="post" action="/donate/verify">
+  {% for k, v in fields.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <noscript><button class="btn">Continue</button></noscript>
+</form>
+<script>document.getElementById('ret').submit()</script>
+{% endblock %}

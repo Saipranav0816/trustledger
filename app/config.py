@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     jwt_minutes: int = 12 * 60
     razorpay_key_id: str = ""
     razorpay_key_secret: str = ""
+    # auto = Razorpay if both keys are set, otherwise the built-in demo gateway
+    payment_mode: str = "auto"  # auto | razorpay | demo
     smtp_user: str = ""
     smtp_app_password: str = ""
     features: str = ""

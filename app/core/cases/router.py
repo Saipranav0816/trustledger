@@ -109,7 +109,7 @@ def case_page(request: Request, code: str):
         "otps": proofs.otps_verified(case["code"]),
         "case": case, "entries": ledger.entries_for_case(case["code"]), "labels": cases.STATE_LABEL,
         "open": case["state"] in cases.OPEN_FOR_DONATIONS, "remaining": donations.remaining(case),
-        "rzp_ready": donations.keys_configured(), "donors": len(donations.for_case(case["id"])),
+        "gateway": donations.gateway(), "donors": len(donations.for_case(case["id"])),
         "flash": request.query_params.get("err"), "flash_bad": True})
 
 

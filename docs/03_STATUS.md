@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current stage:** **Paused after Stage 5 for user testing.** P0 core (Stages 1–5) is complete. The team asked not to start Stage 6 until they have tested Stages 1–5 themselves.
-- **Last updated:** Tue 8 Dec 2026, ~10:35 PM IST
+- **Last updated:** Tue 8 Dec 2026, ~11:15 PM IST
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger, working branch `claude/project-thread-m75ra5` (merge to `main` when the team is happy). The repo is public, so never commit `.env` or keys.
 - **How to run:** see "How to run (as built)" at the top of `02_BUILD_STAGES.md`.
 - **Next step:** wait for the team's go, then Stage 6 per `02_BUILD_STAGES.md`. A first draft of Stage 6 (redflags, qr, dashboard, notify add-ons + `scripts/anchor.py` + nightly workflow, 12 add-on tests passing) was written before the pause and is NOT in the repo; it is saved as a patch at project files `trustledger/wip/stage6-p1-paused.patch` (apply with `git am`). Review it before using. Add-ons go in `app/features/<name>/` with `register(app)`; use `events.on`, `register_slot`, `register_nav`, `add_template_dir`, `raise_flag`. Do not edit core files.
@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | 1 Skeleton, DB, login, roles [P0] | **Done** | 7 tests pass. Donor gets 403 on /admin |
 | 2 Ledger + needs + approval [P0] | **Done** | Tamper test works (edit cap in DB → Verify red at #2) |
-| 3 Razorpay test donations [P0] | **Done** (tested with a fake Razorpay in unit tests) | Real checkout needs the team's Test Mode Key ID + Secret in `.env` |
+| 3 Razorpay test donations [P0] | **Done** | No Razorpay keys (team has no PAN): built-in demo gateway used automatically; Razorpay path kept for when keys exist |
 | 4 Purchases and stock [P0] | **Done** | Overspend and negative stock blocked |
 | 5 Proof, OTP, closure + trail [P0] | **Done** | Full flow PENDING → VERIFIED & CLOSED works; 41 tests pass |
 | 6 P1 Wow | Not started | Red flags (incl. photo reuse), QR, dashboard, Impact alerts, daily anchor |
@@ -25,14 +25,15 @@
 ## Open questions for the team
 - Exact demo time on Thursday (assumed 10:00 AM IST).
 - Team size (assumed 4).
-- Razorpay Test Mode keys: create at dashboard.razorpay.com → Test Mode → API Keys, then put them in `.env`. Never commit them.
+- Razorpay: not available to the team (needs PAN). Demo gateway in use. If keys are ever obtained, put them in `.env`; never commit them.
 
 ## Known issues
-- Live Razorpay checkout not yet run end to end (waiting for the team's test keys). Unit tests cover order, cap and signature logic.
+- Payments run on the built-in demo gateway (no Razorpay keys; Razorpay needs a PAN). Live Razorpay checkout never run end to end; unit tests cover its order, cap and signature logic.
 - Tamper demo with the in-memory DB needs a way to edit records: plan a demo-only admin "tamper" button in Stage 8, or run with a real MongoDB and use Compass.
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Tue 8 Dec, ~11:15 PM IST** — Stage 3 fix: built-in demo payment gateway (labelled "no real money") used when Razorpay keys are missing, same signature/cap/ledger/receipt path. Tests: 46 passed. Still paused before Stage 6 for user testing.
 - **Tue 8 Dec, ~10:35 PM IST** — Fixes from the testing thread: delivery/invoice photos now shown publicly only as EXIF-stripped copies (originals staff-only); send-back reason shown to the coordinator. 43 core tests pass. **Paused after Stage 5 for user testing** at the team's request.
 - **Tue 8 Dec, 10:00 PM IST** — Stage 5 built: delivery photo with EXIF/browser GPS, beneficiary OTP via simulated SMS inbox, auto PROOF SUBMITTED, admin review with Verify & close / Send back, red-flag `raise_flag()` + resolve with note, closure blocked by open flags, public follow-my-rupee trail page. P0 core is complete. Tests: 41 passed.
 - **Tue 8 Dec, 9:35 PM IST** — Stage 4 built: record purchase with invoice upload (SHA-256 on ledger), stock batches in/out, overspend and negative stock blocked, Verify also checks stock balances. Tests: 30 passed.

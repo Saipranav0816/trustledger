@@ -5,7 +5,11 @@
 2. The browser opens Razorpay Checkout with the test Key ID.
 3. confirm_payment(): checks HMAC_SHA256(order_id|payment_id, key_secret) == signature.
    Only then is the donation marked paid, the case total raised, and the ledger written.
-No payment is ever faked: without keys the donate box says keys are not configured.
+Without Razorpay keys (PAYMENT_MODE=auto) the built-in DEMO gateway is used instead. It is
+labelled "Demo payment · no real money" everywhere. The demo gateway is a stand-in for
+Razorpay: it creates the order locally and signs order_id|payment_id with a server-side
+demo secret, then the SAME verify path runs (signature check, cap re-check, ledger,
+receipt). Adding real test keys to .env switches back to Razorpay automatically.
 """
 import hashlib
 import hmac
@@ -31,6 +35,26 @@ def keys_configured() -> bool:
     return bool(s.razorpay_key_id and s.razorpay_key_secret)
 
 
+def gateway() -> str:
+    """'razorpay', 'demo', or '' (Razorpay forced but keys missing)."""
+    mode = get_settings().payment_mode.lower()
+    if mode == "demo":
+        return "demo"
+    if mode == "razorpay":
+        return "razorpay" if keys_configured() else ""
+    return "razorpay" if keys_configured() else "demo"
+
+
+def _secret(gw: str) -> bytes:
+    if gw == "demo":  # server-side only; derived so it never needs configuring
+        return hashlib.sha256(("demo-gateway|" + get_settings().jwt_secret).encode()).hexdigest().encode()
+    return get_settings().razorpay_key_secret.encode()
+
+
+def demo_sign(order_id: str, payment_id: str) -> str:
+    return hmac.new(_secret("demo"), f"{order_id}|{payment_id}".encode(), hashlib.sha256).hexdigest()
+
+
 def remaining(case: dict) -> int:
     return max(int(case.get("cap") or 0) - int(case.get("raised") or 0), 0)
 
@@ -46,7 +70,8 @@ def _razorpay_create_order(amount_paise: int, receipt: str, notes: dict) -> dict
 
 
 def create_order(case_code: str, amount: int, donor: dict) -> dict:
-    if not keys_configured():
+    gw = gateway()
+    if not gw:
         raise DonationError("Razorpay test keys are not configured on this server.")
     case = cases.get(case_code)
     if not case or case["state"] not in cases.OPEN_FOR_DONATIONS:
@@ -58,8 +83,11 @@ def create_order(case_code: str, amount: int, donor: dict) -> dict:
     if amount > left:
         raise DonationError(f"Only ₹{left} is still needed for this need. Please give ₹{left} or less.")
     contribution_id = "CN-" + secrets.token_hex(4).upper()
-    order = _razorpay_create_order(amount * 100, contribution_id,
-                                   {"case": case["code"], "contribution_id": contribution_id})
+    if gw == "razorpay":
+        order = _razorpay_create_order(amount * 100, contribution_id,
+                                       {"case": case["code"], "contribution_id": contribution_id})
+    else:
+        order = {"id": "order_demo_" + secrets.token_hex(7)}
     get_db().donations.insert_one({
         "contribution_id": contribution_id,
         "donor_id": donor["id"],
@@ -71,17 +99,17 @@ def create_order(case_code: str, amount: int, donor: dict) -> dict:
         "razorpay_order_id": order["id"],
         "razorpay_payment_id": None,
         "status": "created",
+        "gateway": gw,
         "created_at": cases.now(),
     })
     s = get_settings()
-    return {"order_id": order["id"], "key_id": s.razorpay_key_id, "amount_paise": amount * 100,
+    return {"order_id": order["id"], "gateway": gw, "key_id": s.razorpay_key_id if gw == "razorpay" else "", "amount_paise": amount * 100,
             "contribution_id": contribution_id, "case_code": case["code"], "case_title": case["title"],
             "donor_name": donor["name"], "donor_email": donor["email"]}
 
 
-def verify_signature(order_id: str, payment_id: str, signature: str) -> bool:
-    secret = get_settings().razorpay_key_secret.encode()
-    expected = hmac.new(secret, f"{order_id}|{payment_id}".encode(), hashlib.sha256).hexdigest()
+def verify_signature(order_id: str, payment_id: str, signature: str, gw: str = "razorpay") -> bool:
+    expected = hmac.new(_secret(gw), f"{order_id}|{payment_id}".encode(), hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, signature or "")
 
 
@@ -92,7 +120,10 @@ def confirm_payment(order_id: str, payment_id: str, signature: str, donor: dict 
         raise DonationError("Unknown order.")
     if don["status"] == "paid":
         return don  # already confirmed (double submit)
-    if not verify_signature(order_id, payment_id, signature):
+    gw = don.get("gateway", "razorpay")
+    if donor and don["donor_id"] != donor["id"]:
+        raise DonationError("This order belongs to another donor.")
+    if not verify_signature(order_id, payment_id, signature, gw):
         db.donations.update_one({"_id": don["_id"]}, {"$set": {"status": "failed", "fail_reason": "bad signature"}})
         ledger.append("donation.signature_rejected", case_code=don["case_code"],
                       extra={"contribution_id": don["contribution_id"]}, actor=ledger.actor_of(donor))
@@ -119,7 +150,7 @@ def confirm_payment(order_id: str, payment_id: str, signature: str, donor: dict 
     ledger.append("donation.paid", col="donations", ref_id=don["_id"], case_code=don["case_code"],
                   facts={"amount": amount, "contribution_id": don["contribution_id"],
                          "case_id": don["case_id"], "razorpay_payment_id": payment_id, "status": "paid"},
-                  extra={"gateway": "razorpay-test"}, actor=ledger.actor_of(donor))
+                  extra={"gateway": "razorpay-test" if gw == "razorpay" else "demo (no real money)"}, actor=ledger.actor_of(donor))
     events.emit("donation.paid", {"case_id": don["case_id"], "code": don["case_code"],
                                   "contribution_id": don["contribution_id"], "amount": amount,
                                   "donor_id": don["donor_id"]})
