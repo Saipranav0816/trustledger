@@ -3,6 +3,7 @@
 > Handoff document 1 of 3. Read this first. It holds the whole project context.
 > Document 2 (`02_BUILD_STAGES.md`) says how each stage is built.
 > Document 3 (`03_STATUS.md`) says what is done right now and where work stopped.
+> Document 4 (`04_MOCKS_AND_CONFIG.md`) lists every mock/demo stand-in and how to switch it to real.
 > Any AI or developer picking this up (Claude, ChatGPT, Antigravity, a teammate) should read all three before writing code.
 
 ## 1. Context

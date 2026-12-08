@@ -99,6 +99,14 @@ def upload_photo(code: str, data: bytes, filename: str, user: dict,
     return doc
 
 
+def send_sms(to: str, text: str, case_code: str) -> None:
+    """MOCK: the only place an SMS is "sent". It is saved to the `sms_inbox` collection and
+    shown on /sms-inbox (labelled simulated). To use a real SMS provider, send here instead
+    (see docs/04_MOCKS_AND_CONFIG.md)."""
+    get_db().sms_inbox.insert_one({"to": to, "case_code": case_code, "text": text,
+                                   "at": datetime.now(timezone.utc).isoformat()})
+
+
 def _otp_hash(case_code: str, code: str) -> str:
     key = get_settings().jwt_secret.encode()
     return hmac.new(key, f"{case_code}:{code}".encode(), hashlib.sha256).hexdigest()
@@ -131,7 +139,7 @@ def send_otp(code: str, user: dict, method: str = "beneficiary", witness_id: str
     db.otps.insert_one({"case_code": case["code"], "hash": _otp_hash(case["code"], otp), "tries": 0,
                         "method": method, "witness_id": str(w["_id"]) if w else None, "used": False, "expires": (now + timedelta(minutes=OTP_MINUTES)).isoformat(),
                         "at": now.isoformat()})
-    db.sms_inbox.insert_one({"to": to, "case_code": case["code"], "at": now.isoformat(), "text": text_for(otp)})
+    send_sms(to, text_for(otp), case["code"])
     ledger.append("proof.otp_sent", case_code=case["code"],
                   extra={"to": mask_phone(to), "method": method, "channel": "simulated SMS"},
                   actor=ledger.actor_of(user))
