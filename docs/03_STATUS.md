@@ -5,7 +5,7 @@
 
 ## Current state
 - **Current stage:** On hold before Stage 1, waiting for the team to say go.
-- **Last updated:** Tue 8 Dec 2026, ~8:00 PM IST
+- **Last updated:** Tue 8 Dec 2026, ~8:05 PM IST
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger (branch `main`). Docs in `docs/`. The repo is public, so never commit `.env` or keys.
 - **Next step:** repo created and docs committed. Start Stage 1 per `02_BUILD_STAGES.md` once the team says go.
 
@@ -17,8 +17,9 @@
 | 3 Razorpay test donations | Not started | Needs team's Razorpay Test Mode Key ID + Secret in `.env` |
 | 4 Purchases and stock | Not started | |
 | 5 Proof, OTP, closure | Not started | |
-| 6 Red flags, trail, dashboard | Not started | |
-| 7 Demo data, deploy, rehearse | Not started | |
+| 6 Red flags, trail, dashboard | Not started | Includes photo fraud (T3) |
+| 7 Impact Loop | Not started | Gmail app password optional in `.env` |
+| 8 Demo data, anchor, deploy, rehearse | Not started | Nightly anchor needs `MONGO_URL` repo secret |
 
 ## Open questions for the team
 - Exact demo time on Thursday (assumed 10:00 AM IST).
@@ -29,5 +30,6 @@
 - None yet.
 
 ## Log
+- **Tue 8 Dec, 8:05 PM IST** — Team approved Impact Loop (I1–I4), technical trust features (T1–T5) and a stretch list. Added to the plan and stages; deploy moved to Stage 8. Build still on hold.
 - **Tue 8 Dec, 7:58 PM IST** — GitHub repo Saipranav0816/trustledger created by the team; docs, README and .gitignore committed to main. Build still on hold until the team says go.
 - **Tue 8 Dec, 7:55 PM IST** — Plan simplified to a 5-step workflow (Need → Approve → Donate → Deliver → Close). Three handoff docs created. Build on hold until the GitHub repo is set up.

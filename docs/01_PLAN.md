@@ -82,6 +82,26 @@ Separation of duties: nobody can approve or verify a case they created.
 | S4 | Beneficiary OTP | The beneficiary, not the coordinator, confirms delivery with a 6-digit code. SMS is simulated on screen (no paid SMS gateway) and labelled as simulated. |
 | S5 | Public dashboard | No login: total raised, spent, % verified, open flags, map of cases (Leaflet + OpenStreetMap, free). |
 
+### Impact Loop (approved by the team, 8 Dec)
+| # | Feature | One-line pitch |
+| --- | --- | --- |
+| I1 | Impact Journey alerts | Donor is notified at each step (approved, bought, delivered, closed) with a link to the ledger proof. In-app bell + email through free Gmail SMTP (app password in `.env`). |
+| I2 | My Impact page | Families helped, village pins on a map, verified amount, milestones, and a shareable QR card. |
+| I3 | Beneficiary thank-you | At OTP confirmation the beneficiary can leave a short thank-you (with consent), sent to that need's donors. |
+| I4 | Raise a Concern + NGO Trust Score | Anyone can raise a concern; the admin's public answer is logged to the ledger. A public Trust Score out of 100 (verified %, closure speed, open flags, unanswered concerns). |
+
+### Technical trust features (approved by the team, 8 Dec)
+| # | Feature | One-line pitch |
+| --- | --- | --- |
+| T1 | Nightly public anchor | A GitHub Actions job commits the ledger's Merkle root to the repo every night, so history can be proven against a public, timestamped record. |
+| T2 | Personal digital signatures | Each admin/coordinator has an Ed25519 key; approvals, purchases and closures are signed, so every decision is tied to a person. |
+| T3 | Photo fraud detection | Perceptual hash (`imagehash`) catches a reused delivery photo; EXIF date older than the case raises a red flag. |
+| T4 | Admin 2FA | Admin login needs a TOTP code (`pyotp`, any authenticator app). |
+| T5 | Privacy masking | Beneficiary names and phones are masked on public pages (e.g. "R*** K***", "98******21"), in line with India's DPDP Act 2023. |
+
+### Stretch (only after everything above works)
+Offline PWA for coordinators; "close the gap" nudge for nearly-funded needs; delivery promise date; live counter; live updates via Server-Sent Events; open data API + standalone `verify.py`; Razorpay webhooks.
+
 ### Later, only if time allows (in this order)
 Donor-consent reallocation + Razorpay test refunds; vendor price benchmark; overhead meter; ledger CSV export + daily seal; idle-fund alarm; PDF receipts; Kannada/Hindi toggle; coordinator integrity score.
 
@@ -102,8 +122,9 @@ MongoDB (Atlas M0 free tier, or local mongod)   +   /uploads folder (files, SHA-
 ```
 
 - Single FastAPI app serving HTML pages and JSON. No React (saves time, matches synopsis).
-- Config in `.env` (see `.env.example`): `MONGO_URL`, `MONGO_DB`, `JWT_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`.
+- Config in `.env` (see `.env.example`): `MONGO_URL`, `MONGO_DB`, `JWT_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `SMTP_USER`, `SMTP_APP_PASSWORD` (optional; email is skipped if empty).
 - Hosting: Render or Railway free tier; localhost is always the fallback.
+- Extra free libraries: `imagehash`, `pyotp`, `cryptography` (Ed25519), `smtplib` (stdlib, Gmail SMTP). All free; Gmail needs only an app password.
 
 ### Collections
 | Collection | Key fields |
@@ -117,6 +138,11 @@ MongoDB (Atlas M0 free tier, or local mongod)   +   /uploads folder (files, SHA-
 | proofs | case_id, photo_file, photo_sha256, photo_lat, photo_lng, otp_hash, otp_verified_at |
 | ledger | seq, event, ref_id, payload, actor, at, prev_hash, hash |
 | flags | case_id, rule, detail, status (open/resolved), resolution_note |
+| notifications | user_id, case_id, step, message, ledger_seq, read, emailed |
+| concerns | case_id, text, answer, answered_by, status |
+| thanks | case_id, message, consent |
+| keys | user_id, ed25519_public_key (private key encrypted at rest) |
+| anchors | date, merkle_root, last_seq, commit_sha |
 
 ### Ledger rule
 `hash = SHA256(prev_hash | seq | event | canonical_json(payload) | actor | at)`; genesis `prev_hash` = 64 zeros. Verify = recompute every hash **and** compare each ledger payload with the live document it describes (this is what catches a direct DB edit).
