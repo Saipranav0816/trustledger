@@ -106,7 +106,7 @@ Separation of duties: nobody can approve or verify a case they created.
 Offline PWA for coordinators; "close the gap" nudge for nearly-funded needs; delivery promise date; live counter; live updates via Server-Sent Events; open data API + standalone `verify.py`; Razorpay webhooks.
 
 ### Later, only if time allows (in this order)
-Donor-consent reallocation + Razorpay test refunds; vendor price benchmark; overhead meter; ledger CSV export + daily seal; idle-fund alarm; PDF receipts; Kannada/Hindi toggle; coordinator integrity score.
+Donor-consent reallocation + Razorpay test refunds; vendor price benchmark; overhead meter; ledger CSV export (the daily seal is already done by the nightly anchor, T1); idle-fund alarm; PDF receipts; Kannada/Hindi toggle; coordinator integrity score.
 
 ### Explicitly not built
 Live payments, blockchain, paid SMS, paid maps, paid AI APIs, Aadhaar/government lookups, mobile app.
