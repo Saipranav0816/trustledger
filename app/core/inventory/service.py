@@ -54,7 +54,8 @@ def record_purchase(case_code: str, vendor: str, invoice_no: str, amount: int, i
     pur = {
         "case_id": case["id"], "case_code": case["code"], "vendor": vendor, "invoice_no": invoice_no,
         "amount": amount, "items": [{"name": i["name"].strip(), "qty": int(i["qty"])} for i in items],
-        "invoice_file": f["file"], "invoice_sha256": f["sha256"], "invoice_name": f["original_name"],
+        "invoice_file": f["file"], "invoice_public": f["public_file"], "invoice_sha256": f["sha256"],
+        "invoice_name": f["original_name"],
         "by": user["id"], "by_name": user["name"], "at": cases.now(),
     }
     pur_id = db.purchases.insert_one(pur).inserted_id

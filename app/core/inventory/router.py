@@ -49,7 +49,12 @@ def stock_out(batch_id: str, qty: int = Form(...), user=Depends(require_role("ad
 
 
 @router.get("/uploads/{name}")
-def uploaded_file(name: str):
+def uploaded_file(request: Request, name: str):
+    # Public copies (pub_*) have EXIF stripped. Originals keep exact GPS: staff only.
+    from app.core.files import is_public
+    user = request.state.user
+    if not is_public(name) and not (user and user["role"] in ("admin", "coordinator")):
+        raise HTTPException(404, "Not found")
     try:
         p = path_of(name)
     except FileError:

@@ -74,7 +74,7 @@ def upload_photo(code: str, data: bytes, filename: str, user: dict,
     else:
         raise ProofError("No location found. Allow location access in the browser or use a photo with GPS.")
     doc = {"case_code": case["code"], "case_id": case["id"], "kind": "photo", "round": _round(case),
-           "file": f["file"], "sha256": f["sha256"], "lat": lat, "lng": lng, "gps_source": source,
+           "file": f["file"], "public_file": f["public_file"], "sha256": f["sha256"], "lat": lat, "lng": lng, "gps_source": source,
            "taken_at": ex["taken_at"], "by": user["id"], "by_name": user["name"],
            "at": datetime.now(timezone.utc).isoformat()}
     doc["_id"] = get_db().proofs.insert_one(doc).inserted_id
@@ -84,7 +84,8 @@ def upload_photo(code: str, data: bytes, filename: str, user: dict,
     events.emit("proof.photo_uploaded", {
         "case_id": case["id"], "code": case["code"], "proof_id": str(doc["_id"]), "sha256": f["sha256"],
         "file": f["file"], "lat": lat, "lng": lng, "gps_source": source, "taken_at": ex["taken_at"],
-        "case_lat": case["lat"], "case_lng": case["lng"], "case_created_at": case["created_at"]})
+        "case_lat": case["lat"], "case_lng": case["lng"], "case_created_at": case["created_at"],
+        "round": _round(case)})
     _maybe_submit(case, user)
     return doc
 
@@ -173,7 +174,8 @@ def send_back(code: str, reason: str, user: dict) -> dict:
     if len(reason) < 5:
         raise ProofError("Say what is wrong with the proof (at least 5 characters).")
     new_round = _round(case) + 1
-    cases._transition(case, cases.ALLOCATED, user, {"proof_round": new_round})
+    cases._transition(case, cases.ALLOCATED, user, {"proof_round": new_round, "sent_back_reason": reason,
+                                                    "sent_back_at": cases.now(), "sent_back_by": user["name"]})
     ledger.append("case.sent_back", case_code=case["code"], extra={"reason": reason, "new_round": new_round},
                   actor=ledger.actor_of(user))
     events.emit("case.sent_back", {"case_id": case["id"], "code": case["code"], "reason": reason, "by": user["id"]})

@@ -26,7 +26,7 @@
 </ol>
 {% if photos %}
 <h2 class="text-xl font-black mt-4 mb-2">Delivery photo</h2>
-<img src="/uploads/{{ photos[-1].file }}" class="border-2 border-black max-h-72">
+<img src="/uploads/{{ photos[-1].public_file }}" class="border-2 border-black max-h-72">
 {% endif %}
 {{ slot('trail', don=don, case=case) }}
 {% endblock %}

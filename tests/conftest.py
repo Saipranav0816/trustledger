@@ -107,8 +107,14 @@ def donate(client, case_code, amount):
     return get_db().donations.find_one({"razorpay_order_id": o["order_id"]})
 
 
-PNG_1PX = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
-                        "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
+def make_png(seed: str = "") -> bytes:
+    import io
+
+    from PIL import Image
+    img = Image.new("RGB", (16, 16), (hash(seed) % 255, 10, 10))
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    return buf.getvalue()
 
 
 def purchase(client, case_code, amount, invoice_no="INV-1", dispatch=True, file_bytes=None):
@@ -117,7 +123,7 @@ def purchase(client, case_code, amount, invoice_no="INV-1", dispatch=True, file_
     if dispatch:
         data["dispatch"] = "1"
     return client.post(f"/admin/purchase/{case_code}", data=data,
-                       files={"invoice": ("invoice.png", file_bytes or PNG_1PX + invoice_no.encode(), "image/png")},
+                       files={"invoice": ("invoice.png", file_bytes or make_png(invoice_no), "image/png")},
                        follow_redirects=False)
 
 

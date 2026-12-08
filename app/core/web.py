@@ -37,6 +37,12 @@ def add_template_dir(path: str) -> None:
         templates.env.loader.searchpath.append(path)
 
 
+def reset_plugins() -> None:
+    """Forget all nav links and slots (called when the app is (re)built)."""
+    _nav.clear()
+    _slots.clear()
+
+
 def nav_for(role: str | None) -> list[dict]:
     r = role or "public"
     return [n for n in _nav if "public" in n["roles"] or r in n["roles"]]

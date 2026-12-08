@@ -23,8 +23,8 @@
       <h2 class="text-xl font-black mb-2">Where the money went</h2>
       <table class="audit text-sm">
         <tr><th>Proof</th><th>Detail</th><th>File fingerprint (SHA-256)</th></tr>
-        {% for p in purchases %}<tr><td>Invoice {{ p.invoice_no }}</td><td>{{ p.vendor }} · {{ p.amount|rupees }}</td><td class="hash text-xs"><a class="underline" href="/uploads/{{ p.invoice_file }}">{{ p.invoice_sha256[:24] }}…</a></td></tr>{% endfor %}
-        {% for ph in photos %}<tr><td>Delivery photo</td><td>{{ ph.at|ist }} · GPS from {{ ph.gps_source }}</td><td class="hash text-xs"><a class="underline" href="/uploads/{{ ph.file }}">{{ ph.sha256[:24] }}…</a></td></tr>{% endfor %}
+        {% for p in purchases %}<tr><td>Invoice {{ p.invoice_no }}</td><td>{{ p.vendor }} · {{ p.amount|rupees }}</td><td class="hash text-xs"><a class="underline" href="/uploads/{{ p.invoice_public }}">{{ p.invoice_sha256[:24] }}…</a></td></tr>{% endfor %}
+        {% for ph in photos %}<tr><td>Delivery photo</td><td>{{ ph.at|ist }} · GPS from {{ ph.gps_source }}</td><td class="hash text-xs"><a class="underline" href="/uploads/{{ ph.public_file }}">{{ ph.sha256[:24] }}…</a></td></tr>{% endfor %}
         {% for o in otps %}<tr><td>Beneficiary OTP</td><td colspan="2">Confirmed {{ o.verified_at|ist }}</td></tr>{% endfor %}
       </table>
     </div>

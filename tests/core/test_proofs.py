@@ -117,3 +117,27 @@ def test_admin_cannot_close_own_case(as_role):
 def test_sms_inbox_staff_only(as_role):
     assert as_role("donor").get("/sms-inbox").status_code == 403
     assert as_role("coordinator").get("/sms-inbox").status_code == 200
+
+
+def test_public_photo_has_no_exif_and_original_is_staff_only(as_role, client, bought_case):
+    import io
+
+    from PIL import Image
+    deliver_all(as_role, bought_case["code"])
+    ph = get_db().proofs.find_one({"kind": "photo"})
+    client.cookies.clear()
+    assert client.get(f"/uploads/{ph['file']}").status_code == 404
+    r = client.get(f"/uploads/{ph['public_file']}")
+    assert r.status_code == 200
+    assert not Image.open(io.BytesIO(r.content)).getexif().get_ifd(0x8825)
+    assert ph["public_file"] in client.get(f"/case/{bought_case['code']}").text
+    c = as_role("coordinator")
+    assert c.get(f"/uploads/{ph['file']}").status_code == 200
+
+
+def test_send_back_reason_shown_to_coordinator(as_role, bought_case):
+    case = deliver_all(as_role, bought_case["code"])
+    as_role("admin").post(f"/admin/review/{case['code']}/send-back", data={"reason": "Photo is blurry"})
+    c = as_role("coordinator")
+    assert "Photo is blurry" in c.get(f"/deliver/{case['code']}").text
+    assert "Photo is blurry" in c.get("/coordinator").text

@@ -14,6 +14,7 @@
     <td>{{ c.estimate|rupees }}</td>
     <td>{{ c.created_by_name }}</td>
     <td class="space-y-2">
+      {% if open_flags.get(c.code) %}<a class="pill bad" href="/admin/review/{{ c.code }}">⚑ {{ open_flags[c.code] }} flag(s)</a>{% endif %}
       {% if c.created_by == user.id %}<span class="text-xs bad">You posted this. Another admin must review it.</span>{% endif %}
       <form method="post" action="/admin/cases/{{ c.id }}/approve" class="flex gap-1">
         <input class="input w-28" type="number" name="cap" value="{{ c.estimate }}" min="1"><button class="btn">Approve</button>

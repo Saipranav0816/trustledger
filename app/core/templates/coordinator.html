@@ -5,7 +5,7 @@
 <h2 class="text-xl font-black mb-2">Step 4 · Deliver and collect proof</h2>
 <table class="audit mb-6">
   <tr><th>Code</th><th>Need</th><th>Village</th><th></th></tr>
-  {% for c in deliver %}<tr><td class="hash">{{ c.code }}</td><td>{{ c.title }}</td><td>{{ c.beneficiary.village }}</td>
+  {% for c in deliver %}<tr><td class="hash">{{ c.code }}</td><td>{{ c.title }}{% if c.sent_back_reason %}<div class="text-xs bad font-bold">Sent back: {{ c.sent_back_reason }}</div>{% endif %}</td><td>{{ c.beneficiary.village }}</td>
     <td><a class="btn" href="/deliver/{{ c.code }}">Collect proof</a></td></tr>{% endfor %}
 </table>
 {% endif %}

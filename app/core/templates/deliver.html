@@ -8,6 +8,10 @@
   <div class="border-2 p-3 {{ 'ok' if ok else '' }}" style="border-color: {{ '#15803d' if ok else '#000' }}"><div class="text-2xl font-black">{{ '✓' if ok else '○' }}</div><div class="font-bold">{{ label }}</div></div>
   {% endfor %}
 </div>
+{% if case.state == 'ALLOCATED' and case.sent_back_reason %}
+<div class="border-4 p-3 mb-4 bad" style="border-color:#b91c1c"><div class="font-black">Proof sent back by {{ case.sent_back_by }} · {{ case.sent_back_at|ist }}</div>
+  <div>Reason: {{ case.sent_back_reason }}</div><div class="text-sm text-black">Upload a new photo and confirm a new code with the beneficiary.</div></div>
+{% endif %}
 {% if case.state == 'ALLOCATED' %}
 <div class="grid lg:grid-cols-2 gap-6">
   <form method="post" action="/deliver/{{ case.code }}/photo" enctype="multipart/form-data" class="card space-y-3">
