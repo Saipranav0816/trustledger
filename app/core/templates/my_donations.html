@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}My donations{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black mb-4">My donations</h1>
+<table class="audit">
+  <tr><th>Contribution ID</th><th>Need</th><th>Amount</th><th>Status</th><th>When</th><th></th></tr>
+  {% for d in rows %}
+  <tr><td class="hash">{{ d.contribution_id }}</td><td><a class="underline" href="/case/{{ d.case_code }}">{{ d.case_code }}</a></td>
+      <td>{{ d.amount|rupees }}</td><td><span class="pill {{ 'ok' if d.status == 'paid' else 'bad' }}">{{ d.status }}</span></td>
+      <td>{{ (d.paid_at or d.created_at)|ist }}</td>
+      <td>{% if d.status == 'paid' %}<a class="underline" href="/receipt/{{ d.contribution_id }}">Receipt</a> · <a class="underline" href="/trail/{{ d.contribution_id }}">Follow my rupee</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6">No donations yet. <a class="underline" href="/needs">Find a need to fund.</a></td></tr>{% endfor %}
+</table>
+{{ slot('my_donations', user=user) }}
+{% endblock %}

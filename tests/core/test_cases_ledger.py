@@ -83,3 +83,10 @@ def test_tamper_detection(approved_case, client):
     get_db().ledger.update_one({"seq": 1}, {"$set": {"facts.estimate": 1}})
     res = ledger.verify()
     assert not res["ok"] and res["broken_at"] == 1
+
+
+def test_public_location_rounded(client, approved_case):
+    client.cookies.clear()
+    row = client.get("/api/cases").json()[0]
+    assert row["lat"] == 12.97 and row["lng"] == 77.59
+    assert "12.97," in client.get(f"/case/{approved_case['code']}").text

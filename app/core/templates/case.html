@@ -11,7 +11,7 @@
     <div class="card">
       <div class="label mb-1">Beneficiary (masked for privacy)</div>
       {{ case.beneficiary.name|mask_name }} · {{ case.beneficiary.phone|mask_phone }} · {{ case.beneficiary.village }}
-      <div class="text-xs mt-1">Location {{ '%.4f'|format(case.lat) }}, {{ '%.4f'|format(case.lng) }} · posted by {{ case.created_by_name }} · {{ case.created_at|ist }}</div>
+      <div class="text-xs mt-1">{% set staff = user and user.role in ('admin','coordinator') %}Location {{ ('%.5f' if staff else '%.2f')|format(case.lat) }}, {{ ('%.5f' if staff else '%.2f')|format(case.lng) }}{% if not staff %} (rounded to ~1 km for privacy){% endif %} · posted by {{ case.created_by_name }} · {{ case.created_at|ist }}</div>
     </div>
     <table class="audit">
       <tr><th>Item</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr>
@@ -30,8 +30,53 @@
   </div>
   <div class="space-y-4">
     {% if case.cap %}<div class="card">{{ progress(case) }}</div>{% endif %}
+    {% if open %}
+    <div class="card" id="donate">
+      <div class="label">Step 3 · Donate to this need</div>
+      <div class="text-sm mb-2">Still needed: <b>{{ remaining|rupees }}</b> · {{ donors }} donation{{ 's' if donors != 1 }} so far</div>
+      {% if not rzp_ready %}
+        <p class="bad font-semibold">Razorpay test keys not configured. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to .env.</p>
+      {% elif not user %}
+        <a class="btn w-full text-center" href="/login?next=/case/{{ case.code }}">Log in to donate</a>
+        <a class="underline text-sm" href="/register">New donor? Sign up</a>
+      {% elif user.role != 'donor' %}
+        <p class="text-sm">Staff accounts cannot donate (conflict of interest). Log in as a donor.</p>
+      {% else %}
+        <form id="donate-form" class="space-y-2">
+          <div class="flex gap-1">{% for a in [500, 1000, 2000] if a <= remaining %}<button type="button" class="btn-ghost text-sm" onclick="amt.value={{ a }}">₹{{ a }}</button>{% endfor %}
+            <button type="button" class="btn-ghost text-sm" onclick="amt.value={{ remaining }}">All ₹{{ remaining }}</button></div>
+          <input class="input" id="amt" name="amount" type="number" min="10" value="{{ [500, remaining]|min }}" required>
+          <button class="btn w-full">Pay with Razorpay (test mode)</button>
+          <p id="donate-err" class="bad text-sm font-semibold"></p>
+          <p class="text-xs">Test card 4384 7968 2770 3274 (Visa) or 5312 6865 5677 9641 (Mastercard), any future date, any CVV, then press Success. No real money moves.</p>
+        </form>
+      {% endif %}
+    </div>
+    {% endif %}
     {% block case_side %}{% endblock %}
     {{ slot('case_side', case=case) }}
   </div>
 </div>
+{% endblock %}
+{% block scripts %}
+{% if open and rzp_ready and user and user.role == 'donor' %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+function post(url, data){ const f=document.createElement('form'); f.method='post'; f.action=url;
+  for (const [k,v] of Object.entries(data)){ const i=document.createElement('input'); i.type='hidden'; i.name=k; i.value=v; f.appendChild(i);} document.body.appendChild(f); f.submit(); }
+document.getElementById('donate-form').addEventListener('submit', async (ev)=>{
+  ev.preventDefault(); const err=document.getElementById('donate-err'); err.textContent='';
+  const r = await fetch('/donate/{{ case.code }}/order', {method:'POST', body:new FormData(ev.target)});
+  const o = await r.json(); if(!r.ok){ err.textContent=o.error||'Could not start payment'; return; }
+  const rzp = new Razorpay({ key:o.key_id, amount:o.amount_paise, currency:'INR', order_id:o.order_id,
+    name:'TrustLedger', description:o.case_code+' · '+o.case_title,
+    prefill:{name:o.donor_name, email:o.donor_email}, notes:{contribution_id:o.contribution_id},
+    theme:{color:'#000000'},
+    handler:(resp)=>post('/donate/verify', resp) });
+  rzp.on('payment.failed', (resp)=>{ err.textContent='Payment failed: '+resp.error.description;
+    fetch('/donate/failed',{method:'POST', body:new URLSearchParams({order_id:o.order_id, reason:resp.error.description})}); });
+  rzp.open();
+});
+</script>
+{% endif %}
 {% endblock %}

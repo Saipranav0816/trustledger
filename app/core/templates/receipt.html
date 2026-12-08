@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Receipt {{ don.contribution_id }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto border-2 border-black p-6">
+  <div class="flex justify-between items-start">
+    <div><div class="label">Donation receipt · Razorpay test mode</div>
+      <div class="text-3xl font-black mt-1">{{ don.amount|rupees }}</div></div>
+    <div class="text-right"><div class="label">Contribution ID</div><div class="hash text-xl font-bold">{{ don.contribution_id }}</div></div>
+  </div>
+  <table class="audit mt-4">
+    <tr><th>Donor</th><td>{{ don.donor_name|mask_name }}</td></tr>
+    <tr><th>Locked to need</th><td><a class="underline" href="/case/{{ don.case_code }}">{{ don.case_code }}</a></td></tr>
+    <tr><th>Paid at</th><td>{{ don.paid_at|ist }}</td></tr>
+    <tr><th>Razorpay payment</th><td class="hash">{{ don.razorpay_payment_id }}</td></tr>
+    <tr><th>Ledger entry</th><td class="hash">{% if entry %}#{{ entry.seq }} · {{ entry.hash }}{% endif %}</td></tr>
+  </table>
+  <p class="text-sm mt-3">This money can only be spent on {{ don.case_code }}. Follow every rupee of it on the trail page.</p>
+  <div class="flex flex-wrap gap-3 mt-3"><a class="btn" href="/trail/{{ don.contribution_id }}">Follow my rupee</a><a class="btn-ghost" href="/ledger?verify=1">Verify ledger</a><button class="btn-ghost" onclick="print()">Print</button></div>
+  {{ slot('receipt', don=don) }}
+</div>
+{% endblock %}

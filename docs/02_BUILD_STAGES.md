@@ -114,6 +114,15 @@ trustledger/
 - If Razorpay keys are missing, the donate page shows "Razorpay test keys not configured" — never fakes a payment in the UI.
 **Done when:** test card payment succeeds, donation appears, over-cap amount is refused, tampered signature is refused (unit test).
 
+**As built (Stage 3, done Tue 8 Dec)**
+- `app/core/donations/service.py`: `create_order(case_code, amount, donor)` (case must be APPROVED/FUNDING, min ₹10, amount ≤ cap − raised, creates Razorpay order in paise, saves donation `status=created` with a Contribution ID like `CN-7F3A9B21`); `verify_signature()` (HMAC-SHA256 of `order_id|payment_id` with the key secret, constant-time compare); `confirm_payment()` (bad signature → donation `failed` + ledger `donation.signature_rejected`; good → atomic cap re-check, `raised += amount`, APPROVED→FUNDING, ledger `donation.paid` with facts amount/contribution_id/case_id/payment_id, emits `donation.paid`). If the need filled up during payment the donation becomes `refund_due` and is not counted. `_razorpay_create_order()` is the only network call (tests replace it).
+- `app/core/donations/router.py`: `POST /donate/{case_code}/order` (JSON for the Checkout script), `POST /donate/verify` (Checkout handler posts here), `POST /donate/failed`, `GET /receipt/{contribution_id}` (amount, need, Razorpay payment id, ledger entry # and hash; page slot `receipt` for the QR add-on), `GET /my-donations`.
+- Case page: donate box (quick amounts, "All ₹x", Razorpay Checkout via `checkout.razorpay.com/v1/checkout.js`). Only donor accounts can donate (staff see a conflict-of-interest note). Without keys it shows "Razorpay test keys not configured" and no payment can start.
+- Test cards (from Razorpay docs): Visa 4384 7968 2770 3274, Mastercard 5312 6865 5677 9641, any future expiry, any CVV, press Success on the mock bank page.
+- Privacy fix from testing: public pages and `/api/cases` round GPS to 2 decimals (~1 km); staff see full precision.
+- Tests: `tests/core/test_donations.py` (happy path, over-cap refused, tampered signature refused, staff/pending refused, edited donation amount caught by Verify, missing keys message). `tests/conftest.py` has `donate()` and `sign()` helpers and fakes Razorpay order creation.
+- **Check it:** put Razorpay Test Mode keys in `.env`, restart, log in as `donor@demo.org`, open an approved need, pay ₹500 with the test card → receipt page; try more than "still needed" → refused.
+
 ## Stage 4 — Purchases and stock  [P0]
 **Build**
 - `services/inventory.py`: record purchase (vendor, invoice_no, amount, items, invoice file) → rejects if `spent + amount > raised`; creates batch per item (qty_in); stock out to case (qty_out ≤ balance).

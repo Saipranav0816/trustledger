@@ -74,3 +74,34 @@ def approved_case(as_role):
     assert "Approved" in loc(r), loc(r)
     from app.db import get_db
     return get_db().cases.find_one({"_id": case["_id"]})
+
+
+@pytest.fixture(autouse=True)
+def fake_razorpay(monkeypatch):
+    """No network in tests: Razorpay order creation returns a fake order id."""
+    import itertools
+
+    from app.core.donations import service
+    counter = itertools.count(1)
+    monkeypatch.setattr(service, "_razorpay_create_order",
+                        lambda paise, receipt, notes: {"id": f"order_TEST{next(counter):04d}", "amount": paise})
+
+
+def sign(order_id, payment_id, secret="test_secret_for_unit_tests"):
+    import hashlib
+    import hmac
+    return hmac.new(secret.encode(), f"{order_id}|{payment_id}".encode(), hashlib.sha256).hexdigest()
+
+
+def donate(client, case_code, amount):
+    """Run a full test-mode payment as the logged-in donor. Returns the donation doc."""
+    r = client.post(f"/donate/{case_code}/order", data={"amount": str(amount)})
+    assert r.status_code == 200, r.text
+    o = r.json()
+    pid = "pay_" + o["order_id"][-4:]
+    r = client.post("/donate/verify", data={"razorpay_order_id": o["order_id"], "razorpay_payment_id": pid,
+                                            "razorpay_signature": sign(o["order_id"], pid)},
+                    follow_redirects=False)
+    assert r.headers["location"].startswith("/receipt/"), loc(r)
+    from app.db import get_db
+    return get_db().donations.find_one({"razorpay_order_id": o["order_id"]})

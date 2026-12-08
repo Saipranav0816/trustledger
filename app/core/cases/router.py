@@ -89,8 +89,12 @@ def case_page(request: Request, code: str):
     staff = request.state.user and request.state.user["role"] in ("admin", "coordinator")
     if not case or (case["state"] in (cases.PENDING, cases.REJECTED) and not staff):
         raise HTTPException(404, "No such need.")
-    return render(request, "case.html", {"case": case, "entries": ledger.entries_for_case(case["code"]),
-                                         "labels": cases.STATE_LABEL})
+    from app.core.donations import service as donations
+    return render(request, "case.html", {
+        "case": case, "entries": ledger.entries_for_case(case["code"]), "labels": cases.STATE_LABEL,
+        "open": case["state"] in cases.OPEN_FOR_DONATIONS, "remaining": donations.remaining(case),
+        "rzp_ready": donations.keys_configured(), "donors": len(donations.for_case(case["id"])),
+        "flash": request.query_params.get("err"), "flash_bad": True})
 
 
 @router.get("/api/cases")
@@ -99,5 +103,6 @@ def api_cases():
     for c in cases.list_cases({"state": {"$nin": [cases.PENDING, cases.REJECTED]}}):
         out.append({"code": c["code"], "title": c["title"], "state": c["state"], "cap": c["cap"],
                     "raised": c["raised"], "spent": c["spent"], "village": c["beneficiary"]["village"],
-                    "lat": c["lat"], "lng": c["lng"]})
+                    # rounded to ~1 km so a beneficiary's house cannot be located (DPDP)
+                    "lat": round(c["lat"], 2), "lng": round(c["lng"], 2)})
     return out
