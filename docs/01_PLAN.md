@@ -108,6 +108,51 @@ Donor-consent reallocation + Razorpay test refunds; vendor price benchmark; over
 ### Explicitly not built
 Live payments, blockchain, paid SMS, paid maps, paid AI APIs, Aadhaar/government lookups, mobile app.
 
+## 5a. Feature priorities (work strictly top-down)
+
+Every feature has one priority tier. Finish a whole tier before starting the next. If time runs out, lower tiers are dropped without touching higher ones.
+
+| Tier | Meaning | Deadline (IST) |
+| --- | --- | --- |
+| **P0 Core** | The demo breaks without it | Wed 3:00 PM |
+| **P1 Wow** | The SDG 16 story for judges | Wed 8:00 PM |
+| **P2 Delight** | Makes donors and judges smile | Thu 12:30 AM (freeze) |
+| **P3 Stretch** | Only if everything above is done | Not planned |
+
+| ID | Feature | Tier | Module (`app/features/...`) | Flag | Listens to / hooks into |
+| --- | --- | --- | --- | --- | --- |
+| C1 | Login + roles (RBAC) | P0 | `app/core/auth` | always on | core |
+| C2 | Post need + admin approval | P0 | `app/core/cases` | always on | core |
+| C3 | Razorpay test donations + receipt | P0 | `app/core/donations` | always on | core |
+| C4 | Purchases + stock | P0 | `app/core/inventory` | always on | core |
+| C5 | Proof (invoice + photo) + beneficiary OTP + closure | P0 | `app/core/proofs` | always on | core |
+| S1 | Hash-chained ledger + Verify page | P0 | `app/core/ledger` | always on | core (every write) |
+| S3 | QR follow-my-rupee trail | P0 | `features/trail` | `FEATURE_TRAIL` | reads donations, ledger |
+| T5 | Privacy masking on public pages | P0 | `app/core/privacy` | always on | template filter |
+| S2 | Red-flag rules | P1 | `features/redflags` | `FEATURE_REDFLAGS` | events + `close` guard |
+| S5 | Public dashboard + map | P1 | `features/dashboard` | `FEATURE_DASHBOARD` | read-only |
+| I4 | Raise a Concern + Trust Score | P1 | `features/concerns` | `FEATURE_CONCERNS` | events (writes own collection + ledger) |
+| T3 | Photo fraud (perceptual hash, EXIF date) | P1 | `features/photofraud` | `FEATURE_PHOTOFRAUD` | `proof.photo_uploaded` event, raises flags |
+| T2 | Staff Ed25519 signatures | P1 | `features/signatures` | `FEATURE_SIGNATURES` | `ledger.appended` event, own `signatures` collection |
+| I1 | Impact Journey alerts (bell + email) | P2 | `features/notify` | `FEATURE_NOTIFY` | all case events |
+| I2 | My Impact page + QR card | P2 | `features/myimpact` | `FEATURE_MYIMPACT` | read-only |
+| I3 | Beneficiary thank-you | P2 | `features/thanks` | `FEATURE_THANKS` | `proof.otp_verified` event |
+| T4 | Admin TOTP 2FA | P2 | `features/twofa` | `FEATURE_TWOFA` | `login` guard |
+| T1 | Nightly Merkle-root anchor | P2 | `scripts/anchor.py` + GitHub Action | workflow on/off | reads ledger only |
+| X* | Stretch list (§5, last table) | P3 | one folder each | one flag each | events only |
+
+## 5b. Isolation rules (no cascading failures)
+
+The core (P0) never imports a feature. Features plug in only through two small doors, so a broken or disabled feature can never break the 5-step flow.
+
+1. **Folder per feature.** Each feature lives in `app/features/<name>/` with its own `router.py`, `service.py`, `templates/`, and its own MongoDB collection(s). It never writes to another feature's collection. It writes to core collections only through `ledger.append()`.
+2. **Feature flag per feature.** `.env` has `FEATURE_<NAME>=1/0`. `app/features/__init__.py` loads only enabled features. Turning one off removes its pages, links and listeners and nothing else.
+3. **Door 1, events (fire-and-forget).** Core calls `events.emit("case.approved", data)` etc. Features subscribe with `@events.on("case.approved")`. Every listener runs inside `try/except`; an error is logged to `feature_errors` and shown on the admin page, never raised to the core request.
+4. **Door 2, guards (can block a step).** Core calls `guards.check("case.close", case)` and `guards.check("login", user)` before those steps. A guard returns a list of blocking reasons (e.g. "open red flag"). If a guard crashes, the core shows a yellow warning "check unavailable" and lets the admin decide; it never throws.
+5. **Templates use slots.** Core pages have empty `{% block feature_slots %}` areas; features add widgets through a registry. A missing feature leaves the slot empty.
+6. **Core event names are a fixed contract.** `case.created`, `case.approved`, `case.rejected`, `donation.paid`, `purchase.recorded`, `stock.moved`, `proof.photo_uploaded`, `proof.invoice_uploaded`, `proof.otp_verified`, `case.closed`, `case.sent_back`, `ledger.appended`. Renaming one requires updating this list in all three docs.
+7. **Tests per feature.** `tests/core/` must pass with every feature flag off. Each feature has `tests/features/<name>/`. Run the core tests after any feature change.
+
 ## 6. Architecture
 
 ```
