@@ -10,7 +10,8 @@ from app.config import get_settings
 from app.core.auth.router import router as auth_router
 from app.core.auth.security import LoginRequired, user_from_request
 from app.core.pages import router as pages_router
-from app.core.web import register_nav, render
+from app import events
+from app.core.web import register_nav, render, reset_plugins
 from app.db import ensure_indexes
 
 logging.basicConfig(level=logging.INFO)
@@ -38,7 +39,9 @@ def create_app() -> FastAPI:
         return render(request, "error.html", {"code": exc.status_code, "detail": exc.detail},
                       exc.status_code)
 
-    # core navigation (add-ons append their own links)
+    # start clean (tests build the app many times), then core nav; add-ons append theirs
+    events.clear()
+    reset_plugins()
     _core_nav()
 
     app.include_router(auth_router)
@@ -56,14 +59,7 @@ def create_app() -> FastAPI:
     return app
 
 
-_nav_done = False
-
-
 def _core_nav():
-    global _nav_done
-    if _nav_done:
-        return
-    _nav_done = True
     register_nav("Needs", "/needs", ("public",))
     register_nav("Post a need", "/coordinator", ("coordinator", "admin"))
     register_nav("Admin", "/admin", ("admin",))
