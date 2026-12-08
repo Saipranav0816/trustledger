@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black">Public transparency dashboard</h1>
+<p class="mb-4">No login needed. Every number here is computed from the same records the ledger protects.</p>
+<div class="border-2 p-2 inline-block mb-4 {{ 'ok' if verify.ok else 'bad' }}" style="border-color: {{ '#15803d' if verify.ok else '#b91c1c' }}">
+  {{ '✓ Ledger intact · ' ~ verify.checked ~ ' entries verified just now' if verify.ok else '✗ Ledger verification FAILED' }} · <a class="underline" href="/ledger?verify=1">details</a></div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+  {% for k, v in [("Total raised", s.raised|rupees), ("Spent on needs", s.spent|rupees), ("Unspent (locked to needs)", s.unspent|rupees), ("Spending verified with proof", s.verified_pct ~ "%"),
+                  ("Needs funded", s.needs), ("Verified & closed", s.closed), ("Donations", s.donations ~ " from " ~ s.donors ~ " donors"), ("Open red flags", s.open_flags)] %}
+  <div class="border border-black p-3"><div class="label">{{ k }}</div><div class="text-2xl font-black">{{ v }}</div></div>
+  {% endfor %}
+</div>
+<h2 class="text-xl font-black mt-6 mb-2">Where needs are (locations rounded to ~1 km)</h2>
+<div id="map" class="border-2 border-black" style="height: 420px"></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([12.97, 77.59], 7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '&copy; OpenStreetMap'}).addTo(map);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+fetch('/api/cases').then(r => r.json()).then(rows => {
+  const pts = [];
+  rows.forEach(c => { pts.push([c.lat, c.lng]);
+    L.circleMarker([c.lat, c.lng], {radius: 8, color: '#000', fillColor: c.state === 'CLOSED' ? '#15803d' : '#fff', fillOpacity: 1, weight: 2})
+     .addTo(map).bindPopup(`<b>${esc(c.code)}</b><br>${esc(c.title)}<br>${esc(c.village)}<br>${esc(c.state)}<br>₹${c.raised} raised · ₹${c.spent} spent<br><a href="/case/${encodeURIComponent(c.code)}">Open</a>`); });
+  if (pts.length) map.fitBounds(pts, {padding: [30, 30], maxZoom: 11});
+});
+</script>
+{% endblock %}

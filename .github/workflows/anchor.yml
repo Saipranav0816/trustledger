@@ -1,0 +1,35 @@
+name: Nightly ledger anchor
+
+on:
+  schedule:
+    - cron: "30 18 * * *"   # 00:00 IST
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  anchor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Write anchor
+        env:
+          MONGO_URL: ${{ secrets.MONGO_URL }}
+          MONGO_DB: ${{ secrets.MONGO_DB || 'trustledger' }}
+          AUTO_SEED: "false"
+        run: |
+          if [ -z "$MONGO_URL" ]; then echo "MONGO_URL secret not set; skipping."; exit 0; fi
+          python -m scripts.anchor
+      - name: Commit anchor
+        run: |
+          git config user.name "trustledger-anchor"
+          git config user.email "actions@users.noreply.github.com"
+          git add anchors/
+          git diff --cached --quiet || git commit -m "Ledger anchor $(date -u +%F)"
+          git push

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Red flags{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black mb-1">Red flags</h1>
+<p class="mb-4">Automatic fraud checks. A case with an open flag cannot be closed until an admin resolves it with a written note (both go on the ledger).</p>
+<table class="audit">
+  <tr><th>Need</th><th>Rule</th><th>What was found</th><th>Raised</th><th>Status</th></tr>
+  {% for f in rows %}
+  <tr class="{{ 'bad' if f.status == 'open' }}"><td class="hash"><a class="underline" href="/admin/review/{{ f.case_code }}">{{ f.case_code }}</a></td>
+    <td class="font-bold">{{ f.rule }}</td><td>{{ f.detail }}{% if f.resolution_note %}<div class="text-xs text-black">Resolved: {{ f.resolution_note }}</div>{% endif %}</td>
+    <td>{{ f.at|ist }}</td><td><span class="pill">{{ f.status }}</span></td></tr>
+  {% else %}<tr><td colspan="5">No flags. All checks passed.</td></tr>{% endfor %}
+</table>
+<div class="card mt-6 text-sm"><div class="label mb-1">Rules checked</div>
+INVOICE_OVER_ESTIMATE (invoices &gt; estimate + 5%; above 10% is impossible because of the cap) · INVOICE_REUSED (same invoice no. or file on another need) · PHOTO_FAR_FROM_SITE (&gt; 5 km from the need) · PHOTO_REUSED (perceptual hash matches another need's photo) · PHOTO_TOO_OLD (EXIF date before the need was posted) · DUPLICATE_BENEFICIARY (same phone, or same village + similar name) · SELF_APPROVAL (someone tried to approve their own need)</div>
+{% endblock %}
