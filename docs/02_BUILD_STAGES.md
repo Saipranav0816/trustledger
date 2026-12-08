@@ -13,18 +13,19 @@ trustledger/
 ├── docs/                         01_PLAN.md, 02_BUILD_STAGES.md, 03_STATUS.md
 ├── app/
 │   ├── main.py                   creates app, mounts core routers, then loads enabled features
-│   ├── config.py                 .env settings incl. FEATURE_* flags
+│   ├── config.py                 .env settings incl. FEATURES list
 │   ├── db.py                     pymongo client (mongomock for tests)
 │   ├── events.py                 emit() / on(); listeners wrapped in try/except
-│   ├── guards.py                 check(step, obj) -> list of blockers; crash-safe
+│   ├── flags.py                  raise_flag() — the only way add-ons write core data
 │   ├── core/                     P0 only. Never imports app.features
-│   │   ├── auth/  cases/  donations/  inventory/  proofs/  ledger/  privacy/
+│   │   ├── auth/  cases/  donations/  inventory/  proofs/  ledger/  trail/  privacy/
 │   │   │          (each: router.py, service.py, models.py)
 │   │   └── templates/            base.html with feature slots
 │   └── features/                 one folder per add-on; may import core, never each other
-│       ├── __init__.py           loads features whose FEATURE_<NAME>=1
-│       ├── trail/  redflags/  dashboard/  concerns/  photofraud/  signatures/
-│       └── notify/  myimpact/  thanks/  twofa/
+│       ├── __init__.py           loads features listed in FEATURES
+│       ├── redflags/  qr/  dashboard/  notify/          (P1)
+│       ├── myimpact/  concerns/  trust/  signatures/    (P2)
+│       └── thanks/  twofa/                              (P3)
 │                                 (each: __init__.py register(), router.py, service.py, listeners.py, templates/)
 ├── uploads/                      gitignored
 ├── scripts/                      seed.py, anchor.py
@@ -33,7 +34,7 @@ trustledger/
 ├── requirements.txt  .env.example  README.md
 ```
 
-**Stage rule:** stages 1 to 5 touch only `app/core`, `events.py`, `guards.py`. Stages 6 and later add folders under `app/features/` and must not edit core files, except to emit a new event already listed in `01_PLAN.md` §5b.
+**Stage rule:** stages 1 to 5 touch only `app/core`, `events.py`, `flags.py`. Stages 6 and later add folders under `app/features/` and must not edit core files, except to emit a new event already listed in `01_PLAN.md` §5b.
 
 ## Conventions
 - Every state change goes through `services/`; routers never write to Mongo directly except reads.
@@ -53,7 +54,7 @@ trustledger/
 - Routes: `GET/POST /login`, `GET /logout`, `GET/POST /register` (donor self-register only; coordinators/admins are seeded).
 - `base.html` with nav that changes per role.
 - `scripts/seed.py` creates the 3 demo users.
-- `events.py` and `guards.py` (empty registries) so later features can plug in. Core calls `guards.check("login", user)` after password check.
+- `events.py` (empty registry, handlers wrapped in try/except) and the `FEATURES` loader, so add-ons can plug in later. Login leaves an optional extra-step hook for 2FA.
 **Done when:** `uvicorn app.main:app` runs, login works for all 3 users, a donor gets 403 on `/admin`.
 
 ## Stage 2 — Ledger + needs (cases) + approval  [P0]
@@ -86,37 +87,35 @@ trustledger/
 - `services/proofs.py`: save upload to `/uploads`, compute SHA-256; read GPS from EXIF (Pillow); fall back to browser geolocation fields.
 - OTP: coordinator clicks "Send OTP to beneficiary" → 6-digit code stored hashed; code shown in a **Simulated SMS inbox** page `/sms-inbox` (clearly labelled). Beneficiary/coordinator enters it → `otp_verified_at`.
 - When photo + invoice + OTP exist → PROOF SUBMITTED. Admin "Verify & close" → VERIFIED & CLOSED; "Send back" → ALLOCATED.
-- Core calls `guards.check("case.close", case)` before closing and emits every event in `01_PLAN.md` §5b.
-- Then build S3 as the first feature folder `features/trail` (receipt QR → `/trail/{contribution_id}`), proving the plug-in pattern works.
-**Done when:** closure is impossible without all three proofs; full flow PENDING → VERIFIED & CLOSED works.
+- `flags.py` with `raise_flag()`; closing is refused while the case has an open flag. Core emits every event in `01_PLAN.md` §5b.
+- `/trail/{contribution_id}` follow-my-rupee page (C6): step-by-step timeline with ledger hashes, public names masked.
+**Done when:** with `FEATURES=` empty, closure is impossible without all three proofs; the trail page shows every step; full flow PENDING → VERIFIED & CLOSED works.
 
-## Stage 6 — P1 Wow features: red flags, dashboard, concerns + Trust Score, photo fraud, signatures
+## Stage 6 — P1 Wow: red flags, QR, dashboard, Impact alerts, daily anchor
+Each item is its own folder under `app/features/` and its own name in `FEATURES`. Do not edit core files.
 **Build**
-- `services/flags.py` rules, run on each relevant event: `INVOICE_OVER_ESTIMATE` (>10%), `PHOTO_FAR_FROM_SITE` (haversine >5 km), `INVOICE_REUSED`, `DUPLICATE_BENEFICIARY` (same phone, or same village + name similarity ≥ 90 via difflib), `SELF_APPROVAL` attempt.
-- Close is blocked while any flag is open; admin resolves with a note (ledger entry).
-- `/` public dashboard: totals, % verified, open flags, Leaflet map of cases.
-- `/ledger` verify page shows red row at the broken entry.
-- Photo fraud (T3): store `imagehash.phash` of each photo; Hamming distance ≤ 5 to any earlier photo → `PHOTO_REUSED` flag; EXIF date before case creation → `PHOTO_TOO_OLD` flag.
-- `features/concerns` (I4): public concern form + admin public answer + Trust Score.
-- `features/signatures` (T2): Ed25519 key per staff user; listener on `ledger.appended` signs approvals, purchases and closures into its own `signatures` collection; ledger page shows a tick.
-- Each item above is its own folder + flag; the redflags guard on `case.close` is the only blocker.
-**Done when:** with all P1 flags off, `tests/core` still passes; with them on, a seeded fraud case shows its flag and cannot close; editing a donation amount directly in Mongo makes Verify fail at that entry.
+- `redflags` (S2): listeners call `raise_flag()` for `INVOICE_OVER_ESTIMATE` (>10%), `PHOTO_FAR_FROM_SITE` (haversine >5 km), `INVOICE_REUSED`, `DUPLICATE_BENEFICIARY` (same phone, or same village + name similarity ≥ 0.9 via difflib), `SELF_APPROVAL` attempt, `PHOTO_REUSED` (`imagehash.phash` Hamming distance ≤ 5 to an earlier photo), `PHOTO_TOO_OLD` (EXIF date before case creation). Admin page lists flags; resolving needs a note (ledger entry via core).
+- `qr` (S3): QR image on the receipt page slot, linking to `/trail/{contribution_id}`.
+- `dashboard` (S5): public `/` totals, % verified, open flags, Leaflet + OpenStreetMap map of cases.
+- `notify` (I1): on each case event, an in-app bell notification for every donor of that case, plus Gmail SMTP email if configured; each links to its ledger entry.
+- Daily anchor (T1): `scripts/anchor.py` computes the ledger Merkle root and writes `anchors/YYYY-MM-DD.json`; `.github/workflows/anchor.yml` runs it daily and commits the file. Needs a read-only `MONGO_URL` repo secret.
+**Done when:** `tests/core` passes with `FEATURES=` empty; with P1 on, a seeded fraud case shows its flag and cannot close, the QR opens the trail on a phone, a donor gets a bell + email per step, and editing an amount in Mongo makes Verify fail at that entry.
 
-## Stage 7 — P2 Delight: Impact Loop, admin 2FA
-**Build**
-- `services/notify.py`: on every case step, create a notification for each donor of that case (in-app bell with unread count) and send email via Gmail SMTP if configured. Each message links to the ledger entry (I1).
-- `/my-impact`: families helped, map pins of villages, verified amount, milestones (first donation, first closed case, ₹10k verified...), shareable QR card PNG (I2).
-- Thank-you messages from Stage 5 delivered to donors as notifications (I3).
-- `/concern/{case_code}`: public form; admin answers publicly; question and answer are ledger entries. Trust Score service: 100 × weighted mix of verified %, median days to close, open flags, unanswered concerns, shown on the dashboard (I4).
-- `features/twofa` (T4): `pyotp` TOTP for admins via the `login` guard; QR shown on first login.
-- I1, I2, I3 each in their own folder (`notify`, `myimpact`, `thanks`; thanks listens to `proof.otp_verified`).
-**Done when:** core tests pass with P2 flags off; a donor sees a bell notification and email at each step, My Impact shows correct numbers, a concern and its answer appear on the public case page and in the ledger.
+## Stage 7 — P2 Delight, then P3 Polish
+**Build (P2)**
+- `myimpact` (I2): `/my-impact` with families helped, village map pins, verified amount, milestones, shareable QR card PNG.
+- `concerns` (I4): public "Raise a Concern" form per case; admin answers publicly; question and answer recorded via the core ledger.
+- `trust` (I4): NGO Trust Score out of 100 from verified %, median days to close, open flags, and unanswered concerns (that metric omitted if `concerns` is off).
+- `signatures` (T2): Ed25519 key per staff user; signs approvals, purchases and closures into the optional `sig` field; Verify checks signatures only if this add-on is on.
+**Build (P3)**
+- `thanks` (I3): at OTP, beneficiary may leave a thank-you with a consent tick; delivered to that need's donors (through `notify` if on).
+- `twofa` (T4): `pyotp` TOTP as the optional extra login step for admins; QR shown on first login.
+**Done when:** core tests pass with these off; each add-on works when switched on.
 
-## Stage 8 — Demo data, nightly anchor (P2), deploy, rehearse
+## Stage 8 — Demo data, deploy, rehearse
 **Build**
-- Nightly anchor (T1): `scripts/anchor.py` computes the ledger Merkle root and writes `anchors/YYYY-MM-DD.json`; `.github/workflows/anchor.yml` runs it nightly (cron) and commits the file. Needs a read-only `MONGO_URL` repo secret.
 - `scripts/seed.py --demo`: 8 cases across states, 3 donors, 2 planted frauds (photo 18 km away; duplicate beneficiary), a demo photo with known GPS.
-- Deploy to Render (free) with MongoDB Atlas M0; set env vars; test QR on a phone.
+- Deploy to Render (free) with MongoDB Atlas M0; set env vars and `FEATURES`; test the QR on a phone.
 - README with run steps. Record a 3-minute backup video.
 **Done when:** deployed URL runs the full demo script in `01_PLAN.md` §7 in under 5 minutes.
 
