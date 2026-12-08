@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "_state.html" import state_pill %}
+{% block title %}Purchase {{ case.code }}{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black">Step 4 · Record purchase for <span class="hash">{{ case.code }}</span></h1>
+<p class="mb-4">{{ case.title }} · {{ state_pill(case.state, labels) }} · raised {{ case.raised|rupees }}, spent {{ case.spent|rupees }}, <b>unspent {{ (case.raised - case.spent)|rupees }}</b> · estimate {{ case.estimate|rupees }}</p>
+<div class="grid lg:grid-cols-2 gap-6">
+<form method="post" enctype="multipart/form-data" class="card space-y-3">
+  <div class="grid grid-cols-2 gap-2">
+    <div><div class="label">Vendor</div><input class="input" name="vendor" required></div>
+    <div><div class="label">Invoice number</div><input class="input" name="invoice_no" required></div>
+  </div>
+  <div><div class="label">Invoice amount (₹)</div><input class="input" name="amount" type="number" min="1" required></div>
+  <div><div class="label">Items bought</div>
+    {% for i in case['items'] %}
+    <div class="grid grid-cols-4 gap-1 mb-1"><input class="input col-span-3" name="item_name" value="{{ i.name }}"><input class="input" name="item_qty" type="number" min="0" value="{{ i.qty }}"></div>
+    {% endfor %}
+    <div class="grid grid-cols-4 gap-1"><input class="input col-span-3" name="item_name" placeholder="Other item"><input class="input" name="item_qty" type="number" min="0"></div>
+  </div>
+  <div><div class="label">Invoice file (photo or PDF)</div><input class="input" name="invoice" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required></div>
+  <label class="flex gap-2 text-sm"><input type="checkbox" name="dispatch" value="1" checked> Stock in and dispatch all items to this case now</label>
+  <button class="btn w-full">Save purchase (written to ledger)</button>
+</form>
+<div>
+  <h2 class="text-xl font-black mb-2">Purchases so far</h2>
+  <table class="audit text-sm">
+    <tr><th>Invoice</th><th>Vendor</th><th>Amount</th><th>File SHA-256</th></tr>
+    {% for p in purchases %}<tr><td class="hash">{{ p.invoice_no }}</td><td>{{ p.vendor }}</td><td>{{ p.amount|rupees }}</td><td class="hash text-xs"><a class="underline" href="/uploads/{{ p.invoice_file }}">{{ p.invoice_sha256[:16] }}…</a></td></tr>
+    {% else %}<tr><td colspan="4">None yet.</td></tr>{% endfor %}
+  </table>
+</div>
+</div>
+{% endblock %}

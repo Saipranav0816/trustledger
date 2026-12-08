@@ -130,6 +130,15 @@ trustledger/
 - Admin pages: "Record purchase" for a case, "Stock" table with balances.
 **Done when:** overspend refused, negative stock refused, case shows ALLOCATED, ledger entries added.
 
+**As built (Stage 4, done Tue 8 Dec)**
+- `app/core/files.py`: `save_upload(bytes, filename)` (JPG/PNG/WEBP/PDF, ≤ 8 MB, stored as `uploads/<sha256[:32]>.<ext>`, returns sha256), `path_of()` (blocks path traversal), `sha256_of()`.
+- `app/core/inventory/service.py`: `record_purchase(case_code, vendor, invoice_no, amount, items, (bytes, filename), user, dispatch=True)`: case must be FUNDING/ALLOCATED; `spent + amount ≤ raised` (atomic); saves invoice; FUNDING→ALLOCATED; ledger `purchase.recorded` (facts amount, invoice_no, invoice_sha256, vendor, case_id); emits `purchase.recorded` and `proof.invoice_uploaded` (the purchase invoice is the invoice proof for Step 5). Creates one batch per item (`B-YYMMDD-XXXX`) with a `stock.moved` in-entry, and if `dispatch` is ticked moves it all out to the case. `stock_out(batch_id, qty, user)` refuses more than the balance (atomic).
+- `verify()` now also checks each batch: `balance == qty_in − sum(out moves)`.
+- Routes: `GET/POST /admin/purchase/{code}` (form: vendor, invoice no, amount, items prefilled from the need, invoice file, "dispatch now" tick), `GET /admin/stock` (stock register with "Out" per batch), `POST /admin/stock/{batch_id}/out`, `GET /uploads/{name}` (serves stored files).
+- Admin desk has a new "Step 4 · Buy items" table (funded needs with unspent money). Nav: "Stock".
+- Tests: `tests/core/test_inventory.py` (ALLOCATED after purchase, overspend refused, negative stock refused, cannot buy before funding, bad file type, path traversal, stock tamper caught).
+- **Check it:** after a donation, log in as admin → Admin → "Record purchase" → upload any photo as invoice → case shows Allocated; try an amount above "unspent" → "Overspend blocked".
+
 ## Stage 5 — Proof, OTP, closure  [P0, plus S3 trail at the end]
 **Build**
 - `services/proofs.py`: save upload to `/uploads`, compute SHA-256; read GPS from EXIF (Pillow); fall back to browser geolocation fields.

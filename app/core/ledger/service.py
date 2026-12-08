@@ -124,6 +124,11 @@ def verify() -> dict:
             problems.append({"seq": None, "reason": f"Case {case['code']}: raised is {case.get('raised')} but paid donations add up to {paid}."})
         if case.get("spent", 0) != spent:
             problems.append({"seq": None, "reason": f"Case {case['code']}: spent is {case.get('spent')} but purchases add up to {spent}."})
+    # Stock balances must equal what came in minus the ledgered moves out.
+    for b in db.batches.find():
+        out = sum(m["qty"] for m in db.stock_moves.find({"batch_id": b["batch_id"], "direction": "out"}))
+        if b.get("qty_out") != out or b.get("balance") != b.get("qty_in", 0) - out:
+            problems.append({"seq": None, "reason": f"Batch {b['batch_id']}: balance {b.get('balance')} does not match {b.get('qty_in')} in minus {out} out."})
     problems.sort(key=lambda p: (p["seq"] is None, p["seq"] or 0))
     first = problems[0] if problems else None
     return {

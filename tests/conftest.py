@@ -105,3 +105,26 @@ def donate(client, case_code, amount):
     assert r.headers["location"].startswith("/receipt/"), loc(r)
     from app.db import get_db
     return get_db().donations.find_one({"razorpay_order_id": o["order_id"]})
+
+
+PNG_1PX = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+                        "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
+
+
+def purchase(client, case_code, amount, invoice_no="INV-1", dispatch=True, file_bytes=None):
+    data = {"vendor": "Sri Ganesh Stores", "invoice_no": invoice_no, "amount": str(amount),
+            "item_name": ["School bag", "Notebook set"], "item_qty": ["2", "2"]}
+    if dispatch:
+        data["dispatch"] = "1"
+    return client.post(f"/admin/purchase/{case_code}", data=data,
+                       files={"invoice": ("invoice.png", file_bytes or PNG_1PX + invoice_no.encode(), "image/png")},
+                       follow_redirects=False)
+
+
+@pytest.fixture()
+def funded_case(as_role, approved_case):
+    """Approved case fully funded with ₹1500 by the demo donor."""
+    c = as_role("donor")
+    donate(c, approved_case["code"], 1500)
+    from app.db import get_db
+    return get_db().cases.find_one({"_id": approved_case["_id"]})

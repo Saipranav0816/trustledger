@@ -25,6 +25,15 @@
   </tr>
   {% else %}<tr><td colspan="6">Nothing waiting.</td></tr>{% endfor %}
 </table>
+<h2 class="text-xl font-black mb-2">Step 4 · Buy items with donated money</h2>
+<table class="audit mb-8">
+  <tr><th>Code</th><th>Need</th><th>Raised</th><th>Spent</th><th>Unspent</th><th>State</th><th></th></tr>
+  {% for c in buyable %}
+  <tr><td class="hash">{{ c.code }}</td><td>{{ c.title }}</td><td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td>
+      <td><b>{{ (c.raised - c.spent)|rupees }}</b></td><td>{{ state_pill(c.state, labels) }}</td>
+      <td><a class="btn" href="/admin/purchase/{{ c.code }}">Record purchase</a></td></tr>
+  {% else %}<tr><td colspan="7">No funded needs waiting for purchase.</td></tr>{% endfor %}
+</table>
 {% block admin_sections %}{% endblock %}
 <h2 class="text-xl font-black mb-2">All cases</h2>
 <table class="audit">

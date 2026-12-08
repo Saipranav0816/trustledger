@@ -53,6 +53,7 @@ def admin_home(request: Request, user=Depends(require_role("admin")), msg: str =
     return render(request, "admin.html", {
         "pending": cases.list_cases({"state": cases.PENDING}),
         "all_cases": cases.list_cases(),
+        "buyable": cases.list_cases({"state": {"$in": [cases.FUNDING, cases.ALLOCATED]}}),
         "labels": cases.STATE_LABEL,
         "flash": msg or err or None, "flash_bad": bool(err),
     })
