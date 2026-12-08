@@ -47,16 +47,23 @@ def test_concern_raise_and_answer(as_role, client, approved_case):
 @P2P3
 def test_trust_score(as_role, client, bought_case):
     s0 = client.get("/api/trust").json()
-    assert 0 <= s0["score"] <= 100 and len(s0["parts"]) == 4
+    assert 0 <= s0["score"] <= 100 and len(s0["parts"]) == 3  # no closed need yet: speed part left out
     _close(as_role, bought_case)
+    assert len(client.get("/api/trust").json()["parts"]) == 4
     s1 = client.get("/api/trust").json()
     assert s1["score"] > s0["score"]
     assert "Trust Score" in client.get("/").text
 
 
 @pytest.mark.features("trust")
-def test_trust_without_concerns_has_three_parts(client):
-    assert len(client.get("/api/trust").json()["parts"]) == 3
+def test_trust_without_concerns_and_no_data(client, bought_case):
+    assert len(client.get("/api/trust").json()["parts"]) == 2
+
+
+@pytest.mark.features("trust")
+def test_trust_no_data_yet(client):
+    t = client.get("/api/trust").json()
+    assert t["score"] is None and "not enough data" in client.get("/").text
 
 
 @P2P3
@@ -72,6 +79,8 @@ def test_signatures(as_role, bought_case):
     e = get_db().ledger.find_one({"event": "case.closed"})
     get_db().ledger.update_one({"_id": e["_id"]}, {"$set": {"sig.signature": "00" * 64}})
     assert verify_all()["bad"] == [e["seq"]]
+    get_db().ledger.update_one({"_id": e["_id"]}, {"$unset": {"sig": ""}})
+    assert verify_all()["missing"] == [e["seq"]]
 
 
 @P2P3

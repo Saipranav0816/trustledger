@@ -4,7 +4,8 @@
   20 pts  speed: median days from approval to close (≤ 14 days = full, 60+ days = 0)
   20 pts  open red flags (−5 each)
   20 pts  concerns unanswered for more than 7 days (−5 each)   [only if the concerns add-on is on]
-If concerns is off, the other parts are scaled up to 100.
+Parts with no data yet (no closed needs) are left out and the rest scaled to 100; with no money
+spent at all the score is "not enough data yet". If concerns is off, that part is left out too.
 """
 import statistics
 from datetime import datetime
@@ -26,8 +27,10 @@ def score() -> dict:
     live = list(db.cases.find({"state": {"$nin": ["PENDING", "REJECTED"]}}))
     spent = sum(c.get("spent", 0) for c in live)
     proven = sum(c.get("spent", 0) for c in live if c["state"] == "CLOSED")
+    if not spent:
+        return {"score": None, "parts": [], "note": "Not enough data yet: the score starts once money is spent on needs."}
     parts = []
-    verified_pct = (proven / spent) if spent else 0
+    verified_pct = proven / spent
     parts.append({"name": "Spending proven with delivery proof", "max": 40, "got": round(40 * verified_pct),
                   "detail": f"{round(100 * verified_pct)}% of ₹{spent} spent"})
     days = []
@@ -39,8 +42,7 @@ def score() -> dict:
         med = statistics.median(days)
         got = 20 if med <= 14 else max(0, round(20 * (60 - med) / 46))
         parts.append({"name": "Speed from approval to close", "max": 20, "got": got, "detail": f"median {med:.1f} days"})
-    else:
-        parts.append({"name": "Speed from approval to close", "max": 20, "got": 0, "detail": "no closed needs yet"})
+    # no closed needs yet: the speed part is left out (not counted as zero)
     flags = db.flags.count_documents({"status": "open"})
     parts.append({"name": "Open red flags", "max": 20, "got": max(0, 20 - 5 * flags), "detail": f"{flags} open"})
     if is_on("concerns"):
@@ -50,7 +52,7 @@ def score() -> dict:
                       "detail": f"{n} overdue"})
     total_max = sum(p["max"] for p in parts)
     total = round(100 * sum(p["got"] for p in parts) / total_max) if total_max else 0
-    return {"score": total, "parts": parts}
+    return {"score": total, "parts": parts, "note": ""}
 
 
 @router.get("/trust")
@@ -65,8 +67,9 @@ def api():
 
 def home_slot(request, **_):
     s = score()["score"]
+    val = f"{s}/100" if s is not None else '<span class="text-xl">not enough data yet</span>'
     return Markup(f'<a href="/trust" class="block border-2 border-black p-4 mt-4"><span class="label">NGO Trust Score</span>'
-                  f'<span class="text-4xl font-black ml-3">{s}/100</span><span class="ml-3 underline text-sm">how it is computed →</span></a>')
+                  f'<span class="text-4xl font-black ml-3">{val}</span><span class="ml-3 underline text-sm">how it is computed →</span></a>')
 
 
 def register(app):

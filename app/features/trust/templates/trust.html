@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% block title %}Trust score{% endblock %}
 {% block content %}
 <div class="label">NGO Trust Score · computed live from the records, nobody can type it in</div>
-<div class="text-7xl font-black my-2">{{ t.score }}<span class="text-3xl">/100</span></div>
+{% if t.score is none %}<div class="text-3xl font-black my-2">{{ t.note }}</div>{% else %}
+<div class="text-7xl font-black my-2">{{ t.score }}<span class="text-3xl">/100</span></div>{% endif %}
 <table class="audit max-w-2xl">
   <tr><th>Part</th><th>Points</th><th>Based on</th></tr>
   {% for p in t.parts %}<tr><td>{{ p.name }}</td><td><b>{{ p.got }}</b> / {{ p.max }}</td><td>{{ p.detail }}</td></tr>{% endfor %}

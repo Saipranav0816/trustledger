@@ -60,6 +60,14 @@ def on_ledger(entry: dict):
 def verify_all() -> dict:
     db = get_db()
     keys = {k["email"]: k["public_key"] for k in db.signing_keys.find()}
+    first = db.signing_keys.find_one(sort=[("at", 1)])
+    staff = {u["email"] for u in db.users.find({"role": {"$in": ["admin", "coordinator"]}})}
+    missing = []
+    if first:  # entries made by staff after signing started must carry a signature
+        for e in db.ledger.find({"event": {"$in": list(SIGNED_EVENTS)}, "sig": {"$exists": False},
+                                 "at": {"$gte": first["at"]}}).sort("seq", 1):
+            if e["actor"].split(" (")[0] in staff:
+                missing.append(e["seq"])
     ok, bad = 0, []
     for e in db.ledger.find({"sig": {"$exists": True}}).sort("seq", 1):
         s = e["sig"]
@@ -71,7 +79,8 @@ def verify_all() -> dict:
             ok += 1
         except Exception:
             bad.append(e["seq"])
-    return {"ok": ok, "bad": bad, "keys": len(keys)}
+    bad = sorted(set(bad + missing))
+    return {"ok": ok, "bad": bad, "missing": missing, "keys": len(keys)}
 
 
 @router.get("/signatures")
@@ -88,7 +97,7 @@ def ledger_slot(request, result=None, **_):
     v = verify_all()
     cls = "ok" if not v["bad"] else "bad"
     msg = (f"✓ {v['ok']} decisions carry a valid personal signature" if not v["bad"]
-           else f"✗ Invalid signature on entries {', '.join('#' + str(x) for x in v['bad'])}")
+           else f"✗ Invalid or missing signature on entries {', '.join('#' + str(x) for x in v['bad'])}")
     return Markup(f'<div class="border-2 p-2 mb-3 {cls}"><b>Signatures:</b> {escape(msg)} · <a class="underline" href="/signatures">details</a></div>')
 
 
