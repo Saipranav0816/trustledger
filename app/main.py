@@ -1,0 +1,78 @@
+"""TrustLedger app. Core routers first, then the add-ons listed in FEATURES."""
+import logging
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.config import get_settings
+from app.core.auth.router import router as auth_router
+from app.core.auth.security import LoginRequired, user_from_request
+from app.core.pages import router as pages_router
+from app.core.web import register_nav, render
+from app.db import ensure_indexes
+
+logging.basicConfig(level=logging.INFO)
+
+
+def create_app() -> FastAPI:
+    s = get_settings()
+    app = FastAPI(title="TrustLedger", docs_url="/api/docs")
+    Path(s.upload_dir).mkdir(parents=True, exist_ok=True)
+
+    @app.middleware("http")
+    async def attach_user(request: Request, call_next):
+        request.state.user = user_from_request(request)
+        return await call_next(request)
+
+    @app.exception_handler(LoginRequired)
+    async def login_required(request: Request, exc: LoginRequired):
+        return RedirectResponse(f"/login?next={request.url.path}", status_code=303)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        if request.url.path.startswith("/api/"):
+            from fastapi.responses import JSONResponse
+            return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+        return render(request, "error.html", {"code": exc.status_code, "detail": exc.detail},
+                      exc.status_code)
+
+    # core navigation (add-ons append their own links)
+    _core_nav()
+
+    app.include_router(auth_router)
+    app.include_router(pages_router)
+    for r in _core_routers():
+        app.include_router(r)
+
+    ensure_indexes()
+    if s.auto_seed:
+        from app.core.auth.service import seed_demo_users
+        seed_demo_users()
+
+    from app.features import load_features
+    load_features(app, s.feature_list)
+    return app
+
+
+_nav_done = False
+
+
+def _core_nav():
+    global _nav_done
+    if _nav_done:
+        return
+    _nav_done = True
+    register_nav("Needs", "/needs", ("public",))
+    register_nav("Post a need", "/coordinator", ("coordinator",))
+    register_nav("Admin", "/admin", ("admin",))
+
+
+def _core_routers():
+    """Routers added stage by stage."""
+    routers = []
+    return routers
+
+
+app = create_app()

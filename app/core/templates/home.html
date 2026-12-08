@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block content %}
+<section class="border-2 border-black p-6">
+  <div class="label">SDG 16 · Peace, Justice and Strong Institutions</div>
+  <h1 class="text-4xl font-black mt-2 leading-tight">Every donated rupee, locked to a real need<br>and provable on a public ledger.</h1>
+  <div class="grid md:grid-cols-5 gap-2 mt-6 text-sm">
+    {% for n, t, d in [("1","Need","Field coordinator posts a need."),("2","Approve","Admin approves and sets a funding cap."),("3","Donate","Donor pays for that exact need."),("4","Deliver","Items bought, delivered, proven with photo + beneficiary OTP."),("5","Close","Admin verifies proof. Anyone can check every rupee.")] %}
+    <div class="border border-black p-3"><div class="text-3xl font-black">{{ n }}</div><div class="font-bold uppercase">{{ t }}</div><div>{{ d }}</div></div>
+    {% endfor %}
+  </div>
+  <div class="mt-6 flex flex-wrap gap-3">
+    <a class="btn" href="/needs">See needs to fund</a>
+    <a class="btn-ghost" href="/ledger">Verify the ledger</a>
+  </div>
+</section>
+{{ slot('home') }}
+{% endblock %}

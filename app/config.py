@@ -1,0 +1,30 @@
+"""All settings come from environment variables / .env (see .env.example)."""
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    mongo_url: str = "mongomock://localhost"
+    mongo_db: str = "trustledger"
+    jwt_secret: str = "dev-only-secret-change-me"
+    jwt_minutes: int = 12 * 60
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    smtp_user: str = ""
+    smtp_app_password: str = ""
+    features: str = ""
+    auto_seed: bool = True
+    upload_dir: str = "uploads"
+    base_url: str = "http://localhost:8000"
+
+    @property
+    def feature_list(self) -> list[str]:
+        return [f.strip() for f in self.features.split(",") if f.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

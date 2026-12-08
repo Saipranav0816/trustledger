@@ -4,6 +4,21 @@
 > Build stages strictly in order. Each stage ends with a **Done when** check. Do not start a stage until the previous one passes.
 > After every stage, update `03_STATUS.md`.
 
+## How to run (as built)
+
+```bash
+git clone https://github.com/Saipranav0816/trustledger && cd trustledger
+python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env            # then edit .env (Razorpay test keys etc.)
+uvicorn app.main:app --reload   # open http://localhost:8000
+python -m pytest -q             # run all tests (uses in-memory mongomock)
+```
+
+- `MONGO_URL=mongomock://localhost` (default) runs with an in-memory DB: no MongoDB install needed, data resets on restart. For a real DB set `MONGO_URL=mongodb://localhost:27017` or an Atlas M0 URL.
+- With `AUTO_SEED=true` the demo users are created on startup. Manual: `python -m scripts.seed`.
+- Demo logins (password `demo1234`): `admin@demo.org`, `admin2@demo.org` (second admin, so separation of duties can be shown), `coord@demo.org`, `donor@demo.org`.
+
 ## Folder layout (target)
 
 Core and features are separated so nothing cascades (rules in `01_PLAN.md` §5b).
@@ -56,6 +71,17 @@ trustledger/
 - `scripts/seed.py` creates the 3 demo users.
 - `events.py` (empty registry, handlers wrapped in try/except) and the `FEATURES` loader, so add-ons can plug in later. Login leaves an optional extra-step hook for 2FA.
 **Done when:** `uvicorn app.main:app` runs, login works for all 3 users, a donor gets 403 on `/admin`.
+
+**As built (Stage 1, done Tue 8 Dec)**
+- `app/config.py` (pydantic-settings, reads `.env`), `app/db.py` (`get_db()`, mongomock if URL starts with `mongomock://`, `ensure_indexes()`), `app/events.py` (`emit`/`on`, fixed event names, errors saved to `feature_errors`).
+- `app/core/auth/`: `security.py` (bcrypt, JWT cookie `tl_token`, `require_role()`, `post_login_hooks` list for the 2FA add-on), `service.py` (create user, authenticate, seed demo users), `router.py` (`/login`, `/logout`, `/register` donors only).
+- `app/core/web.py`: Jinja2 setup, `render()`, filters `mask_name`, `mask_phone`, `ist`, `rupees`; plug-in points `register_nav()` and `register_slot()` so add-ons add links/blocks without editing core templates.
+- `app/core/privacy/` (T5): `mask_name("Ramesh Kumar")` → `R*** K***`, `mask_phone` → `98******21`.
+- `app/features/__init__.py`: `load_features(app, names)` imports `app.features.<name>` and calls `register(app)`; failures are logged and skipped.
+- `app/main.py`: middleware puts the logged-in user on `request.state.user`; not logged in → redirect to `/login`; HTTP errors render `error.html`.
+- Templates: `base.html` (black-and-white, Tailwind CDN, role-based nav), `home.html` (the 5 steps), `login.html`, `register.html`, `error.html`.
+- Tests: `tests/conftest.py` (fresh in-memory DB per test, `as_role` fixture), `tests/core/test_auth.py` (7 tests).
+- **Check it:** log in as `donor@demo.org` and open `/admin` → 403 page.
 
 ## Stage 2 — Ledger + needs (cases) + approval  [P0]
 **Build**
