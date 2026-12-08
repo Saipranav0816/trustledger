@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}My impact{% endblock %}
-{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">{% endblock %}
 {% block content %}
 <h1 class="text-3xl font-black mb-4">My impact</h1>
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -20,7 +20,7 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
 <script>
 const pins = {{ im.pins|tojson }};
 const map = L.map('map').setView([12.97, 77.59], 7);

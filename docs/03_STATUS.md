@@ -1,15 +1,15 @@
 # 03 — STATUS: what is happening now and where it stopped
 
 > Handoff document 3 of 3. Updated after every stage (newest entry on top of the log).
-> To continue the build: read `01_PLAN.md`, then `02_BUILD_STAGES.md`, then the "Next step" below. `04_MOCKS_AND_CONFIG.md` lists what is mock and how to make it real.
+> To continue the build: read `01_PLAN.md`, then `02_BUILD_STAGES.md`, then the "Next step" below. `04_MOCKS_AND_CONFIG.md` lists what is mock and how to make it real. `05_DEMO_SCRIPT.md` is the judge demo.
 
 ## Current state
-- **Current stage:** Stage 7 (P2 + P3) done. Next: Stage 8 (demo data, offline styling, deploy, rehearse).
-- **Last updated:** Wed 9 Dec 2026, ~1:10 AM IST
+- **Current stage:** All planned build stages (1–8) are done. Remaining work is for the team: deploy on Render (optional), record a backup video, rehearse with `docs/05_DEMO_SCRIPT.md`. Stretch items (Stage 9) only if asked.
+- **Last updated:** Wed 9 Dec 2026, ~1:40 AM IST
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger, working branch `claude/project-thread-m75ra5` (merge to `main` when the team is happy). The repo is public, so never commit `.env` or keys.
 - **How to run:** see "How to run (as built)" at the top of `02_BUILD_STAGES.md`.
 - **Mock vs real setup:** every demo stand-in (demo payment gateway, simulated SMS, in-memory DB, demo accounts...) and the `.env` settings that replace it are listed in [`04_MOCKS_AND_CONFIG.md`](04_MOCKS_AND_CONFIG.md). Update it whenever a stand-in is added or removed.
-- **Next step:** Stage 8 per `02_BUILD_STAGES.md`. Add-ons go in `app/features/<name>/` with `register(app)`; use `events.on`, `register_slot`, `register_nav`, `add_template_dir`, `raise_flag`. Do not edit core files.
+- **Next step:** team rehearses the demo. If more time: optional Stage 9 items in `02_BUILD_STAGES.md`, merge the branch into `main`. Add-ons go in `app/features/<name>/` with `register(app)`; use `events.on`, `register_slot`, `register_nav`, `add_template_dir`, `raise_flag`. Do not edit core files.
 
 ## Stage checklist
 | Stage | Status | Notes |
@@ -22,7 +22,7 @@
 | 5b Proof without phone + lighter admin | **Done** | Witness OTP, paper slip + yellow flag, 1-in-10 spot checks, Today inbox, traffic lights, close-all-clean, bulk approve, auto-approve (off by default). 54 tests pass |
 | 6 P1 Wow | **Done** | Red flags (incl. photo reuse), QR, dashboard, Impact alerts, daily anchor; 66 tests pass |
 | 7 P2 Delight + P3 Polish | **Done** | My Impact + card, concerns + Trust Score, signatures, thank-you, admin 2FA (off by default); 75 tests pass |
-| 8 Demo data, deploy, rehearse | Not started | |
+| 8 Demo data, deploy, rehearse | **Done (code)** | Demo data with 2 planted frauds, tamper-demo page, offline CSS, render.yaml, demo script. Deploy + video + rehearsal are for the team |
 
 ## Open questions for the team
 - Exact demo time on Thursday (assumed 10:00 AM IST).
@@ -30,12 +30,12 @@
 - Razorpay: not available to the team (needs PAN). Demo gateway in use. If keys are ever obtained, put them in `.env`; never commit them.
 
 ## Known issues
-- Pages load Tailwind from a CDN; with no internet at the venue they lose styling (still usable). Stage 8: vendor a built CSS file.
+- Map tiles (OpenStreetMap) need internet; everything else works offline.
 - Payments run on the built-in demo gateway (no Razorpay keys; Razorpay needs a PAN). Live Razorpay checkout never run end to end; unit tests cover its order, cap and signature logic.
-- Tamper demo with the in-memory DB needs a way to edit records: plan a demo-only admin "tamper" button in Stage 8, or run with a real MongoDB and use Compass.
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Wed 9 Dec, ~1:40 AM IST** — Stage 8 built: demo data loaded at startup (9 needs, 2 planted frauds), admin Tamper demo page, offline Tailwind + Leaflet, render.yaml, README, 05_DEMO_SCRIPT.md.
 - **Wed 9 Dec, ~1:10 AM IST** — Stage 7 built: My Impact page + share card, Raise a Concern + public answers, NGO Trust Score, Ed25519 staff signatures, beneficiary thank-you, admin 2FA (off by default). Stage 6 test notes fixed (EXIF time as IST, dashboard labels). Tests: 75 passed.
 - **Wed 9 Dec, ~12:45 AM IST** — Team lifted the hold. Stage 6 built (from the saved draft, updated for 5b): red-flag rules, QR on receipt, public dashboard + map, donor alerts (bell + optional Gmail), nightly ledger anchor script + GitHub Action. Add-ons ON by default. Tests: 66 passed.
 - **Wed 9 Dec, ~12:25 AM IST** — Added `docs/04_MOCKS_AND_CONFIG.md` (every mock/demo stand-in, where it is in the code, how to switch to real, which `.env` variables). SMS sending moved into one function `send_sms()` so a real provider can be dropped in.

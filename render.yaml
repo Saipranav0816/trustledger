@@ -1,0 +1,26 @@
+# One-click deploy on Render (free plan): New + > Blueprint > pick this repo.
+services:
+  - type: web
+    name: trustledger
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URL            # Atlas M0 URL; leave as mongomock://localhost for an in-memory demo
+        value: mongomock://localhost
+      - key: MONGO_DB
+        value: trustledger
+      - key: PAYMENT_MODE
+        value: auto
+      - key: DEMO_DATA
+        value: "true"
+      - key: DEMO_TOOLS
+        value: "true"
+      - key: BASE_URL             # set to the URL Render gives you
+        sync: false

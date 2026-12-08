@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     spot_check_rate: float = 0.1      # share of closed cases picked for a random call/visit check
     auto_approve_max: int = 0         # e.g. 5000: low-risk needs under this are approved by the system (0 = off)
     auto_seed: bool = True
+    demo_data: bool = True    # load 9 sample needs (incl. 2 planted frauds) if the DB has no needs yet
+    demo_tools: bool = True   # admin "Tamper demo" page that edits the DB directly; turn OFF for real use
     upload_dir: str = "uploads"
     base_url: str = "http://localhost:8000"
 

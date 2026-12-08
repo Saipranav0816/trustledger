@@ -1,12 +1,33 @@
 # TrustLedger
 
-NGO Donation and Resource Management System for the SDG 16 track: every donated rupee is locked to an approved need, nothing closes without proof, and every action is written to a tamper-evident ledger.
+NGO Donation and Resource Management System for the SDG 16 track. Every donated rupee is locked to an approved need, nothing closes without proof, and every action is written to a tamper-evident ledger that anyone can verify.
 
-Start here:
+**The 5 steps:** Need → Approve → Donate → Deliver → Close.
+
+## Run it (2 minutes)
+
+```bash
+git clone https://github.com/Saipranav0816/trustledger && cd trustledger
+python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload                           # open http://localhost:8000
+```
+
+No MongoDB, no internet and no payment keys are needed for the demo: it starts with an in-memory database, 9 sample needs (2 with planted fraud), a clearly labelled demo payment screen and a simulated SMS inbox. Logins (password `demo1234`): `admin@demo.org`, `admin2@demo.org`, `coord@demo.org`, `donor@demo.org`, `arjun@demo.org`, `meera@demo.org`.
+
+Tests: `python -m pytest -q`.
+
+## Docs (read in this order)
 
 1. [docs/01_PLAN.md](docs/01_PLAN.md): full project context and plan
-2. [docs/02_BUILD_STAGES.md](docs/02_BUILD_STAGES.md): how each stage is built
+2. [docs/02_BUILD_STAGES.md](docs/02_BUILD_STAGES.md): how each stage was built and how to check it
 3. [docs/03_STATUS.md](docs/03_STATUS.md): what is done and where work stopped
 4. [docs/04_MOCKS_AND_CONFIG.md](docs/04_MOCKS_AND_CONFIG.md): what is demo/mock data and the `.env` settings that make it real
+5. [docs/05_DEMO_SCRIPT.md](docs/05_DEMO_SCRIPT.md): the 5-minute judge demo, click by click
 
-Secrets (Razorpay test keys, JWT secret) go in a local `.env` file and are never committed.
+## Deploy (free)
+
+Render: New + → Blueprint → this repo (uses `render.yaml`). Set `BASE_URL` to the URL Render gives you. For data that survives restarts, set `MONGO_URL` to a free MongoDB Atlas M0 cluster.
+
+Secrets (`.env`) are never committed.

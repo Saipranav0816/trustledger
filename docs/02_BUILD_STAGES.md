@@ -229,5 +229,13 @@ Each item is its own folder under `app/features/` and its own name in `FEATURES`
 - README with run steps. Record a 3-minute backup video.
 **Done when:** deployed URL runs the full demo script in `01_PLAN.md` §7 in under 5 minutes.
 
+**As built (Stage 8, done Wed 9 Dec)**
+- `app/demo.py` `seed_demo()`: runs at startup when `DEMO_DATA=true` and there are no needs. Creates 2 more donors (`arjun@demo.org`, `meera@demo.org`), 3 village witnesses, and 9 needs through the real services (so the ledger, events, red flags, alerts and signatures all happen for real): TL-0001 closed; TL-0002 closed via witness; TL-0003 proof submitted, all green; TL-0004 proof submitted with a photo 18 km away (PHOTO_FAR_FROM_SITE); TL-0005 bought, waiting for delivery; TL-0006 funding ₹2,000 of ₹6,000 with one public concern; TL-0007 approved, no donations; TL-0008 pending, DUPLICATE_BENEFICIARY of TL-0001; TL-0009 pending, clean. Payments use the demo gateway (`create_order(..., force_gateway="demo")`). Also `python -m scripts.seed --demo`.
+- `app/core/demo_tools.py`: admin "Tamper demo" page (`/admin/demo-tools`, only if `DEMO_TOOLS=true`): edits the DB directly (inflate a donation ×10, or rewrite an old ledger entry), jumps to Verify (red at the exact entry), "Undo" restores. Works with the in-memory DB, so no Compass needed.
+- Offline look: Tailwind is pre-built to `app/static/tailwind.css` (`tailwind.config.js`; rebuild with `npx tailwindcss@3 -c tailwind.config.js -i in.css -o app/static/tailwind.css --minify` where in.css has the 3 `@tailwind` lines) and Leaflet is vendored in `app/static/vendor/leaflet/`. Only OpenStreetMap map tiles still need internet.
+- Deploy: `render.yaml` (Render Blueprint, free plan, `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check `/health`, `JWT_SECRET` generated). README rewritten with a 2-minute run guide. Demo script in `docs/05_DEMO_SCRIPT.md`.
+- Tests: `tests/core/test_demo.py` (seed states, planted flags, Verify green, tamper → red → undo → green, tools hidden when off). Tests run with `DEMO_DATA=false`.
+- Not done here (needs the team): actually deploying to Render with their account, recording the backup video, rehearsing.
+
 ## Optional stages (only if Stage 8 passes before Wed midnight)
 9a Offline PWA for coordinators · 9b close-the-gap nudge · 9c delivery promise date · 9d live counter · 9e SSE live updates · 9f open data API + standalone `verify.py` · 9g Razorpay webhooks · 9h donor-consent reallocation + test refunds · 9i vendor price benchmark · 9j overhead meter · 9k idle-fund alarm · 9l PDF receipts · 9m Kannada/Hindi · 9n coordinator score.

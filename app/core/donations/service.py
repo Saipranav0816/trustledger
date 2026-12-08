@@ -69,8 +69,8 @@ def _razorpay_create_order(amount_paise: int, receipt: str, notes: dict) -> dict
                                 "notes": notes, "payment_capture": 1})
 
 
-def create_order(case_code: str, amount: int, donor: dict) -> dict:
-    gw = gateway()
+def create_order(case_code: str, amount: int, donor: dict, force_gateway: str | None = None) -> dict:
+    gw = force_gateway or gateway()  # force_gateway="demo" is used only by the demo-data seeder
     if not gw:
         raise DonationError("Razorpay test keys are not configured on this server.")
     case = cases.get(case_code)

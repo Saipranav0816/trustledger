@@ -45,6 +45,11 @@ def create_app() -> FastAPI:
     from app.core.auth.security import post_login_hooks
     post_login_hooks.clear()
     _core_nav()
+    if s.demo_tools:
+        register_nav("Tamper demo", "/admin/demo-tools", ("admin",))
+
+    from fastapi.staticfiles import StaticFiles
+    app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
 
     app.include_router(auth_router)
     app.include_router(pages_router)
@@ -58,6 +63,12 @@ def create_app() -> FastAPI:
 
     from app.features import load_features
     load_features(app, s.feature_list)
+    if s.demo_data:
+        try:
+            from app.demo import seed_demo
+            seed_demo()
+        except Exception:
+            logging.getLogger("trustledger").exception("Demo data could not be loaded")
     return app
 
 
@@ -80,10 +91,11 @@ def _core_routers():
     from app.core.ledger.router import router as ledger_router
     from app.core.proofs.router import router as proofs_router
     from app.core.trail.router import router as trail_router
+    from app.core.demo_tools import router as demo_router
     from app.core.witnesses.router import router as witnesses_router
 
     return [cases_router, ledger_router, donations_router, inventory_router, proofs_router, trail_router,
-            witnesses_router]
+            witnesses_router, demo_router]
 
 
 app = create_app()

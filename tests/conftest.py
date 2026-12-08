@@ -9,6 +9,7 @@ os.environ["RAZORPAY_KEY_ID"] = "rzp_test_dummykey"
 os.environ["RAZORPAY_KEY_SECRET"] = "test_secret_for_unit_tests"
 os.environ["SPOT_CHECK_RATE"] = "0"
 os.environ["AUTO_APPROVE_MAX"] = "0"
+os.environ["DEMO_DATA"] = "false"
 
 import pytest
 from fastapi.testclient import TestClient

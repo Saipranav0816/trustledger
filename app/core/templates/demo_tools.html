@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Tamper demo{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black">Tamper demo</h1>
+<p class="mb-4 max-w-2xl">These buttons edit the database <b>directly</b>, like a dishonest insider would, skipping the app and the ledger. Then the ledger check shows exactly which record was changed. Demo only (DEMO_TOOLS=true).</p>
+<div class="grid md:grid-cols-2 gap-4 max-w-3xl">
+  <form method="post" action="/admin/demo-tools/donation" class="card space-y-2">
+    <div class="font-black">1 · Inflate a donation in the database</div>
+    {% if don %}<p class="text-sm">Changes <span class="hash">{{ don.contribution_id }}</span> from {{ don.amount|rupees }} to {{ (don.amount * 10)|rupees }}.</p>{% endif %}
+    <button class="btn w-full">Tamper and verify</button>
+  </form>
+  <form method="post" action="/admin/demo-tools/ledger" class="card space-y-2">
+    <div class="font-black">2 · Rewrite an old ledger entry</div>
+    <p class="text-sm">Changes the estimate written in the first approval entry.</p>
+    <button class="btn w-full">Tamper and verify</button>
+  </form>
+</div>
+<form method="post" action="/admin/demo-tools/undo" class="mt-4"><button class="btn-ghost">Undo all changes{% if active %} ({{ active|length }} active){% endif %}</button></form>
+<a class="underline block mt-2" href="/ledger?verify=1">Verify ledger now</a>
+{% endblock %}

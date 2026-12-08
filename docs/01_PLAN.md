@@ -203,7 +203,7 @@ MongoDB (Atlas M0 free tier, or local mongod)   +   /uploads folder (files, SHA-
 3. Server verifies `HMAC_SHA256(order_id + "|" + payment_id, key_secret) == signature` → only then marks donation `paid`, updates case, writes ledger.
 4. Test card: 4384 7968 2770 3274, any future expiry, any CVV, press "Success" on the mock bank page. Docs: https://razorpay.com/docs/payments/payment-gateway/web-integration/custom/test-integration
 
-## 7. Demo script (5 minutes)
+## 7. Demo script (5 minutes) — click-by-click version in `05_DEMO_SCRIPT.md`
 1. Problem (30 s). 2. Coordinator posts a need; admin approves, cap ₹15,000 (40 s). 3. Donor pays ₹5,000 by Razorpay test card; over-cap attempt is rejected; receipt with QR (40 s). 4. Admin records the purchase and stock (30 s). 5. Coordinator uploads photo; beneficiary enters OTP; admin tries to close a flagged case (photo 18 km away) and is blocked; closes a clean one (60 s). 6. Judge scans the QR on their phone (40 s). 7. Tamper test: change an amount in MongoDB Compass, press Verify ledger → red break; undo → green (50 s). 8. Close: "Tamper evidence like a blockchain, without the blockchain, on a stack any grassroots NGO can run" (20 s).
 
 ## 8. Risks

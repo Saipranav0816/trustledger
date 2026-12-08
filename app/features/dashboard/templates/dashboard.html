@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Dashboard{% endblock %}
-{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">{% endblock %}
 {% block content %}
 <h1 class="text-3xl font-black">Public transparency dashboard</h1>
 <p class="mb-4">No login needed. Every number here is computed from the same records the ledger protects.</p>
@@ -15,7 +15,7 @@
 <div id="map" class="border-2 border-black" style="height: 420px"></div>
 {% endblock %}
 {% block scripts %}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
 <script>
 const map = L.map('map').setView([12.97, 77.59], 7);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '&copy; OpenStreetMap'}).addTo(map);

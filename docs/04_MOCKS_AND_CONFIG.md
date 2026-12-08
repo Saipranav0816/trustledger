@@ -17,7 +17,7 @@
 | 7 | **Location and SMS links use localhost.** | `app/config.py` (`base_url`) | Set to the public URL after deploying (used in links inside messages). | `BASE_URL=https://your-app.onrender.com` |
 | 8 | **Test data in automated tests**: fake Razorpay order creation, fixed test secret, generated photos with fake GPS. | `tests/conftest.py` (`fake_razorpay`, `sign()`, `jpeg_with_gps()`, `make_png()`) | Test-only; never used by the running app. No change needed. | set inside `tests/conftest.py` |
 | 9 | **Spot-check rate** 1 in 10 and **auto-approve off**. Not mock data, but demo-friendly defaults. | `app/config.py`, `app/core/proofs/service.py` (`close()`), `app/core/cases/service.py` (`_maybe_auto_approve()`) | Tune for real use. | `SPOT_CHECK_RATE=0.1`, `AUTO_APPROVE_MAX=0` (e.g. `5000`) |
-| 10 | **Tailwind CSS, Leaflet and OpenStreetMap map tiles from the internet (CDN)**. Pages lose styling with no internet. | `app/core/templates/base.html` (`cdn.tailwindcss.com`) | Planned for Stage 8: build a local CSS file and serve it from the app. | none |
+| 10 | **OpenStreetMap map tiles from the internet.** (Tailwind CSS and Leaflet are now served locally from `app/static/`.) Maps show grey with no internet. | `app/features/dashboard/templates/dashboard.html`, `app/features/myimpact/templates/myimpact.html` | Fine for real use (free). For a fully offline venue, accept a blank map. | none |
 
 ## Not mock, but needs real values before a public demo
 - `MONGO_URL` (row 1), `JWT_SECRET` (row 5), `BASE_URL` (row 7), `AUTO_SEED=false` after creating real staff (row 4).
@@ -28,10 +28,8 @@
 | 13 | **Admin 2FA off** by default so demo logins are quick. | `app/features/twofa/`, `app/config.py` (`features`) | Add `twofa` to `FEATURES`; each admin scans the QR once with an authenticator app. | `FEATURES=...,twofa` |
 | 14 | **Signing keys are generated automatically** and encrypted with a key derived from `JWT_SECRET`. | `app/features/signatures/__init__.py` (`key_for()`) | Set a strong `JWT_SECRET` before real use; changing it later makes old private keys unreadable (old signatures stay checkable with the stored public keys). | `JWT_SECRET` |
 
-## Planned stand-ins (not in the code yet)
-| Stand-in | How to make it real | `.env` |
-| --- | --- | --- |
-| Demo cases and planted fraud cases from `scripts/seed.py --demo` (Stage 8) | Don't run `--demo` on a real deployment | — |
+| 15 | **Demo data**: 9 sample needs with made-up beneficiaries, 2 planted frauds, 2 extra donor accounts (`arjun@demo.org`, `meera@demo.org`), 3 witnesses, demo payments. Loaded at startup if there are no needs. | `app/demo.py` (`seed_demo()`), called from `app/main.py` | Set `DEMO_DATA=false` before the first start on a real database (it never loads if needs already exist). | `DEMO_DATA=true/false` |
+| 16 | **Tamper demo page** that edits the database directly. | `app/core/demo_tools.py`, nav "Tamper demo" | Set `DEMO_TOOLS=false` for any real deployment. | `DEMO_TOOLS=true/false` |
 
 ## Quick checks
 - Which payment gateway is active? Open any approved need as a donor: "DEMO PAYMENT MODE" means the demo gateway.
