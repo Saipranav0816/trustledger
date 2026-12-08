@@ -4,11 +4,11 @@
 > To continue the build: read `01_PLAN.md`, then `02_BUILD_STAGES.md`, then the "Next step" below.
 
 ## Current state
-- **Current stage:** P0 core complete (Stages 1–5). Next: Stage 6 (P1 add-ons: red flags, QR, dashboard, Impact alerts, daily anchor).
-- **Last updated:** Tue 8 Dec 2026, ~10:00 PM IST
+- **Current stage:** **Paused after Stage 5 for user testing.** P0 core (Stages 1–5) is complete. The team asked not to start Stage 6 until they have tested Stages 1–5 themselves.
+- **Last updated:** Tue 8 Dec 2026, ~10:35 PM IST
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger, working branch `claude/project-thread-m75ra5` (merge to `main` when the team is happy). The repo is public, so never commit `.env` or keys.
 - **How to run:** see "How to run (as built)" at the top of `02_BUILD_STAGES.md`.
-- **Next step:** Stage 6 per `02_BUILD_STAGES.md`. Add-ons go in `app/features/<name>/` with `register(app)`; use `events.on`, `register_slot`, `register_nav`, `add_template_dir`, `raise_flag`. Do not edit core files.
+- **Next step:** wait for the team's go, then Stage 6 per `02_BUILD_STAGES.md`. A first draft of Stage 6 (redflags, qr, dashboard, notify add-ons + `scripts/anchor.py` + nightly workflow, 12 add-on tests passing) was written before the pause and is NOT in the repo; it is saved as a patch at project files `trustledger/wip/stage6-p1-paused.patch` (apply with `git am`). Review it before using. Add-ons go in `app/features/<name>/` with `register(app)`; use `events.on`, `register_slot`, `register_nav`, `add_template_dir`, `raise_flag`. Do not edit core files.
 
 ## Stage checklist
 | Stage | Status | Notes |
@@ -33,6 +33,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Tue 8 Dec, ~10:35 PM IST** — Fixes from the testing thread: delivery/invoice photos now shown publicly only as EXIF-stripped copies (originals staff-only); send-back reason shown to the coordinator. 43 core tests pass. **Paused after Stage 5 for user testing** at the team's request.
 - **Tue 8 Dec, 10:00 PM IST** — Stage 5 built: delivery photo with EXIF/browser GPS, beneficiary OTP via simulated SMS inbox, auto PROOF SUBMITTED, admin review with Verify & close / Send back, red-flag `raise_flag()` + resolve with note, closure blocked by open flags, public follow-my-rupee trail page. P0 core is complete. Tests: 41 passed.
 - **Tue 8 Dec, 9:35 PM IST** — Stage 4 built: record purchase with invoice upload (SHA-256 on ledger), stock batches in/out, overspend and negative stock blocked, Verify also checks stock balances. Tests: 30 passed.
 - **Tue 8 Dec, 9:15 PM IST** — Stage 3 built: Razorpay test-mode donations with cap check, signature check, receipt page, My donations. GPS rounded to ~1 km on public pages (testing thread finding). Tests: 23 passed. Live checkout not yet tried with real test keys.
