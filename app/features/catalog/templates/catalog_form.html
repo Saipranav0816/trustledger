@@ -1,0 +1,11 @@
+<script>
+(function(){
+  const items={{ items|map(attribute='name')|list|tojson }}, prices={ {% for i in items %}{{ i.name|tojson }}: {{ i.ref_price|int }},{% endfor %} };
+  const dl=document.getElementById('item-list');
+  if(dl){ dl.innerHTML=''; items.forEach(n=>{ const o=document.createElement('option'); o.value=n; dl.appendChild(o); }); }
+  function priceFor(e){ const n=e.target; if(n.name!=='item_name') return; const row=n.parentElement, c=row.querySelector('[name=item_cost]');
+    if(prices[n.value]!==undefined && c && !c.value){ c.value=prices[n.value]; document.getElementById('items').dispatchEvent(new Event('input',{bubbles:true})); } }
+  document.addEventListener('change', priceFor); document.addEventListener('input', priceFor);
+})();
+</script>
+<p class="text-xs">Pick items from the shared list (prices fill in by themselves). Missing an item? <a class="underline" href="/catalog" target="_blank">Propose a new village item</a>.</p>

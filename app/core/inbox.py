@@ -61,8 +61,10 @@ def build(user: dict) -> dict:
     for c in cases.list_cases({"state": cases.CLOSED, "spot_check.status": "due"}):
         tasks.append({"kind": "spot", "case": c, "checks": [], "level": "amber", "since": c["spot_check"]["picked_at"],
                       "title": "Random spot check: call or visit"})
-    tasks.sort(key=lambda t: (RANK[t["level"]], t["since"]))
+    from app.core.web import inbox_extra
+    tasks.extend(inbox_extra(user))  # add-on tasks, e.g. new catalogue items to approve
+    tasks.sort(key=lambda t: (RANK.get(t["level"], 1), t["since"]))
     clean_close = [t for t in tasks if t["kind"] == "review" and t["level"] == "green"]
     return {"tasks": tasks, "clean_close": len(clean_close),
             "counts": {k: sum(1 for t in tasks if t["kind"] == k) for k in
-                       ("approve", "auto", "buy", "review", "flag", "spot")}}
+                       ("approve", "auto", "buy", "review", "flag", "spot", "addon")}}

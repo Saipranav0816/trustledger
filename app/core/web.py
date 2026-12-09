@@ -19,6 +19,7 @@ templates = Jinja2Templates(directory=TEMPLATE_DIRS)
 
 _nav: list[dict] = []
 _slots: dict[str, list] = {}
+_inbox: list = []
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -31,6 +32,23 @@ def register_slot(name: str, fn) -> None:
     _slots.setdefault(name, []).append(fn)
 
 
+def register_inbox(fn) -> None:
+    """fn(user) -> list of extra Today-inbox tasks from an add-on. Each task is a dict with
+    title, level (green/amber/yellow/red), since (ISO time), body (HTML) and actions (HTML)."""
+    _inbox.append(fn)
+
+
+def inbox_extra(user: dict) -> list[dict]:
+    out = []
+    for fn in _inbox:
+        try:
+            for t in fn(user) or []:
+                out.append({"kind": "addon", "case": None, "checks": [], **t})
+        except Exception:  # an add-on must never break the inbox
+            continue
+    return out
+
+
 def add_template_dir(path: str) -> None:
     if path not in TEMPLATE_DIRS:
         TEMPLATE_DIRS.append(path)
@@ -41,6 +59,7 @@ def reset_plugins() -> None:
     """Forget all nav links and slots (called when the app is (re)built)."""
     _nav.clear()
     _slots.clear()
+    _inbox.clear()
 
 
 def nav_for(role: str | None) -> list[dict]:
