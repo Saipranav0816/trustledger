@@ -76,6 +76,8 @@ def _core_nav():
     register_nav("Needs", "/needs", ("public",))
     register_nav("Post a need", "/coordinator", ("coordinator", "admin"))
     register_nav("Today", "/admin", ("admin",))
+    register_nav("General Fund", "/admin/fund", ("admin",))
+    register_nav("Give anywhere", "/give", ("donor",))
     register_nav("Witnesses", "/admin/witnesses", ("admin",))
     register_nav("Stock", "/admin/stock", ("admin",))
     register_nav("SMS inbox (simulated)", "/sms-inbox", ("coordinator", "admin"))
@@ -93,9 +95,10 @@ def _core_routers():
     from app.core.trail.router import router as trail_router
     from app.core.demo_tools import router as demo_router
     from app.core.witnesses.router import router as witnesses_router
+    from app.core.fund.router import router as fund_router
 
     return [cases_router, ledger_router, donations_router, inventory_router, proofs_router, trail_router,
-            witnesses_router, demo_router]
+            witnesses_router, demo_router, fund_router]
 
 
 app = create_app()

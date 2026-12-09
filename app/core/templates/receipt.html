@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% block title %}Receipt {{ don.contribution_id }}{% endblock %}
 {% block content %}
 <div class="no-print" style="max-width:720px;margin:0 auto 16px;text-align:center"><div style="font-size:40px">🙏</div><h1 style="font-size:30px;margin:4px 0">Thank you{% if user and user.id == don.donor_id %}, {{ user.name.split(' ')[0] }}{% endif %}!</h1>
-<p class="muted">Your gift is locked to {{ don.case_code }}. Scan the QR or press “Watch my rupee travel” to follow it.</p></div>
+{% if don.kind == 'general' %}<p class="muted">Your gift is in the General Fund. The NGO locks it to approved needs, and every share appears below and on your trail.</p>
+{% else %}<p class="muted">Your gift is locked to {{ don.case_code }}. Scan the QR or press “Watch my rupee travel” to follow it.</p>{% endif %}</div>
 <div class="max-w-2xl mx-auto border-2 border-black p-6">
   <div class="flex justify-between items-start">
     <div><div class="label">Donation receipt · {{ 'DEMO PAYMENT (no real money)' if don.gateway == 'demo' else 'Razorpay test mode' }}</div>
@@ -10,12 +11,22 @@
   </div>
   <table class="audit mt-4">
     <tr><th>Donor</th><td>{{ don.donor_name|mask_name }}</td></tr>
-    <tr><th>Locked to need</th><td><a class="underline" href="/case/{{ don.case_code }}">{{ don.case_code }}</a></td></tr>
+    {% if don.kind == 'general' %}<tr><th>Given to</th><td>General Fund (where it is needed most)</td></tr>
+    {% else %}<tr><th>Locked to need</th><td><a class="underline" href="/case/{{ don.case_code }}">{{ don.case_code }}</a>{% if don.kind == 'share' %} · shared from your General Fund gift <a class="hash" href="/receipt/{{ don.from_contribution }}">{{ don.from_contribution }}</a>{% endif %}</td></tr>{% endif %}
     <tr><th>Paid at</th><td>{{ don.paid_at|ist }}</td></tr>
-    <tr><th>{{ 'Demo payment ID' if don.gateway == 'demo' else 'Razorpay payment' }}</th><td class="hash">{{ don.razorpay_payment_id }}</td></tr>
+    <tr><th>{{ 'Shared by' if don.kind == 'share' else ('Demo payment ID' if don.gateway == 'demo' else 'Razorpay payment') }}</th><td class="hash">{{ (don.allocated_by_name ~ ' (admin)') if don.kind == 'share' else don.razorpay_payment_id }}</td></tr>
     <tr><th>Ledger entry</th><td class="hash">{% if entry %}#{{ entry.seq }} · {{ entry.hash }}{% endif %}</td></tr>
   </table>
-  <p class="text-sm mt-3">This money can only be spent on {{ don.case_code }}. Follow every rupee of it on the trail page.</p>
+  {% if don.kind == 'general' %}
+  <h3 class="mt-4" style="margin-bottom:6px">Where your gift went</h3>
+  <table class="audit cards">
+    <tr><th>Share</th><th>Need</th><th>Amount</th><th>When</th></tr>
+    {% for s in shares %}<tr><td class="hash"><a href="/trail/{{ s.contribution_id }}">{{ s.contribution_id }}</a></td><td><a class="underline" href="/case/{{ s.case_code }}">{{ s.case_code }}</a></td><td>{{ s.amount|rupees }}</td><td>{{ s.paid_at|ist }}</td></tr>
+    {% else %}<tr><td colspan="4">Not shared yet. You will get an alert when it is locked to a need.</td></tr>{% endfor %}
+  </table>
+  <p class="text-sm mt-3">{{ (don.amount - (don.allocated or 0))|rupees }} still waiting in the fund. It can only go to approved needs, within each need's cap.</p>
+  {% else %}
+  <p class="text-sm mt-3">This money can only be spent on {{ don.case_code }}. Follow every rupee of it on the trail page.</p>{% endif %}
   <div class="flex flex-wrap gap-3 mt-3"><a class="btn" href="/trail/{{ don.contribution_id }}">Follow my rupee</a><a class="btn-ghost" href="/ledger?verify=1">Verify ledger</a><button class="btn-ghost" onclick="print()">Print</button></div>
   {{ slot('receipt', don=don) }}
 </div>

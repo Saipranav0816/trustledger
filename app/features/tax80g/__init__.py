@@ -97,6 +97,8 @@ def receipt(request: Request, cid: str, user=Depends(require_role("donor", "admi
     don = get_db().donations.find_one({"contribution_id": cid, "status": "paid"})
     if not don or (user["role"] == "donor" and don["donor_id"] != user["id"]):
         raise HTTPException(404, "No paid donation of yours with this Contribution ID.")
+    if don.get("kind") == "share":  # the tax receipt belongs to the General Fund gift itself
+        return go(f"/tax/receipt/{don['from_contribution']}")
     p = profile(don["donor_id"])
     if not p and user["role"] == "donor":
         return go(f"/tax/profile?next=/tax/receipt/{cid}", msg="Add your PAN and address once to get 80G receipts.")
@@ -112,20 +114,21 @@ def statement_rows(fy: str) -> tuple[list[list], dict]:
     db = get_db()
     by_donor: dict[str, dict] = {}
     stats = {"donations": 0, "no_pan": 0, "demo": 0}
-    for d in db.donations.find({"status": "paid"}).sort("paid_at", 1):
+    for d in db.donations.find({"status": "paid", "kind": {"$ne": "share"}}).sort("paid_at", 1):
         if fy_of(d["paid_at"]) != fy:
             continue
         stats["donations"] += 1
         stats["demo"] += d.get("gateway") == "demo"
-        row = by_donor.setdefault(d["donor_id"], {"name": d["donor_name"], "amount": 0})
+        kind = "Others" if d.get("kind") == "general" else "Specific grant"
+        row = by_donor.setdefault((d["donor_id"], kind), {"name": d["donor_name"], "amount": 0, "kind": kind})
         row["amount"] += d["amount"]
     rows = []
-    for i, (uid, r) in enumerate(by_donor.items(), 1):
+    for i, ((uid, _k), r) in enumerate(by_donor.items(), 1):
         p = profile(uid) or {}
         if not p:
             stats["no_pan"] += 1
         rows.append([i, "", p.get("id_code", ""), p.get("pan", ""), s.tax_section_code, s.ngo_80g_reg_no.split(" (")[0],
-                     s.ngo_80g_date, r["name"], p.get("address", ""), "Specific grant",
+                     s.ngo_80g_date, r["name"], p.get("address", ""), r["kind"],
                      "Electronic modes including account payee cheque/draft", r["amount"]])
     return rows, stats
 
@@ -159,7 +162,8 @@ def receipt_slot(request, don=None, **_):
     user = getattr(request.state, "user", None)
     if not don or not user or (user["role"] == "donor" and user["id"] != don["donor_id"]) or user["role"] not in ("donor", "admin"):
         return ""
-    return Markup(f'<p class="mt-3"><a class="btn-ghost" href="/tax/receipt/{don["contribution_id"]}">80G tax receipt</a></p>')
+    cid = don.get("from_contribution") or don["contribution_id"]
+    return Markup(f'<p class="mt-3"><a class="btn-ghost" href="/tax/receipt/{cid}">80G tax receipt</a></p>')
 
 
 def my_donations_slot(request, user=None, **_):

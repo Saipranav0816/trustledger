@@ -16,10 +16,12 @@ MILESTONES = [(1, "First donation"), (500, "₹500 given"), (2000, "₹2,000 giv
 
 def impact(user_id: str) -> dict:
     db = get_db()
-    dons = list(db.donations.find({"donor_id": user_id, "status": "paid"}))
+    allp = list(db.donations.find({"donor_id": user_id, "status": "paid"}))
+    gifts_ = [d for d in allp if d.get("kind") != "share"]           # what the donor gave
+    dons = [d for d in allp if d.get("kind") != "general"]           # money sitting on needs
     codes = sorted({d["case_code"] for d in dons})
     cases = {c["code"]: c for c in db.cases.find({"code": {"$in": codes}})}
-    given = sum(d["amount"] for d in dons)
+    given = sum(d["amount"] for d in gifts_)
     verified = sum(d["amount"] for d in dons if cases.get(d["case_code"], {}).get("state") == "CLOSED")
     closed = [c for c in cases.values() if c["state"] == "CLOSED"]
     villages = sorted({c["beneficiary"]["village"] for c in cases.values()})
@@ -29,7 +31,7 @@ def impact(user_id: str) -> dict:
     if closed:
         reached.append(f"{len(closed)} need(s) delivered and verified")
     return {"given": given, "verified": verified, "needs": len(codes), "families": len(closed),
-            "villages": villages, "pins": pins, "milestones": reached, "donations": len(dons)}
+            "villages": villages, "pins": pins, "milestones": reached, "donations": len(gifts_)}
 
 
 @router.get("/my-impact")

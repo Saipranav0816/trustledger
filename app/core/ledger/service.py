@@ -131,9 +131,12 @@ def verify() -> dict:
         paid = sum(d["amount"] for d in db.donations.find({"case_id": str(case["_id"]), "status": "paid"}))
         spent = sum(p["amount"] for p in db.purchases.find({"case_id": str(case["_id"])}))
         if case.get("raised", 0) != paid:
-            problems.append({"seq": None, "reason": f"Case {case['code']}: raised is {case.get('raised')} but paid donations add up to {paid}."})
+            problems.append({"seq": None, "reason": f"Case {case['code']}: raised is {case.get('raised')} but paid donations (incl. General Fund shares) add up to {paid}."})
         if case.get("spent", 0) != spent:
             problems.append({"seq": None, "reason": f"Case {case['code']}: spent is {case.get('spent')} but purchases add up to {spent}."})
+    from app.core.fund import service as fund
+    for reason in fund.check():
+        problems.append({"seq": None, "reason": reason})
     # Stock balances must equal what came in minus the ledgered moves out.
     for b in db.batches.find():
         out = sum(m["qty"] for m in db.stock_moves.find({"batch_id": b["batch_id"], "direction": "out"}))

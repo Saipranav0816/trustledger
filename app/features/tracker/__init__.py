@@ -103,6 +103,9 @@ def _don(cid):
 @router.get("/track/{cid}")
 def track(request: Request, cid: str):
     don = _don(cid)
+    if don.get("kind") == "general":  # fund gift: each share has its own map, listed on the receipt
+        from fastapi.responses import RedirectResponse
+        return RedirectResponse(f"/receipt/{cid}", status_code=303)
     case = cases.get(don["case_id"])
     return render(request, "track.html", {"don": don, "stops": stops(don), "legs": legs(case), "case": case})
 
@@ -121,7 +124,7 @@ def trail_slot(request, don=None, **_):
 
 
 def receipt_slot(request, don=None, **_):
-    if not don:
+    if not don or don.get("kind") == "general":
         return ""
     return Markup(f'<p class="mt-3"><a class="btn-ghost" href="/track/{don["contribution_id"]}">▶ Watch my rupee travel on a map</a></p>')
 

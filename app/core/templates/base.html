@@ -12,14 +12,14 @@
 {% set role = user.role if user else 'public' %}
 {% set links = nav_for(user.role if user else None) %}
 {% set here = request.url.path %}
-{% set PRI = {'admin':['/admin','/needs','/admin/stock','/catalog','/ledger','/coordinator','/admin/tax','/wall','/admin/flags','/admin/concerns'],
+{% set PRI = {'admin':['/admin','/admin/fund','/needs','/admin/stock','/catalog','/ledger','/coordinator','/admin/tax','/wall','/admin/flags','/admin/concerns'],
    'coordinator':['/coordinator','/catalog','/needs','/sms-inbox','/ledger'],
-   'donor':['/needs','/my-donations','/my-impact','/dashboard','/ledger','/trust'], 'public':['/needs','/dashboard','/ledger','/trust']} %}
+   'donor':['/needs','/give','/my-donations','/my-impact','/dashboard','/ledger','/trust'], 'public':['/needs','/dashboard','/ledger','/trust']} %}
 {% set ns = namespace(o=[]) %}{% for h in PRI.get(role, []) %}{% for n in links if n.href == h %}{% set ns.o = ns.o + [n] %}{% endfor %}{% endfor %}
 {% for n in links if n not in ns.o %}{% set ns.o = ns.o + [n] %}{% endfor %}{% set links = ns.o %}
 {% set ICON = {'/':'🏠','/needs':'🤲','/dashboard':'📊','/ledger':'🔗','/trust':'⭐','/my-donations':'🧾','/my-impact':'🌱',
    '/coordinator':'✍️','/catalog':'🧺','/sms-inbox':'💬','/admin':'✅','/admin/stock':'📦','/admin/witnesses':'🧑‍🤝‍🧑',
-   '/admin/tax':'🧾','/admin/flags':'🚩','/admin/concerns':'💬','/wall':'📺','/admin/demo-tools':'🧪','/login':'👤'} %}
+   '/admin/tax':'🧾','/give':'💛','/admin/fund':'💰','/admin/flags':'🚩','/admin/concerns':'💬','/wall':'📺','/admin/demo-tools':'🧪','/login':'👤'} %}
 {% set TABS = {'public':['/','/needs','/dashboard','/ledger'],'donor':['/','/needs','/my-donations','/my-impact'],
    'coordinator':['/coordinator','/catalog','/needs','/ledger'],'admin':['/admin','/needs','/admin/stock','/ledger']} %}
 {% set SHORT = {'/':'Home','/my-donations':'My gifts','/coordinator':'Post need','/sms-inbox':'SMS inbox','/admin':'Today','/my-impact':'Impact'} %}

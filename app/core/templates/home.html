@@ -7,7 +7,7 @@
   <div class="row hero-cta">
     {% if user and user.role == 'admin' %}<a class="btn btn-lg" href="/admin">Open today's tasks</a>
     {% elif user and user.role == 'coordinator' %}<a class="btn btn-lg" href="/coordinator">Post a need</a>
-    {% else %}<a class="btn btn-lg" href="/needs">Find a need to support</a>{% endif %}
+    {% else %}<a class="btn btn-lg" href="/needs">Find a need to support</a><a class="btn-ghost btn-lg" href="/give">💛 Give where it's needed most</a>{% endif %}
     <a class="btn-ghost btn-lg" href="/ledger?verify=1">Check the ledger</a>
   </div>
 </section>

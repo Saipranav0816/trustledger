@@ -99,20 +99,22 @@ def _display_name(don, guests) -> str:
 @router.get("/wall/feed")
 def feed():
     db = get_db()
-    rows = list(db.donations.find({"status": "paid"}).sort("paid_at", -1).limit(12))
+    rows = list(db.donations.find({"status": "paid", "kind": {"$ne": "share"}}).sort("paid_at", -1).limit(12))
     guests = {g["user_id"]: g for g in db.wall_guests.find({"user_id": {"$in": [r["donor_id"] for r in rows]}})}
     out = []
     for d in rows:
-        c = cases.get(d["case_id"]) or {}
-        e = db.ledger.find_one({"event": "donation.paid", "facts.contribution_id": d["contribution_id"]}) or {}
+        c = (cases.get(d["case_id"]) if d.get("case_id") else None) or {}
+        e = db.ledger.find_one({"event": {"$in": ["donation.paid", "fund.donation_paid"]},
+                                "facts.contribution_id": d["contribution_id"]}) or {}
         out.append({"cid": d["contribution_id"], "name": _display_name(d, guests), "amount": d["amount"],
-                    "case_code": d["case_code"], "case_title": c.get("title", ""),
+                    "case_code": d.get("case_code") or "General Fund",
+                    "case_title": c.get("title", "") or "Where it is needed most",
                     "village": (c.get("beneficiary") or {}).get("village", ""),
                     "lat": round(c.get("lat", 0), 2), "lng": round(c.get("lng", 0), 2),
                     "seq": e.get("seq"), "hash": e.get("hash", ""), "paid_at": d.get("paid_at", ""),
                     "wall": d["donor_id"] in guests})
     since = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
-    today = list(db.donations.find({"status": "paid", "paid_at": {"$gte": since}}, {"amount": 1}))
+    today = list(db.donations.find({"status": "paid", "kind": {"$ne": "share"}, "paid_at": {"$gte": since}}, {"amount": 1}))
     need = featured()
     return {"items": out, "count_24h": len(today), "sum_24h": sum(d["amount"] for d in today),
             "ledger_size": db.ledger.count_documents({}),

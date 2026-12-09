@@ -44,7 +44,8 @@ def receipt_slot(request, don=None, **_):
     if not don:
         return ""
     url = f"{_base(request)}/trail/{don['contribution_id']}"
-    text = (f"I just gave ₹{don['amount']} to {don['case_code']} on TrustLedger. "
+    where = "the General Fund (where it's needed most)" if don.get("kind") == "general" else don["case_code"]
+    text = (f"I just gave ₹{don['amount']} to {where} on TrustLedger. "
             f"Follow my rupee from my phone to the village, with proof at each step: {url}")
     return Markup('<div class="mt-3">') + button(text, "Share that I gave") + Markup("</div>")
 

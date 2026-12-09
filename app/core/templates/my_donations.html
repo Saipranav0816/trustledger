@@ -4,11 +4,11 @@
 <table class="audit">
   <tr><th>Contribution ID</th><th>Need</th><th>Amount</th><th>Status</th><th>When</th><th></th></tr>
   {% for d in rows %}
-  <tr><td class="hash">{{ d.contribution_id }}</td><td><a class="underline" href="/case/{{ d.case_code }}">{{ d.case_code }}</a></td>
+  <tr><td class="hash">{{ d.contribution_id }}</td><td>{% if d.kind == 'general' %}<b>General Fund</b> <span class="small muted">· {{ (d.allocated or 0)|rupees }} shared</span>{% else %}<a class="underline" href="/case/{{ d.case_code }}">{{ d.case_code }}</a>{% if d.kind == 'share' %} <span class="small muted">· from fund gift {{ d.from_contribution }}</span>{% endif %}{% endif %}</td>
       <td>{{ d.amount|rupees }}</td><td><span class="pill {{ 'ok' if d.status == 'paid' else 'bad' }}">{{ d.status }}</span></td>
       <td>{{ (d.paid_at or d.created_at)|ist }}</td>
       <td>{% if d.status == 'paid' %}<a class="underline" href="/receipt/{{ d.contribution_id }}">Receipt</a> · <a class="underline" href="/trail/{{ d.contribution_id }}">Follow my rupee</a>{% endif %}</td></tr>
-  {% else %}<tr><td colspan="6">No donations yet. <a class="underline" href="/needs">Find a need to fund.</a></td></tr>{% endfor %}
+  {% else %}<tr><td colspan="6">No donations yet. <a class="underline" href="/needs">Find a need to fund</a> or <a class="underline" href="/give">give where it is needed most</a>.</td></tr>{% endfor %}
 </table>
 {{ slot('my_donations', user=user) }}
 {% endblock %}

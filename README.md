@@ -2,7 +2,7 @@
 
 NGO Donation and Resource Management System for the SDG 16 track. Every donated rupee is locked to an approved need, nothing closes without proof, and every action is written to a tamper-evident ledger that anyone can verify.
 
-**The 5 steps:** Need → Approve → Donate → Deliver → Close.
+**The 5 steps:** Need → Approve → Donate → Deliver → Close. Donors can pick a need, or "give where it's needed most" (General Fund): an admin locks that money to approved needs, and the donor follows every share.
 
 Extras (each an add-on you can switch off in `FEATURES`): voice need entry in Kannada/Hindi/English, shared village item list, fair-price check, red flags (fake/reused photos, duplicates, overpricing), QR receipts and an animated rupee tracker, Live Wall for events, WhatsApp sharing, 80G receipts + yearly donation statement, alerts, My Impact card, concerns + Trust Score, staff signatures, admin 2FA.
 

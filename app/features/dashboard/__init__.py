@@ -22,10 +22,19 @@ def stats() -> dict:
         "needs": len(live), "closed": len(closed), "raised": raised, "spent": spent,
         "verified_pct": round(100 * verified_spent / spent) if spent else 0,
         "unspent": raised - spent, "donors": donors,
-        "donations": db.donations.count_documents({"status": "paid"}),
+        "donations": db.donations.count_documents({"status": "paid", "kind": {"$ne": "share"}}),
+        **_fund(db),
         "open_flags": db.flags.count_documents({"status": "open"}),
         "ledger_entries": db.ledger.count_documents({}),
     }
+
+
+def _fund(db) -> dict:
+    """General Fund pool (read-only): given, shared out to needs, still waiting."""
+    gifts = list(db.donations.find({"kind": "general", "status": "paid"}, {"amount": 1, "allocated": 1}))
+    given = sum(g["amount"] for g in gifts)
+    shared = sum(g.get("allocated", 0) for g in gifts)
+    return {"fund_given": given, "fund_shared": shared, "fund_waiting": given - shared}
 
 
 @router.get("/dashboard")
@@ -44,6 +53,8 @@ def home_slot(request, **_):
     tiles = [("Raised", rupees(s["raised"])), ("Spent", rupees(s["spent"])),
              ("Spending verified", f"{s['verified_pct']}%"), ("Needs closed", f"{s['closed']} / {s['needs']}"),
              ("Open red flags", str(s["open_flags"]))]
+    if s["fund_given"]:
+        tiles.insert(1, ("General Fund waiting", rupees(s["fund_waiting"])))
     html = "".join(f'<div class="stat"><div class="v">{v}</div><div class="k">{k}</div></div>' for k, v in tiles)
     return Markup(f'<div class="section-title"><h2>Live numbers</h2><a class="btn-plain" href="/dashboard">Dashboard and map →</a></div>'
                   f'<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">{html}</section>')

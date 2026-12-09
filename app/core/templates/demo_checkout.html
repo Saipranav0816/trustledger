@@ -5,13 +5,13 @@
     <b style="font-family:var(--font-head)">Secure checkout</b><span class="badge" style="background:var(--saffron);color:var(--ink)">DEMO · no real money</span></div>
   <div style="padding:24px" class="stack">
     <div style="text-align:center"><div class="small muted">You are giving</div><div class="money" style="font-size:44px">{{ don.amount|rupees }}</div>
-      <div class="small">to need <span class="hash">{{ don.case_code }}</span></div></div>
+      <div class="small">{% if don.kind == 'general' %}to the <b>General Fund</b> · where it is needed most{% else %}to need <span class="hash">{{ don.case_code }}</span>{% endif %}</div></div>
     <div class="small muted" style="background:var(--sand);border-radius:12px;padding:12px 14px">Order <span class="hash">{{ don.razorpay_order_id }}</span><br>Contribution ID <span class="hash">{{ don.contribution_id }}</span></div>
     <form method="post" action="/donate/demo/{{ don.razorpay_order_id }}/pay" class="stack">
       <button class="btn btn-lg btn-block btn-ok" name="outcome" value="success">✓ Pay {{ don.amount|rupees }}</button>
       <button class="btn-ghost btn-block" name="outcome" value="failure" style="border-color:var(--bad);color:var(--bad)">Simulate a failed payment</button>
     </form>
-    <p class="tiny muted" style="margin:0">This screen stands in for Razorpay because no payment keys are set. It works the same way: the gateway signs the payment and TrustLedger checks that signature before counting the money. <a href="/case/{{ don.case_code }}">Cancel</a></p>
+    <p class="tiny muted" style="margin:0">This screen stands in for Razorpay because no payment keys are set. It works the same way: the gateway signs the payment and TrustLedger checks that signature before counting the money. <a href="{{ '/give' if don.kind == 'general' else '/case/' ~ don.case_code }}">Cancel</a></p>
   </div>
 </div>
 {% endblock %}

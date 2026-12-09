@@ -31,6 +31,24 @@ def approval_checks(case, user) -> list[dict]:
     return out
 
 
+def _fund_tasks() -> list[dict]:
+    from markupsafe import Markup
+    from app.config import get_settings
+    from app.core.fund import service as fund
+    from app.core.web import rupees
+    bal = fund.balance()
+    if bal <= 0:
+        return []
+    idle = fund.idle()
+    days = get_settings().fund_idle_days
+    level = "red" if idle else "amber"
+    body = (f"<b>{rupees(bal)}</b> from donors who said “wherever it is needed most” is waiting to be locked to needs."
+            + (f" <b>{len(idle)} gift(s) have waited more than {days} days.</b>" if idle else ""))
+    return [{"kind": "addon", "title": "Share the General Fund" + (" · waiting too long" if idle else ""),
+             "level": level, "since": fund.oldest_waiting() or cases.now(), "body": Markup(body),
+             "actions": Markup('<a class="btn btn-sm" href="/admin/fund">Share it out</a>')}]
+
+
 def build(user: dict) -> dict:
     db = get_db()
     tasks = []
@@ -61,6 +79,7 @@ def build(user: dict) -> dict:
     for c in cases.list_cases({"state": cases.CLOSED, "spot_check.status": "due"}):
         tasks.append({"kind": "spot", "case": c, "checks": [], "level": "amber", "since": c["spot_check"]["picked_at"],
                       "title": "Random spot check: call or visit"})
+    tasks.extend(_fund_tasks())
     from app.core.web import inbox_extra
     tasks.extend(inbox_extra(user))  # add-on tasks, e.g. new catalogue items to approve
     tasks.sort(key=lambda t: (RANK.get(t["level"], 1), t["since"]))

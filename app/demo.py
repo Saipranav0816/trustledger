@@ -166,5 +166,9 @@ def seed_demo() -> bool:
                                 "by_name": "A villager", "by_user": None, "status": "open", "at": cases.now()})
         ledger.append("concern.raised", case_code=c[6]["code"], extra={"text": "Are the solar lamps bought locally or online?"},
                       actor="public")
+    # One General Fund gift ("wherever it is needed most") waiting for an admin to share it out.
+    o = donations.create_general_order(3000, arjun, force_gateway="demo")
+    pid = "pay_demo_seed" + o["contribution_id"][-6:]
+    donations.confirm_payment(o["order_id"], pid, donations.demo_sign(o["order_id"], pid), arjun)
     log.info("Demo data loaded: %d needs", len(made))
     return True

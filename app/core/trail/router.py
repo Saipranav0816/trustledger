@@ -32,6 +32,9 @@ def trail(request: Request, cid: str):
     don = donations.get_by_contribution(cid)
     if not don or don["status"] != "paid":
         raise HTTPException(404, "No paid donation with this Contribution ID.")
+    if don.get("kind") == "general":  # a General Fund gift has one trail per share: listed on its receipt
+        from fastapi.responses import RedirectResponse
+        return RedirectResponse(f"/receipt/{cid}", status_code=303)
     case = cases.get(don["case_id"])
     steps = []
     for e in ledger.entries_for_case(case["code"]):
@@ -41,7 +44,10 @@ def trail(request: Request, cid: str):
             continue
         if e["event"] not in STEP_TITLES:
             continue
-        steps.append({**e, "title": STEP_TITLES[e["event"]], "mine": e["event"] == "donation.paid"})
+        title = STEP_TITLES[e["event"]]
+        if e["event"] == "donation.paid" and (e.get("extra") or {}).get("from_fund"):
+            title = "Shared from the donor's General Fund gift by the NGO"
+        steps.append({**e, "title": title, "mine": e["event"] == "donation.paid"})
     share = round(100 * don["amount"] / case["raised"]) if case["raised"] else 0
     from app.core.inventory import service as inv
     from app.core.proofs import service as proofs

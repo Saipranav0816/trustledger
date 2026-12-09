@@ -280,3 +280,39 @@ Small core changes, made so add-ons can plug in (no add-on imported by core):
 - Guide: `07_DEPLOY_GUIDE.md`.
 
 **Done when:** `/health` answers on the onrender.com address; a photo uploaded before a restart still shows after it; 3 laptops are logged in at once; the Live Wall QR shows the onrender.com address.
+
+## Stage 13 — General Fund: "Give where it's needed most" (Wed 9 Dec)
+
+**Why:** the team asked for donors to be able to give without picking a need, with the admin deciding where it goes.
+
+**As built (core, because it is part of the money flow)**
+- `app/core/donations/service.py`:
+  - `create_general_order()` makes a donation with `kind="general"`, no need, and `allocated=0`.
+  - `confirm_payment()` uses the same signature check, then writes the ledger entry `fund.donation_paid`.
+  - Helpers `given_query()` and `at_needs_query()` stop shares from being counted twice.
+- `app/core/fund/service.py`: `allocate(code, amount, admin)`:
+  - checks that the need is open, the amount fits under its cap and the pool has enough, and that the admin did not post the need;
+  - adds to the need's raised total atomically;
+  - draws gifts oldest first;
+  - each piece becomes a paid donation on the need with `kind="share"` and `from_contribution`, plus two ledger entries: `donation.paid` on the need (`extra.from_fund`) and `fund.allocated` (the gift's new `allocated` total, as a checked fact);
+  - emits `donation.paid` (with `from_fund`) so donor alerts work.
+  - Also in this file: `suggestions()` (tags "Closest to fully funded", "Waiting longest", "No donations yet"), `idle()`, `totals()`, and `check()`, which `ledger.verify()` calls to confirm each gift's shares add up to `allocated`.
+- Pages:
+  - `/give` (donor, `give.html`)
+  - `/admin/fund` plus POST `/admin/fund/allocate` (`fund_admin.html`)
+  - receipt: a fund gift lists its shares, and a share links back to its gift
+  - `/trail/` and `/track/` for a fund gift redirect to its receipt
+  - My donations shows "General Fund"
+  - links on the home and needs pages, and nav for donor and admin
+- Today inbox: a "Share the General Fund" task. It is amber when money is waiting, and red when a gift has waited more than `FUND_IDLE_DAYS`.
+- Add-ons, read-only changes:
+  - dashboard: pool tiles
+  - Live Wall: fund gifts show as "General Fund", shares are not shown twice
+  - My Impact: "given" counts gifts, not shares
+  - 80G: a share's receipt points to the gift, the 10BD export skips shares and lists fund gifts as "Others"
+  - notify: "The NGO locked ₹… of your General Fund gift…"
+  - tracker and WhatsApp: guards for fund gifts
+- Demo data: one ₹3,000 General Fund gift from Arjun, waiting to be shared. It is only loaded on a fresh database.
+- Tests: `tests/core/test_fund.py`, written but not run.
+
+**Done when:** a donor gives to the fund, and the admin shares part of it to a need. The need's raised total goes up, the donor's receipt lists the share, the share's trail opens, Verify is green, and editing `allocated` in the database turns Verify red.

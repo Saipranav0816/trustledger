@@ -23,6 +23,8 @@
 
 | 25 | **Free hosting** (Render free web service + Atlas free cluster). The site sleeps after 15 min with no visitors (about 1 min to wake); Atlas free holds 0.5 GB and pauses after 30 days with no connections. | `render.yaml`, `docs/07_DEPLOY_GUIDE.md` | Keep awake with a free UptimeRobot ping to `/health`, or move to a paid Render plan for always-on. | `MONGO_URL` (or `MONGO_URI`), `BASE_URL`, `FILE_STORE=db` |
 
+| 26 | **General Fund idle limit** 3 days (demo-friendly; not mock). One sample ₹3,000 fund gift from Arjun is in the demo data. | `app/config.py` (`fund_idle_days`), `app/core/fund/service.py`, `app/demo.py` | Tune for real use (e.g. 7 or 14 days). | `FUND_IDLE_DAYS=3` |
+
 ## Not mock, but needs real values before a public demo
 - `MONGO_URL` (row 1), `JWT_SECRET` (row 5), `BASE_URL` (row 7 and 23), `AUTO_SEED=false` after creating real staff (row 4), real NGO 80G details (row 20).
 

@@ -15,6 +15,7 @@
 | 3:00 | Admin | Today → TL-0004 red: "photo 17.8 km from the village" → try Verify & close → blocked. TL-0003 green → Verify & close | Step 5: "Fraud is blocked by the system, clean cases close in one click." |
 | 3:40 | Admin | Tamper demo → "Inflate a donation" → ledger turns red at the exact entry → Undo → green | "A dishonest insider edits the database directly. The chain breaks at that entry. Like a blockchain, without a blockchain." |
 | 4:20 | Public | Dashboard, Trust score, a case page with masked beneficiary | "Anyone can audit. Personal data is masked under the DPDP Act." |
+| 4:30 | Admin | Today → "Share the General Fund" → lock ₹ to the need marked "Closest to fully funded" | "Donors who can't choose give to the General Fund. The admin decides, but every share is locked to a need, on the ledger, and the donor can follow it." (Optional.) |
 | 4:35 | Donor | Receipt → "80G tax receipt"; admin → Tax (80G) → Download CSV | "Donors get their 80G receipt; the NGO gets the yearly statement for the tax portal in one click." (Optional if time is short.) |
 | 4:45 | — | — | "Free, open-source stack any grassroots NGO can run. SDG 16: accountable, transparent institutions." |
 

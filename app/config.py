@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     osrm_url: str = "https://router.project-osrm.org"
     # Live Wall (projector page): amount judges give from their phones, and an optional fixed need code
     wall_amount: int = 100
+    # General Fund gifts waiting longer than this many days show red in the admin Today inbox
+    fund_idle_days: int = 3
     wall_case: str = ""
     upload_dir: str = "uploads"
     # where uploaded photos/bills are kept: auto = in MongoDB when a real database is used, else the folder
