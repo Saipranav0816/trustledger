@@ -316,3 +316,17 @@ Small core changes, made so add-ons can plug in (no add-on imported by core):
 - Tests: `tests/core/test_fund.py`, written but not run.
 
 **Done when:** a donor gives to the fund, and the admin shares part of it to a need. The need's raised total goes up, the donor's receipt lists the share, the share's trail opens, Verify is green, and editing `allocated` in the database turns Verify red.
+
+## Stage 15 — Money saved (Wed 9 Dec)
+
+**Why:** the team asked for the app to show money saved when buying comes in under plan.
+
+**As built** (add-on `app/features/savings/`, read-only, `FEATURES` includes `savings`)
+- For each need with a recorded bill, the add-on works out two figures:
+  - **saved vs plan:** the approved estimate minus the bills
+  - **saved vs market:** the fair-price list total minus the bills. This is shown only when every billed item is on the fair-price list.
+- The figures appear on the need page (side panel), the donor's trail and receipt, and as a "Saved by smart buying" total on home.
+- The panel also shows any donated money not spent yet. It stays locked to the need and on the ledger.
+- Demo data: TL-0001 was bought ₹300 under plan and TL-0003 ₹450 under plan.
+- Tests: `tests/features/test_savings.py`, written but not run.
+- Open question for the team: where leftover money should go when a need closes (General Fund, keep on the need, or ask donors).

@@ -110,3 +110,7 @@ footer.site::before{content:"";position:absolute;left:0;right:0;top:0;height:14p
   body::before,body::after,.ph::after,.hero .kolam{animation:none!important}
   .js .reveal{opacity:1;transform:none;transition:none}
 }
+
+/* Savings add-on */
+.saved-card{background:linear-gradient(150deg,#E3F1E8 0%,#fff 70%);border-color:#C9E4D2;margin-top:12px}
+.saved-big{font:700 28px/1.1 var(--font-head);color:var(--ok-text)} .saved-big small{font:600 14px var(--font-body);color:var(--ok-text)}

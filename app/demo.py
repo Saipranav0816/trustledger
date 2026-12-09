@@ -138,7 +138,9 @@ def seed_demo() -> bool:
     vendors = {1: "Sri Ganesh Stationers", 2: "Kadur Provision Store", 3: "Malur Medicals & Aids",
                4: "Hoskote Sewing Centre", 5: "Jan Aushadhi Kendra"}
     for i, vendor in vendors.items():
-        inv.record_purchase(c[i]["code"], vendor, f"INV-{2400 + i}", c[i]["estimate"],
+        # TL-0001 and TL-0003 came in under plan, so the "money saved" panels have something to show
+        bill = c[i]["estimate"] - {1: 300, 3: 450}.get(i, 0)
+        inv.record_purchase(c[i]["code"], vendor, f"INV-{2400 + i}", bill,
                             [{"name": n, "qty": q} for n, q, _ in needs[i - 1][6]], (_invoice(i), f"invoice{i}.png"), admin2)
 
     # deliveries
