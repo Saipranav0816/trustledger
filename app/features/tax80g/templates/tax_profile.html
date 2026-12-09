@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}PAN for 80G receipts{% endblock %}
+{% block content %}
+<form method="post" action="/tax/profile" class="card max-w-lg mx-auto space-y-3">
+  <h1 class="text-2xl font-black">Your details for 80G tax receipts</h1>
+  <p class="text-sm">Saved once, used on every receipt. Only you and the NGO's admins can see your PAN; it never appears on public pages.</p>
+  {% if error %}<p class="bad font-semibold">{{ error }}</p>{% endif %}{% if msg %}<p class="ok font-semibold">{{ msg }}</p>{% endif %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div><div class="label">PAN</div><input class="input uppercase" name="pan" required maxlength="10" value="{{ p.pan or '' }}" placeholder="ABCDE1234F"></div>
+  <div><div class="label">Address</div><textarea class="input" name="address" rows="3" required>{{ p.address or '' }}</textarea></div>
+  <button class="btn w-full">Save</button>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Tax (80G){% endblock %}
+{% block content %}
+<h1 class="text-3xl font-black">Yearly donation statement</h1>
+<p class="mb-3">One row per donor for the year, in the Form 10BD column layout. Under the Income-tax Act, 2025 this statement is now <b>Form No. 113</b>, due by 31 May after the year ends. Check the current form on the e-filing portal before uploading.</p>
+<form class="flex gap-2 items-end mb-3"><div><div class="label">Financial year</div>
+  <select class="input" name="fy" onchange="this.form.submit()">{% for f in fys or [fy] %}<option {{ 'selected' if f == fy }}>{{ f }}</option>{% endfor %}</select></div>
+  <a class="btn" href="/admin/tax/10bd.csv?fy={{ fy }}">⬇ Download CSV ({{ rows|length }} donors)</a></form>
+<div class="text-sm mb-3 space-y-1">
+  <div>{{ stats.donations }} paid donation(s) in FY {{ fy }}.</div>
+  {% if stats.no_pan %}<div class="bad font-semibold">{{ stats.no_pan }} donor(s) have no PAN saved: ask them to add it at /tax/profile before filing.</div>{% endif %}
+  {% if stats.demo %}<div class="bad font-semibold">{{ stats.demo }} donation(s) went through the demo gateway (no real money): do not file these.</div>{% endif %}
+  {% if 'sample' in s.ngo_80g_reg_no|lower %}<div class="bad font-semibold">NGO 80G number is a sample value. Set NGO_80G_REG_NO and NGO_PAN in .env.</div>{% endif %}
+</div>
+<div class="overflow-x-auto"><table class="audit text-xs">
+  <tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr>
+  {% for r in rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="12">No donations in this year.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_app_password: str = ""
     # empty = core only. twofa is left out by default so the demo login stays quick.
-    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice,livewall,tracker,whatsapp"
+    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice,livewall,tracker,whatsapp,tax80g"
     spot_check_rate: float = 0.1      # share of closed cases picked for a random call/visit check
     auto_approve_max: int = 0         # e.g. 5000: low-risk needs under this are approved by the system (0 = off)
     auto_seed: bool = True
@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     ngo_pan: str = "AAATT0000T"
     ngo_80g_reg_no: str = "AAATT0000TF20261 (sample)"
     ngo_80g_valid: str = "AY 2026-27 to AY 2030-31 (sample)"
+    ngo_80g_date: str = "2026-04-01"
+    tax_section_code: str = "Section 80G"   # code used in the yearly donation statement export
     ngo_lat: float = 12.9020
     ngo_lng: float = 77.5186
     # Live Wall (projector page): amount judges give from their phones, and an optional fixed need code

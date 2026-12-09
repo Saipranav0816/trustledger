@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}80G receipt {{ don.contribution_id }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto border-2 border-black p-6 relative">
+  {% if demo or sample_ngo %}<div class="border-2 border-black bg-black text-white text-center font-black p-1 mb-3">SAMPLE ONLY · NOT VALID FOR TAX{% if demo %} · DEMO PAYMENT, NO REAL MONEY{% endif %}{% if sample_ngo %} · SAMPLE NGO DETAILS{% endif %}</div>{% endif %}
+  <div class="text-center">
+    <div class="text-2xl font-black">{{ s.ngo_name }}</div>
+    <div class="text-sm">{{ s.ngo_address }}</div>
+    <div class="text-sm">PAN {{ s.ngo_pan }} · 80G registration (URN) {{ s.ngo_80g_reg_no }} · valid {{ s.ngo_80g_valid }}</div>
+    <div class="label mt-3">Receipt for donation eligible under section 80G (section 354 of the Income-tax Act, 2025)</div>
+  </div>
+  <table class="audit mt-4">
+    <tr><th>Receipt no.</th><td class="hash">{{ receipt_no }}</td></tr>
+    <tr><th>Date</th><td>{{ don.paid_at|ist }}</td></tr>
+    <tr><th>Received from</th><td>{{ don.donor_name }}</td></tr>
+    <tr><th>Donor address</th><td>{{ p.address or '—' }}</td></tr>
+    <tr><th>Donor PAN</th><td class="hash">{{ p.pan or 'not given' }}</td></tr>
+    <tr><th>Amount</th><td><b>{{ don.amount|rupees }}</b> (Rupees {{ words }} only)</td></tr>
+    <tr><th>Mode</th><td>Electronic ({{ 'demo gateway' if demo else 'Razorpay test mode' }}) · payment {{ don.razorpay_payment_id }}</td></tr>
+    <tr><th>Donation type</th><td>Specific grant, earmarked to need {{ don.case_code }} (Contribution {{ don.contribution_id }})</td></tr>
+    <tr><th>Financial year</th><td>{{ fy }}</td></tr>
+  </table>
+  <p class="text-xs mt-3">The donor's tax deduction is finally given by the certificate the NGO issues after filing its yearly donation statement (Form No. 114, earlier Form 10BE). Cash gifts above ₹2,000 are not eligible.</p>
+  <div class="flex justify-between items-end mt-6"><div class="text-xs">Authorised signatory<br><b>{{ s.ngo_name }}</b></div><button class="btn-ghost print:hidden" onclick="print()">Print / Save PDF</button></div>
+</div>
+{% endblock %}
