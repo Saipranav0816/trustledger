@@ -1,9 +1,12 @@
-# One-click deploy on Render (free plan): New + > Blueprint > pick this repo.
+# Render free plan. Either: New + > Blueprint > this repo, or New + > Web Service with the same values.
+# Full click-by-click guide: docs/07_DEPLOY_GUIDE.md
 services:
   - type: web
     name: trustledger
     runtime: python
     plan: free
+    branch: claude/project-thread-m75ra5
+    autoDeploy: true            # every push to the branch redeploys (about 2-3 min)
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -12,15 +15,19 @@ services:
         value: "3.12.7"
       - key: JWT_SECRET
         generateValue: true
-      - key: MONGO_URL            # Atlas M0 URL; leave as mongomock://localhost for an in-memory demo
-        value: mongomock://localhost
+      - key: MONGO_URL            # MongoDB Atlas connection string (secret, typed in the Render dashboard)
+        sync: false
       - key: MONGO_DB
         value: trustledger
+      - key: FILE_STORE           # uploaded photos/bills live in MongoDB (Render's free disk is wiped on restart)
+        value: db
       - key: PAYMENT_MODE
-        value: auto
-      - key: DEMO_DATA
+        value: demo
+      - key: DEMO_DATA            # loads the sample needs ONCE, only if the database has no needs yet
         value: "true"
       - key: DEMO_TOOLS
         value: "true"
-      - key: BASE_URL             # set to the URL Render gives you
+      - key: ROUTING
+        value: osrm
+      - key: BASE_URL             # the https://....onrender.com address Render gives you
         sync: false

@@ -1,6 +1,8 @@
 # 05 — DEMO SCRIPT (5 minutes, uses the built-in demo data)
 
-Start: `uvicorn app.main:app` (fresh start = fresh demo data). TL-0005 (the need delivered live) is placed at the venue (`DEMO_SITE_LAT/LNG`, default RNSIT Bengaluru); if presenting elsewhere, set those in `.env` before starting, or the live photo is flagged as far away. Open two browser windows: one logged in as admin, one private window for the donor/public. Have a phone ready to scan a QR. For the Live Wall, start the server with `uvicorn app.main:app --host 0.0.0.0` and open the wall on the projector using the laptop's Wi-Fi address (e.g. `http://192.168.1.20:8000/wall`), so judges' phones on the same Wi-Fi can open the QR. Use Chrome for the voice demo.
+**Online (the plan for 10 Dec):** open the Render address (`https://….onrender.com`) on all 3 laptops 30 minutes early, then follow the demo-morning checklist in `07_DEPLOY_GUIDE.md`. The Live Wall QR then works on any phone with mobile data, so no shared Wi-Fi is needed. Data lives in Atlas and does **not** reset on restart. To start fresh, drop the `trustledger` database in Atlas and restart the service. If you rehearse the live steps (new need, TL-0005 delivery) on the online copy, reset it like this before the real demo.
+
+**Local (backup):** `uvicorn app.main:app` (fresh start = fresh demo data). TL-0005 (the need delivered live) is placed at the venue (`DEMO_SITE_LAT/LNG`, default RNSIT Bengaluru); if presenting elsewhere, set those in `.env` before starting, or the live photo is flagged as far away. Open two browser windows: one logged in as admin, one private window for the donor/public. Have a phone ready to scan a QR. For the Live Wall, start the server with `uvicorn app.main:app --host 0.0.0.0` and open the wall on the projector using the laptop's Wi-Fi address (e.g. `http://192.168.1.20:8000/wall`), so judges' phones on the same Wi-Fi can open the QR. Use Chrome for the voice demo.
 
 | Time | Who | Click | Say |
 | --- | --- | --- | --- |
@@ -16,4 +18,4 @@ Start: `uvicorn app.main:app` (fresh start = fresh demo data). TL-0005 (the need
 | 4:35 | Donor | Receipt → "80G tax receipt"; admin → Tax (80G) → Download CSV | "Donors get their 80G receipt; the NGO gets the yearly statement for the tax portal in one click." (Optional if time is short.) |
 | 4:45 | — | — | "Free, open-source stack any grassroots NGO can run. SDG 16: accountable, transparent institutions." |
 
-Backup: if anything fails live, restart the server (demo data reloads) or play the recorded video.
+Backup: if the online site fails live, run it locally on one laptop (in-memory data reloads on start) or play the recorded video.

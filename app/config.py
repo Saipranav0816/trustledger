@@ -1,13 +1,14 @@
 """All settings come from environment variables / .env (see .env.example)."""
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
 
-    mongo_url: str = "mongomock://localhost"
+    mongo_url: str = Field("mongomock://localhost", validation_alias=AliasChoices("MONGO_URL", "MONGO_URI"))
     mongo_db: str = "trustledger"
     jwt_secret: str = "dev-only-secret-change-me"
     jwt_minutes: int = 12 * 60
@@ -46,6 +47,8 @@ class Settings(BaseSettings):
     wall_amount: int = 100
     wall_case: str = ""
     upload_dir: str = "uploads"
+    # where uploaded photos/bills are kept: auto = in MongoDB when a real database is used, else the folder
+    file_store: str = "auto"   # auto | db | disk
     base_url: str = "http://localhost:8000"
 
     @property

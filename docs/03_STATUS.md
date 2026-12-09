@@ -5,8 +5,8 @@
 
 ## Current state
 - **Current stage:** Stages 1–8 done (8 Dec). Stage 10, the team's 7 ideas (voice entry, addable items, fair-price check, Live Wall, rupee tracker, WhatsApp share, 80G + 10BD), was built on 9 Dec **without running tests** (team rule: test only after the whole build is complete). Next: run the full test suite and the manual checks in `testing/HOW_TO_TEST.md`, then rehearse.
-- **Last updated:** Wed 9 Dec 2026, 12:40 PM IST
-- **Waiting on the team:** look at the new design (Windows steps in `testing/HOW_TO_TEST.md` → "Open the new look"). Deploy (Render + Atlas) is still paused until the team says go.
+- **Last updated:** Wed 9 Dec 2026, 12:25 PM IST (deploy prep)
+- **Waiting on the team:** creating the free Atlas and Render accounts and deploying, following `07_DEPLOY_GUIDE.md` (in progress on 9 Dec). The app code is ready for the cloud: uploads in MongoDB, `render.yaml` with auto-deploy from the branch.
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger, working branch `claude/project-thread-m75ra5` (merge to `main` when the team is happy). The repo is public, so never commit `.env` or keys.
 - **How to run:** see "How to run (as built)" at the top of `02_BUILD_STAGES.md`.
 - **Mock vs real setup:** every demo stand-in (demo payment gateway, simulated SMS, in-memory DB, demo accounts...) and the `.env` settings that replace it are listed in [`04_MOCKS_AND_CONFIG.md`](04_MOCKS_AND_CONFIG.md). Update it whenever a stand-in is added or removed.
@@ -25,6 +25,7 @@
 | 7 P2 Delight + P3 Polish | **Done** | My Impact + card, concerns + Trust Score, signatures, thank-you, admin 2FA (off by default); 75 tests pass |
 | 8 Demo data, deploy, rehearse | **Done (code)** | Demo data with 2 planted frauds, tamper-demo page, offline CSS, render.yaml, demo script. Deploy + video + rehearsal are for the team |
 | 11 New look + tracker roads | **Built, not yet tested** | Warm theme, phone bottom tabs, clearer pages; tracker follows roads via free OSRM (cached) |
+| 12 Deploy prep (Render + Atlas) | **Built, not yet tested** | Uploads stored in MongoDB (`FILE_STORE`), `MONGO_URI` alias, render.yaml auto-deploy from branch, `07_DEPLOY_GUIDE.md` + demo-morning checklist |
 | 10 Team ideas (P4) | **Built, not yet tested** | voice, catalog, fairprice, livewall, tracker, whatsapp, tax80g add-ons. Tests written, not run (by request) |
 
 ## Open questions for the team
@@ -42,6 +43,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Wed 9 Dec, ~12:25 PM IST** — Deploy prep (team chose Render free + Atlas free; Vercel not used because the app is a long-running Python server). Uploads (photos, bills, public EXIF-free copies) are now saved in the MongoDB collection `file_blobs` when a real database is used (`FILE_STORE=auto|db|disk`), because Render's free disk is wiped on restart. `/uploads/...` and the photo-reuse check read from there, with a fallback to the old folder. `MONGO_URI` is accepted as another name for `MONGO_URL`. `render.yaml` pins the branch with auto-deploy. Seeding was already non-destructive (demo data loads only when there are no needs). New `docs/07_DEPLOY_GUIDE.md`: Atlas + Render click by click, keep-awake with UptimeRobot (scheduled GitHub Actions run only from `main`), demo-morning checklist. Not tested (team rule).
 - **Wed 9 Dec, 12:40 PM IST** — Team approved the design and asked for a clearer format. Built the new look (`app/static/theme.css`, new `base.html` with phone bottom tabs, rewritten home / needs / need page / login / payment / receipt / Today / post need / Live Wall, eyebrow + one-line explanation on every other page). Rupee tracker now follows real roads (free OSRM, cached in `route_cache` or bundled via `scripts/fetch_routes.py`; straight dashed fallback). Page screenshots were taken to check the look (no test suite run, per the team rule). Note: this cloud sandbox cannot reach OSRM, so routes are fetched the first time the app runs with internet.
 - **Wed 9 Dec, 11:35 AM IST** — Team asked for a warm, clean, phone-friendly frontend before deploying. Wrote `docs/06_DESIGN_PLAN.md` (palette with contrast checks, fonts, 8 px spacing, buttons, phone bottom tabs, page-by-page layouts) and a static preview in `docs/design/` (home, need page, Today, rupee tracker, Live Wall, parts). App not restyled yet: waiting for approval. Deploy paused.
 - **Wed 9 Dec, 11:10 AM IST** — Docs updated for Stage 10: plan (features F1–F7, priorities, isolation, and "An ideal case, end to end" in §9), build guide (Stage 10 as built), mocks doc (price snapshot, speech service, NGO/80G sample numbers, guest donors, Live Wall URL), demo script (Live Wall, voice, tracker), and the test guide.

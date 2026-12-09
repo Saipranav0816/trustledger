@@ -28,9 +28,10 @@ Tests: `python -m pytest -q`.
 4. [docs/04_MOCKS_AND_CONFIG.md](docs/04_MOCKS_AND_CONFIG.md): what is demo/mock data and the `.env` settings that make it real
 5. [docs/05_DEMO_SCRIPT.md](docs/05_DEMO_SCRIPT.md): the 5-minute judge demo, click by click
 6. [docs/06_DESIGN_PLAN.md](docs/06_DESIGN_PLAN.md): the proposed warm, phone-friendly look (preview in `docs/design/`)
+7. [docs/07_DEPLOY_GUIDE.md](docs/07_DEPLOY_GUIDE.md): put it online free (Atlas + Render), demo-morning checklist
 
 ## Deploy (free)
 
-Render: New + → Blueprint → this repo (uses `render.yaml`). Set `BASE_URL` to the URL Render gives you. For data that survives restarts, set `MONGO_URL` to a free MongoDB Atlas M0 cluster.
+Render free web service + MongoDB Atlas free cluster. Click-by-click guide and demo-morning checklist: [docs/07_DEPLOY_GUIDE.md](docs/07_DEPLOY_GUIDE.md). `render.yaml` deploys branch `claude/project-thread-m75ra5` with auto-deploy on every push. Uploaded photos and bills are stored in MongoDB (`FILE_STORE=db`) because Render's free disk is wiped on restart.
 
 Secrets (`.env`) are never committed.

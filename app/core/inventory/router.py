@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 
 from app.core.auth.security import require_role
 from app.core.cases import service as cases
-from app.core.files import FileError, path_of
+from app.core.files import FileError
 from app.core.inventory import service as inv
 from app.core.web import go, render
 
@@ -55,10 +55,10 @@ def uploaded_file(request: Request, name: str):
     user = request.state.user
     if not is_public(name) and not (user and user["role"] in ("admin", "coordinator")):
         raise HTTPException(404, "Not found")
-    try:
-        p = path_of(name)
-    except FileError:
+    from app.core.files import read_file
+    import mimetypes
+    data = read_file(name)
+    if data is None:
         raise HTTPException(404, "Not found")
-    if not p.exists():
-        raise HTTPException(404, "Not found")
-    return FileResponse(p)
+    mt = mimetypes.guess_type(name)[0] or "application/octet-stream"
+    return Response(data, media_type=mt, headers={"Cache-Control": "private, max-age=3600"})

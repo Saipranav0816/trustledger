@@ -265,3 +265,18 @@ Small core changes, made so add-ons can plug in (no add-on imported by core):
 
 ## Optional stages (only if Stage 8 passes before Wed midnight)
 9a Offline PWA for coordinators · 9b close-the-gap nudge · 9c delivery promise date · 9d live counter · 9e SSE live updates · 9f open data API + standalone `verify.py` · 9g Razorpay webhooks · 9h donor-consent reallocation + test refunds · 9i vendor price benchmark · 9j overhead meter · 9k idle-fund alarm · 9l PDF receipts · 9m Kannada/Hindi · 9n coordinator score.
+
+## Stage 12 — Deploy prep: Render free + Atlas free (Wed 9 Dec)
+
+**Why:** the demo uses 3 laptops with 3 logins, so the app runs online. Render's free disk is wiped on every restart or redeploy, so files must live in the database.
+
+**As built**
+- `app/core/files.py`: `write_file()` / `read_file()` store uploads in the MongoDB collection `file_blobs` (`_id` = file name, `data` = bytes) when `FILE_STORE=db`, or `auto` with a real database. Otherwise they go in the `uploads/` folder. Reads fall back to the folder. `sha256_of()` reads through `read_file()`.
+- `/uploads/{name}` returns the bytes from `read_file()`. Access rules are unchanged: `pub_*` files are public, originals are staff only.
+- Red-flag photo reuse hashes the bytes from `read_file()`.
+- `app/config.py`: `MONGO_URI` is accepted as another name for `MONGO_URL`. `file_store` setting added.
+- `render.yaml`: branch `claude/project-thread-m75ra5`, `autoDeploy: true`, `MONGO_URL` and `BASE_URL` as dashboard secrets, `FILE_STORE=db`, `PAYMENT_MODE=demo`, `ROUTING=osrm`.
+- Seeding was already safe: demo users are upserted, demo needs load only when there are none, and catalog items only when the catalog is empty.
+- Guide: `07_DEPLOY_GUIDE.md`.
+
+**Done when:** `/health` answers on the onrender.com address; a photo uploaded before a restart still shows after it; 3 laptops are logged in at once; the Live Wall QR shows the onrender.com address.

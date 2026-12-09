@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from app import events
-from app.core.files import path_of
+from app.core.files import read_file
 from app.db import get_db
 from app.features.redflags import rules
 from app.flags import raise_flag
@@ -69,7 +69,8 @@ def _photo_reuse(d):
         return
     db = get_db()
     try:
-        h = imagehash.phash(Image.open(path_of(d["file"])))
+        import io
+        h = imagehash.phash(Image.open(io.BytesIO(read_file(d["file"]))))
     except Exception:
         return  # PDF or unreadable: nothing to compare
     rnd = d.get("round", 1)
