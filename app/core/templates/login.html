@@ -1,17 +1,29 @@
 {% extends "base.html" %}{% block title %}Log in{% endblock %}
 {% block content %}
-<div class="max-w-sm mx-auto card">
-  <h1 class="text-2xl font-black mb-4">Log in</h1>
-  {% if error %}<p class="bad mb-3 font-semibold">{{ error }}</p>{% endif %}
-  <form method="post" action="/login" class="space-y-3">
-    <input type="hidden" name="next" value="{{ next }}">
-    <div><div class="label">Email</div><input class="input" name="email" type="email" required autofocus></div>
-    <div><div class="label">Password</div><input class="input" name="password" type="password" required></div>
-    <button class="btn w-full">Log in</button>
-  </form>
-  <div class="mt-4 text-xs border-t border-black pt-3">
-    <div class="label mb-1">Demo accounts (password demo1234)</div>
-    admin@demo.org · admin2@demo.org · coord@demo.org · donor@demo.org
+<div class="grid" style="max-width:920px;margin:0 auto;align-items:stretch" id="auth-grid">
+  <div class="card" style="background:linear-gradient(160deg,#FCEBD9,#FFF8F0);border:0;display:flex;flex-direction:column;justify-content:center">
+    <div class="eyebrow">Welcome back</div>
+    <h1 style="margin-top:8px">Every rupee, accounted for.</h1>
+    <p class="muted">Donors follow their money to the family it helped. Field coordinators and admins run the five steps: Need, Approve, Donate, Deliver, Close.</p>
+  </div>
+  <div class="card">
+    <h2>Log in</h2>
+    {% if error %}<div class="flash is-bad"><span>!</span><span>{{ error }}</span></div>{% endif %}
+    <form method="post" action="/login" class="stack">
+      <input type="hidden" name="next" value="{{ next }}">
+      <div><label class="label" for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" required autofocus></div>
+      <div><label class="label" for="pw">Password</label><input class="input" id="pw" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-lg btn-block">Log in</button>
+    </form>
+    <p class="small" style="margin:14px 0 0;text-align:center">New donor? <a href="/register">Create an account</a></p>
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+      <div class="label">Demo accounts · tap one to fill it in (password demo1234)</div>
+      <div class="row" style="gap:8px;margin-top:6px">
+        {% for e, r in [('admin@demo.org','Admin'),('admin2@demo.org','Admin 2'),('coord@demo.org','Coordinator'),('donor@demo.org','Donor')] %}
+        <button type="button" class="btn-ghost btn-sm" data-keep="1" onclick="email.value='{{ e }}';pw.value='demo1234';pw.focus()">{{ r }}</button>{% endfor %}
+      </div>
+    </div>
   </div>
 </div>
+<style>@media(min-width:800px){ #auth-grid{grid-template-columns:1fr 1fr}} @media(max-width:799px){ #auth-grid>.card:first-child{display:none!important}}</style>
 {% endblock %}

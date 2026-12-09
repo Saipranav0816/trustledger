@@ -1,24 +1,16 @@
-{% extends "base.html" %}{% from "_state.html" import state_pill, progress %}
+{% extends "base.html" %}{% from "_state.html" import state_pill, need_card, header %}
 {% block title %}Needs{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black">Step 3 · Fund a verified need</h1>
-<p class="mb-4">Every need below was posted by a field coordinator and approved by an admin. Your money is locked to the need you choose.</p>
-<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-  {% for c in open_cases %}
-  <div class="card flex flex-col gap-2">
-    <div class="flex justify-between"><span class="hash text-xs">{{ c.code }}</span>{{ state_pill(c.state, labels) }}</div>
-    <a href="/case/{{ c.code }}" class="text-lg font-black hover:underline">{{ c.title }}</a>
-    <div class="text-sm">For {{ c.beneficiary.name|mask_name }} · {{ c.beneficiary.village }}</div>
-    {{ progress(c) }}
-    <a class="btn text-center mt-auto" href="/case/{{ c.code }}">Donate to this need</a>
-  </div>
-  {% else %}<p>No approved needs right now.</p>{% endfor %}
+{% call header("Needs you can support", "Each need was posted by a field coordinator and approved by an admin. Your money is locked to the one you choose.", "Step 3 · Donate") %}{% endcall %}
+<div class="grid grid-3">
+  {% for c in open_cases %}{{ need_card(c, labels) }}
+  {% else %}<div class="card" style="grid-column:1/-1;text-align:center"><h3>No open needs right now</h3><p class="muted">New needs appear here as soon as an admin approves them.</p><a class="btn-ghost" href="/dashboard">See what was already delivered</a></div>{% endfor %}
 </div>
 {% if done %}
-<h2 class="text-xl font-black mt-8 mb-2">Funded and in delivery</h2>
+<div class="section-title"><h2>Funded, in delivery or closed</h2></div>
 <table class="audit">
   <tr><th>Code</th><th>Need</th><th>Raised</th><th>Spent</th><th>State</th></tr>
-  {% for c in done %}<tr><td class="hash"><a class="underline" href="/case/{{ c.code }}">{{ c.code }}</a></td><td>{{ c.title }}</td><td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td><td>{{ state_pill(c.state, labels) }}</td></tr>{% endfor %}
+  {% for c in done %}<tr><td><a class="hash" href="/case/{{ c.code }}">{{ c.code }}</a></td><td><a href="/case/{{ c.code }}" style="color:inherit;text-decoration:none;font-weight:600">{{ c.title }}</a><div class="small muted">{{ c.beneficiary.village }}</div></td><td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td><td>{{ state_pill(c.state, labels) }}</td></tr>{% endfor %}
 </table>
 {% endif %}
 {% endblock %}

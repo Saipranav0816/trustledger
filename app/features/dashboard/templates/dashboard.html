@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Dashboard{% endblock %}
 {% block head %}<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black">Public transparency dashboard</h1>
+<div class="eyebrow">Open to everyone</div><h1 class="text-3xl font-black">Transparency dashboard</h1>
 <p class="mb-4">No login needed. Every number here is computed from the same records the ledger protects.</p>
 <div class="border-2 p-2 inline-block mb-4 {{ 'ok' if verify.ok else 'bad' }}" style="border-color: {{ '#15803d' if verify.ok else '#b91c1c' }}">
   {{ '✓ Ledger intact · ' ~ verify.checked ~ ' entries verified just now' if verify.ok else '✗ Ledger verification FAILED' }} · <a class="underline" href="/ledger?verify=1">details</a></div>

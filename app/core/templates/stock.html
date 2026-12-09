@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Stock{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black mb-4">Stock register</h1>
+<div class="eyebrow">Admin · Step 4</div><h1 class="text-3xl font-black">Stock register</h1><p class="lead">Every batch bought with donated money, what went out and what is left. Stock can never go below zero.</p>
 <table class="audit">
   <tr><th>Batch</th><th>Item</th><th>For need</th><th>In</th><th>Out</th><th>Balance</th><th>Dispatch</th></tr>
   {% for b in batches %}

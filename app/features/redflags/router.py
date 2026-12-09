@@ -18,5 +18,5 @@ def admin_banner(request, **_):
     n = get_db().flags.count_documents({"status": "open"})
     if not n:
         return ""
-    return Markup(f'<a href="/admin/flags" class="block border-4 p-3 mb-4 font-black bad" '
-                  f'style="border-color:#b91c1c">⚑ {escape(n)} open red flag(s). Cases with open flags cannot be closed. Review →</a>')
+    return Markup(f'<a href="/admin/flags" class="flash is-bad" style="text-decoration:none;justify-content:space-between">'
+                  f'<span>🚩 <b>{escape(n)} open flag{"s" if n != 1 else ""}.</b> A need with an open flag cannot be closed.</span><b>Review →</b></a>')

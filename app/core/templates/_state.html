@@ -1,8 +1,22 @@
 {% macro state_pill(state, labels) -%}
-<span class="pill {{ 'ok' if state == 'CLOSED' else ('bad' if state == 'REJECTED' else '') }}">{{ labels[state] }}</span>
+{% set cls = {'PENDING':'b-plain','APPROVED':'b-info','FUNDING':'b-info','ALLOCATED':'b-warn','PROOF_SUBMITTED':'b-warn','CLOSED':'b-ok','REJECTED':'b-bad'} %}
+<span class="badge {{ cls.get(state, 'b-plain') }}">{% if state == 'CLOSED' %}✓ {% endif %}{{ labels[state] }}</span>
 {%- endmacro %}
 {% macro progress(case) -%}
 {% set cap = case.cap or 0 %}{% set pct = (100 * case.raised / cap) | round | int if cap else 0 %}
-<div class="border border-black h-3 w-full"><div class="bg-black h-full" style="width: {{ [pct,100]|min }}%"></div></div>
-<div class="text-xs mt-1">{{ case.raised|rupees }} raised of {{ cap|rupees }} cap · {{ case.spent|rupees }} spent</div>
+<div class="progress" role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ [pct,100]|min }}%{{ ';background:var(--ok)' if case.state == 'CLOSED' }}"></span></div>
+<div class="small" style="margin-top:6px"><b>{{ case.raised|rupees }}</b> <span class="muted">of {{ cap|rupees }}{% if case.spent %} · {{ case.spent|rupees }} spent{% elif cap and case.raised < cap %} · {{ (cap - case.raised)|rupees }} to go{% endif %}</span></div>
+{%- endmacro %}
+{% macro need_card(c, labels, cta='Give to this need') -%}
+<div class="card" style="display:flex;flex-direction:column;gap:10px">
+  <div class="row" style="justify-content:space-between"><span class="hash">{{ c.code }}</span>{{ state_pill(c.state, labels) }}</div>
+  <a href="/case/{{ c.code }}" style="text-decoration:none;color:inherit"><h3 style="margin:0">{{ c.title }}</h3></a>
+  <div class="small muted">📍 {{ c.beneficiary.village }} · for {{ c.beneficiary.name|mask_name }}</div>
+  {{ progress(c) }}
+  <a class="btn btn-block" style="margin-top:auto" href="/case/{{ c.code }}">{{ cta }}</a>
+</div>
+{%- endmacro %}
+{% macro header(title, sub='', eyebrow='') -%}
+<div class="ph"><div>{% if eyebrow %}<div class="eyebrow">{{ eyebrow }}</div>{% endif %}<h1>{{ title }}</h1>{% if sub %}<p>{{ sub }}</p>{% endif %}</div>
+<div class="actions">{{ caller() if caller else '' }}</div></div>
 {%- endmacro %}

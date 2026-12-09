@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}My donations{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black mb-4">My donations</h1>
+<div class="eyebrow">Donor</div><h1 class="text-3xl font-black">My donations</h1><p class="lead">Every gift you made, with its receipt and the trail of where it went.</p>
 <table class="audit">
   <tr><th>Contribution ID</th><th>Need</th><th>Amount</th><th>Status</th><th>When</th><th></th></tr>
   {% for d in rows %}

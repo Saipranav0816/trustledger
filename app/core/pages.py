@@ -8,7 +8,10 @@ router = APIRouter()
 
 @router.get("/")
 def home(request: Request):
-    return render(request, "home.html")
+    from app.core.cases import service as cases
+    open_ = cases.list_cases({"state": {"$in": list(cases.OPEN_FOR_DONATIONS)}})
+    open_.sort(key=lambda c: (c.get("cap") or 0) - c.get("raised", 0), reverse=True)
+    return render(request, "home.html", {"featured": open_[:3], "labels": cases.STATE_LABEL})
 
 
 @router.get("/health")

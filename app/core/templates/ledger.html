@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Ledger{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black">Public ledger</h1>
+<div class="eyebrow">Open to everyone</div><h1 class="text-3xl font-black">Public ledger</h1>
 <p class="mb-4">Every action is chained to the one before it with SHA-256. Change one number anywhere and verification breaks at that exact entry.</p>
 <div class="flex flex-wrap gap-3 items-center mb-4">
   <a class="btn" href="/ledger?verify=1">Verify ledger</a>

@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Tax (80G){% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black">Yearly donation statement</h1>
+<div class="eyebrow">Admin · Tax (80G)</div><h1 class="text-3xl font-black">Yearly donation statement</h1>
 <p class="mb-3">One row per donor for the year, in the Form 10BD column layout. Under the Income-tax Act, 2025 this statement is now <b>Form No. 113</b>, due by 31 May after the year ends. Check the current form on the e-filing portal before uploading.</p>
 <form class="flex gap-2 items-end mb-3"><div><div class="label">Financial year</div>
   <select class="input" name="fy" onchange="this.form.submit()">{% for f in fys or [fy] %}<option {{ 'selected' if f == fy }}>{{ f }}</option>{% endfor %}</select></div>

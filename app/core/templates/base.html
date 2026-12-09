@@ -2,56 +2,86 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF8F0">
   <title>{% block title %}TrustLedger{% endblock %} · TrustLedger</title>
   <link rel="stylesheet" href="/static/tailwind.css">
-  <style>
-    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-    .hash { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
-    .btn { display:inline-block; border:1px solid #000; padding:.45rem .9rem; font-weight:600; background:#000; color:#fff; }
-    .btn:hover { background:#fff; color:#000; }
-    .btn-ghost { display:inline-block; border:1px solid #000; padding:.45rem .9rem; font-weight:600; background:#fff; color:#000; }
-    .btn-ghost:hover { background:#000; color:#fff; }
-    .card { border:1px solid #000; padding:1rem; background:#fff; }
-    .input { border:1px solid #000; padding:.45rem .6rem; width:100%; background:#fff; }
-    .label { font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
-    table.audit { width:100%; border-collapse:collapse; font-size:.9rem; }
-    table.audit th, table.audit td { border:1px solid #000; padding:.4rem .5rem; text-align:left; vertical-align:top; }
-    table.audit th { background:#000; color:#fff; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; }
-    .pill { border:1px solid #000; padding:0 .4rem; font-size:.72rem; font-weight:700; text-transform:uppercase; white-space:nowrap; }
-    .ok { color:#15803d; border-color:#15803d; }
-    .bad { color:#b91c1c; border-color:#b91c1c; }
-  </style>
+  <link rel="stylesheet" href="/static/theme.css">
   {% block head %}{% endblock %}
 </head>
-<body class="bg-white text-black min-h-screen flex flex-col">
-  <header class="border-b-2 border-black">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-4">
-      <a href="/" class="font-black text-xl tracking-tight">TRUST<span class="bg-black text-white px-1">LEDGER</span></a>
-      <nav class="flex flex-wrap gap-3 text-sm font-semibold">
-        {% for n in nav_for(user.role if user else None) %}
-          <a class="hover:underline" href="{{ n.href }}">{{ n.label }}</a>
-        {% endfor %}
+{% set role = user.role if user else 'public' %}
+{% set links = nav_for(user.role if user else None) %}
+{% set here = request.url.path %}
+{% set PRI = {'admin':['/admin','/needs','/admin/stock','/catalog','/ledger','/coordinator','/admin/tax','/wall','/admin/flags','/admin/concerns'],
+   'coordinator':['/coordinator','/catalog','/needs','/sms-inbox','/ledger'],
+   'donor':['/needs','/my-donations','/my-impact','/dashboard','/ledger','/trust'], 'public':['/needs','/dashboard','/ledger','/trust']} %}
+{% set ns = namespace(o=[]) %}{% for h in PRI.get(role, []) %}{% for n in links if n.href == h %}{% set ns.o = ns.o + [n] %}{% endfor %}{% endfor %}
+{% for n in links if n not in ns.o %}{% set ns.o = ns.o + [n] %}{% endfor %}{% set links = ns.o %}
+{% set ICON = {'/':'🏠','/needs':'🤲','/dashboard':'📊','/ledger':'🔗','/trust':'⭐','/my-donations':'🧾','/my-impact':'🌱',
+   '/coordinator':'✍️','/catalog':'🧺','/sms-inbox':'💬','/admin':'✅','/admin/stock':'📦','/admin/witnesses':'🧑‍🤝‍🧑',
+   '/admin/tax':'🧾','/admin/flags':'🚩','/admin/concerns':'💬','/wall':'📺','/admin/demo-tools':'🧪','/login':'👤'} %}
+{% set TABS = {'public':['/','/needs','/dashboard','/ledger'],'donor':['/','/needs','/my-donations','/my-impact'],
+   'coordinator':['/coordinator','/catalog','/needs','/ledger'],'admin':['/admin','/needs','/admin/stock','/ledger']} %}
+{% set SHORT = {'/':'Home','/my-donations':'My gifts','/coordinator':'Post need','/sms-inbox':'SMS inbox','/admin':'Today','/my-impact':'Impact'} %}
+<body class="has-tabs">
+  <header class="topbar">
+    <div class="wrap">
+      <a href="/" class="logo"><i></i>TrustLedger</a>
+      <nav class="nav" aria-label="Main">
+        {% for n in links[:5] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ n.label }}</a>{% endfor %}
+        {% if links|length > 5 %}<details><summary>More ▾</summary><div class="menu">{% for n in links[5:] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ ICON.get(n.href,'•') }} {{ n.label }}</a>{% endfor %}</div></details>{% endif %}
       </nav>
-      <div class="ml-auto text-sm flex items-center gap-3">
+      <div class="who" style="margin-left:auto">
         {{ slot('nav_right') }}
         {% if user %}
-          <span><b>{{ user.name }}</b> <span class="pill">{{ user.role }}</span></span>
-          <a class="underline" href="/logout">Log out</a>
+          <span class="avatar" title="{{ user.name }}">{{ user.name[:1] }}</span>
+          <span class="hide-sm hide-md"><b>{{ user.name.split(' ')[0] }}</b> <span class="pill">{{ user.role }}</span></span>
+          <a class="btn-plain hide-sm" href="/logout">Log out</a>
         {% else %}
-          <a class="underline" href="/login">Log in</a>
-          <a class="underline" href="/register">Donate as new donor</a>
+          <a class="btn-plain hide-sm" href="/register">Join as donor</a>
+          <a class="btn btn-sm" href="/login">Log in</a>
         {% endif %}
       </div>
     </div>
   </header>
-  <main class="max-w-6xl mx-auto px-4 py-6 w-full flex-1">
-    {% if flash %}<div class="card mb-4 {{ 'bad' if flash_bad else '' }}">{{ flash }}</div>{% endif %}
+  <main class="page">
+    {% if flash %}<div class="flash {{ 'is-bad' if flash_bad }}" role="status"><span>{{ '!' if flash_bad else '✓' }}</span><span>{{ flash }}</span></div>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer class="border-t border-black text-xs py-3 text-center">
-    TrustLedger · SDG 16 · every rupee locked to a need, every action on a tamper-evident ledger · <a class="underline" href="/ledger">Verify the ledger</a>
+  <footer class="site">
+    TrustLedger · SDG 16 · every rupee locked to a need, every action on a tamper-evident ledger · <a class="underline" href="/ledger?verify=1">Verify the ledger</a>
   </footer>
+
+  {# Phone: bottom tabs for this role + a "More" sheet with everything else #}
+  {% set tabhrefs = TABS[role] if role in TABS else TABS['public'] %}
+  <nav class="tabbar" aria-label="Quick menu">
+    {% for h in tabhrefs %}{% set n = (links|selectattr('href','equalto',h)|first) %}
+      {% if n or h == '/' %}<a class="{{ 'on' if here == h }}" href="{{ h }}"><span class="ic">{{ ICON.get(h,'•') }}</span>{{ SHORT.get(h, n.label if n else 'Home') }}</a>{% endif %}
+    {% endfor %}
+    {% if user %}<button type="button" onclick="document.getElementById('more').classList.add('open')"><span class="ic" style="font-size:20px">☰</span>More</button>
+    {% else %}<a href="/login"><span class="ic">👤</span>Log in</a>{% endif %}
+  </nav>
+  {% if user %}
+  <div id="more" class="more-sheet" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>{{ user.name }} <span class="pill">{{ user.role }}</span></b>
+        <button class="btn-plain" onclick="document.getElementById('more').classList.remove('open')" aria-label="Close">✕</button></div>
+      <a href="/">🏠 Home</a>
+      {% for n in links if n.href not in tabhrefs %}<a href="{{ n.href }}">{{ ICON.get(n.href,'•') }} {{ n.label }}</a>{% endfor %}
+      <a href="/logout">↩ Log out</a>
+    </div>
+  </div>
+  {% endif %}
+  <script>
+  // Phones: tables turn into small cards. Copy each column title onto its cells.
+  document.querySelectorAll('table.audit').forEach(t=>{
+    const rows=[...t.rows]; if(!rows.length) return; const head=[...rows[0].cells].every(c=>c.tagName==='TH') ? [...rows[0].cells].map(c=>c.textContent.trim()) : null;
+    if(!head) return; t.classList.add('cards');
+    rows.slice(1).forEach(r=>{ let i=0; [...r.cells].forEach(c=>{ if(c.tagName==='TD' && !c.hasAttribute('data-label')) c.setAttribute('data-label', head[i]||''); i+=c.colSpan||1; }); });
+  });
+  // Buttons that submit a form: show "Saving…" and block double taps
+  document.addEventListener('submit', e=>{ const b=e.submitter; if(!e.defaultPrevented && b && !b.dataset.keep){ setTimeout(()=>{ b.disabled=true; b.dataset.label=b.textContent; b.textContent='Working…'; },0); setTimeout(()=>{ if(b.dataset.label){ b.disabled=false; b.textContent=b.dataset.label; } },8000); } });
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

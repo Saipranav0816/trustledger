@@ -1,22 +1,24 @@
-{% extends "base.html" %}{% from "_state.html" import state_pill %}
+{% extends "base.html" %}{% from "_state.html" import state_pill, header %}
 {% block title %}Post a need{% endblock %}
 {% block content %}
+{% call header("Post a need", "Say or type what a family needs. An admin approves it, then donors can fund it. You can track every need you posted on the right.", "Field coordinator · Step 1") %}{% endcall %}
 {% if deliver %}
-<h2 class="text-xl font-black mb-2">Step 4 · Deliver and collect proof</h2>
-<table class="audit mb-6">
-  <tr><th>Code</th><th>Need</th><th>Village</th><th></th></tr>
-  {% for c in deliver %}<tr><td class="hash">{{ c.code }}</td><td>{{ c.title }}{% if c.sent_back_reason %}<div class="text-xs bad font-bold">Sent back: {{ c.sent_back_reason }}</div>{% endif %}</td><td>{{ c.beneficiary.village }}</td>
-    <td><a class="btn" href="/deliver/{{ c.code }}">Collect proof</a></td></tr>{% endfor %}
-</table>
+<div class="card" style="margin-bottom:24px;border:2px solid var(--primary-soft)">
+  <div class="row" style="justify-content:space-between"><div><div class="eyebrow">Step 4 · Ready to deliver</div><h3 style="margin:4px 0 0">{{ deliver|length }} need{{ 's' if deliver|length != 1 }} bought and waiting for delivery proof</h3></div></div>
+  <div class="stack" style="margin-top:12px">
+  {% for c in deliver %}<div class="row" style="justify-content:space-between;padding-top:12px;border-top:1px solid var(--line)">
+    <div><span class="hash">{{ c.code }}</span> <b>{{ c.title }}</b> <span class="muted small">· {{ c.beneficiary.village }}</span>{% if c.sent_back_reason %}<div class="small bad"><b>Sent back:</b> {{ c.sent_back_reason }}</div>{% endif %}</div>
+    <a class="btn" href="/deliver/{{ c.code }}">Collect proof →</a></div>{% endfor %}
+  </div>
+</div>
 {% endif %}
-<h1 class="text-3xl font-black mb-4">Step 1 · Post a need</h1>
-<div class="grid lg:grid-cols-2 gap-6">
+<div class="grid" id="coord-grid" style="gap:24px;align-items:start">
 <form method="post" action="/needs/new" class="card space-y-3" id="need-form">
   {% if error %}<p class="bad font-semibold">{{ error }}</p>{% endif %}
   {{ slot('need_form', user=user) }}
   <div><div class="label">What is needed</div><input class="input" name="title" required minlength="4" value="{{ form.title }}" placeholder="School kit for 2 children"></div>
   <div><div class="label">Details</div><textarea class="input" name="description" rows="2">{{ form.description }}</textarea></div>
-  <div class="grid grid-cols-3 gap-2">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
     <div><div class="label">Beneficiary name</div><input class="input" name="ben_name" required value="{{ form.ben_name }}"></div>
     <div><div class="label">Mobile</div><input class="input" name="ben_phone" required value="{{ form.ben_phone }}" placeholder="98xxxxxxxx"></div>
     <div><div class="label">Village</div><input class="input" name="ben_village" required value="{{ form.ben_village }}"></div>
@@ -25,10 +27,10 @@
     <div class="label">Items (quantity × cost per unit in ₹)</div>
     <div id="items" class="space-y-1">
       {% for i in range(3) %}
-      <div class="grid grid-cols-6 gap-1">
-        <input class="input col-span-3" name="item_name" placeholder="Item" list="item-list" autocomplete="off" {{ 'required' if i == 0 }}>
-        <input class="input" name="item_qty" type="number" min="1" placeholder="Qty">
-        <input class="input col-span-2" name="item_cost" type="number" min="0" placeholder="₹ each">
+      <div class="item-row">
+        <input class="input" name="item_name" placeholder="Item" list="item-list" autocomplete="off" {{ 'required' if i == 0 }}>
+        <input class="input" name="item_qty" type="number" inputmode="numeric" min="1" placeholder="Qty">
+        <input class="input" name="item_cost" type="number" inputmode="numeric" min="0" placeholder="₹ each">
       </div>
       {% endfor %}
     </div>
@@ -36,15 +38,15 @@
     <datalist id="item-list"></datalist>
     <div id="need-form-after-items"></div>
   </div>
-  <div class="grid grid-cols-3 gap-2 items-end">
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
     <div><div class="label">Latitude</div><input class="input" name="lat" id="lat" required value="{{ form.lat }}"></div>
     <div><div class="label">Longitude</div><input class="input" name="lng" id="lng" required value="{{ form.lng }}"></div>
-    <button type="button" class="btn-ghost" onclick="locate()">Use my location</button>
+    <button type="button" class="btn-ghost col-span-2 sm:col-span-1" onclick="locate()">📍 Use my location</button>
   </div>
-  <button class="btn w-full">Post need for approval</button>
+  <button class="btn btn-lg btn-block">Post need for approval</button>
 </form>
 <div>
-  <h2 class="text-xl font-black mb-2">My needs</h2>
+  <h2>My needs</h2>
   <table class="audit">
     <tr><th>Code</th><th>Need</th><th>Estimate</th><th>State</th></tr>
     {% for c in mine %}
@@ -55,6 +57,7 @@
   {{ slot('coordinator_side', user=user) }}
 </div>
 </div>
+<style>@media(min-width:1024px){ #coord-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}</style>
 {% endblock %}
 {% block scripts %}
 <script>

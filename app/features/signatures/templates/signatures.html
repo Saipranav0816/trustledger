@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Signatures{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black">Personal signatures (Ed25519)</h1>
+<div class="eyebrow">Open to everyone</div><h1 class="text-3xl font-black">Staff signatures</h1>
 <p class="mb-3">Every approval, purchase, proof and closure is signed with the key of the person who did it. Anyone can check a signature with the public key below.</p>
 <div class="border-2 p-2 mb-4 {{ 'ok' if not v.bad else 'bad' }}">{{ v.ok }} valid signature(s){% if v.bad %} · INVALID or MISSING on {{ v.bad|join(', ') }}{% endif %}</div>
 <h2 class="font-black">Public keys</h2>

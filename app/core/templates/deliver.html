@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_state.html" import state_pill %}
 {% block title %}Deliver {{ case.code }}{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black">Step 4 · Deliver <span class="hash">{{ case.code }}</span></h1>
+<div class="eyebrow">Field coordinator · Step 4</div><h1 class="text-3xl font-black">Deliver <span class="hash">{{ case.code }}</span></h1>
 <p class="mb-4">{{ case.title }} · for {{ case.beneficiary.name }} ({{ case.beneficiary.phone|mask_phone }}), {{ case.beneficiary.village }} · {{ state_pill(case.state, labels) }}</p>
 <div class="grid md:grid-cols-3 gap-3 mb-6">
   {% for ok, label in [(st.invoice, "1. Vendor invoice"), (st.photo, "2. Delivery photo with GPS"), (st.confirm, "3. Beneficiary confirmation")] %}

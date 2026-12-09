@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_state.html" import state_pill %}
 {% block title %}Purchase {{ case.code }}{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black">Step 4 · Record purchase for <span class="hash">{{ case.code }}</span></h1>
+<div class="eyebrow">Admin · Step 4</div><h1 class="text-3xl font-black">Record the purchase for <span class="hash">{{ case.code }}</span></h1>
 <p class="mb-4">{{ case.title }} · {{ state_pill(case.state, labels) }} · raised {{ case.raised|rupees }}, spent {{ case.spent|rupees }}, <b>unspent {{ (case.raised - case.spent)|rupees }}</b> · estimate {{ case.estimate|rupees }}</p>
 <div class="grid lg:grid-cols-2 gap-6">
 <form method="post" enctype="multipart/form-data" class="card space-y-3">

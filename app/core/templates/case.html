@@ -1,81 +1,87 @@
 {% extends "base.html" %}{% from "_state.html" import state_pill, progress %}
 {% block title %}{{ case.code }}{% endblock %}
 {% block content %}
-<div class="flex flex-wrap items-center gap-3">
-  <span class="hash">{{ case.code }}</span>{{ state_pill(case.state, labels) }}
-</div>
-<h1 class="text-3xl font-black mt-1">{{ case.title }}</h1>
-<p class="mt-1">{{ case.description }}</p>
-<div class="grid lg:grid-cols-3 gap-6 mt-4">
-  <div class="lg:col-span-2 space-y-4">
+<a class="btn-plain" href="/needs" style="margin-left:-14px">← All needs</a>
+<div class="row" style="margin-top:8px"><span class="hash">{{ case.code }}</span>{{ state_pill(case.state, labels) }}{% if case.cap %}<span class="badge b-ok">Approved · cap {{ case.cap|rupees }}</span>{% endif %}</div>
+<h1 style="margin-top:10px">{{ case.title }}</h1>
+{% if case.description %}<p class="muted" style="font-size:17px;max-width:65ch">{{ case.description }}</p>{% endif %}
+{% set NEXT = {'PENDING':'Waiting for an admin to check and approve this need.',
+  'APPROVED':'Open for donations. Be the first to give.', 'FUNDING':'Open for donations. Every rupee is locked to this need.',
+  'ALLOCATED':'Fully or partly funded. The items are bought; delivery and proof come next.',
+  'PROOF_SUBMITTED':'Delivered. An admin is checking the bill, photo and the family\'s confirmation.',
+  'CLOSED':'Delivered and verified. Every rupee is accounted for below.', 'REJECTED':'This need was not approved.'} %}
+<div class="next-step"><span style="font-size:20px">{{ '✅' if case.state == 'CLOSED' else '👉' }}</span><div><b>Where it stands:</b> {{ NEXT.get(case.state, '') }}</div></div>
+<div class="grid" id="case-grid" style="gap:24px;align-items:start">
+  <div class="stack" style="min-width:0">
     <div class="card">
-      <div class="label mb-1">Beneficiary (masked for privacy)</div>
-      {{ case.beneficiary.name|mask_name }} · {{ case.beneficiary.phone|mask_phone }} · {{ case.beneficiary.village }}
-      <div class="text-xs mt-1">{% set staff = user and user.role in ('admin','coordinator') %}Location {{ ('%.5f' if staff else '%.2f')|format(case.lat) }}, {{ ('%.5f' if staff else '%.2f')|format(case.lng) }}{% if not staff %} (rounded to ~1 km for privacy){% endif %} · posted by {{ case.created_by_name }} · {{ case.created_at|ist }}</div>
+      <div class="eyebrow">Who it helps</div>
+      <h3 style="margin:6px 0 4px">{{ case.beneficiary.name|mask_name }} · {{ case.beneficiary.village }}</h3>
+      <div class="small muted">{% set staff = user and user.role in ('admin','coordinator') %}Phone {{ case.beneficiary.phone|mask_phone }} · location {{ ('%.5f' if staff else '%.2f')|format(case.lat) }}, {{ ('%.5f' if staff else '%.2f')|format(case.lng) }}{% if not staff %} (rounded to ~1 km for privacy){% endif %}<br>Posted by {{ case.created_by_name }} · {{ case.created_at|ist }}</div>
     </div>
-    <table class="audit">
-      <tr><th>Item</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr>
-      {% for i in case['items'] %}<tr><td>{{ i.name }}</td><td>{{ i.qty }}</td><td>{{ i.unit_cost|rupees }}</td><td>{{ (i.qty * i.unit_cost)|rupees }}</td></tr>{% endfor %}
-      <tr><th colspan="3">Estimate</th><th>{{ case.estimate|rupees }}</th></tr>
-    </table>
-    {% if purchases or photos %}
-    <div>
-      <h2 class="text-xl font-black mb-2">Where the money went</h2>
-      <table class="audit text-sm">
-        <tr><th>Proof</th><th>Detail</th><th>File fingerprint (SHA-256)</th></tr>
-        {% for p in purchases %}<tr><td>Invoice {{ p.invoice_no }}</td><td>{{ p.vendor }} · {{ p.amount|rupees }}</td><td class="hash text-xs"><a class="underline" href="/uploads/{{ p.invoice_public }}">{{ p.invoice_sha256[:24] }}…</a></td></tr>{% endfor %}
-        {% for ph in photos %}<tr><td>Delivery photo</td><td>{{ ph.at|ist }} · GPS from {{ ph.gps_source }}</td><td class="hash text-xs"><a class="underline" href="/uploads/{{ ph.public_file }}">{{ ph.sha256[:24] }}…</a></td></tr>{% endfor %}
-        {% for o in otps %}<tr><td>Beneficiary confirmation</td><td colspan="2">{{ {'beneficiary': 'Code from beneficiary phone', 'witness': 'Code via village witness', 'paper': 'Paper slip (low proof, admin checked)'}[o.method or 'beneficiary'] }} · {{ o.verified_at|ist }}</td></tr>{% endfor %}
-      </table>
+    <div class="card">
+      <div class="eyebrow">What the money buys</div>
+      <div style="margin-top:8px">
+      {% for i in case['items'] %}<div class="row" style="justify-content:space-between;padding:10px 0;border-top:{{ '0' if loop.first else '1px solid var(--line)' }}"><span><b>{{ i.name }}</b> <span class="muted small">· {{ i.qty }} × {{ i.unit_cost|rupees }}</span></span><b>{{ (i.qty * i.unit_cost)|rupees }}</b></div>{% endfor %}
+      <div class="row" style="justify-content:space-between;padding:12px 0 0;border-top:2px solid var(--line)"><span class="muted">Estimate</span><span class="money" style="font-size:20px">{{ case.estimate|rupees }}</span></div>
+      </div>
+    </div>
+    {% if purchases or photos or otps %}
+    <div class="card">
+      <div class="eyebrow">Proof: where the money went</div>
+      <div class="stack" style="margin-top:10px">
+        {% for p in purchases %}<div class="row" style="justify-content:space-between"><div>🧾 <b>Bill {{ p.invoice_no }}</b> <span class="muted small">· {{ p.vendor }} · {{ p.amount|rupees }}</span></div><a class="hash" href="/uploads/{{ p.invoice_public }}" title="File fingerprint (SHA-256)">{{ p.invoice_sha256[:16] }}…</a></div>{% endfor %}
+        {% for ph in photos %}<div class="row" style="justify-content:space-between"><div>📷 <b>Delivery photo</b> <span class="muted small">· {{ ph.at|ist }} · GPS from {{ ph.gps_source }}</span></div><a class="hash" href="/uploads/{{ ph.public_file }}">{{ ph.sha256[:16] }}…</a></div>{% endfor %}
+        {% for o in otps %}<div>✅ <b>{{ {'beneficiary': 'Family confirmed with their own code', 'witness': 'Confirmed by a village witness', 'paper': 'Paper slip (weaker proof, admin checked)'}[o.method or 'beneficiary'] }}</b> <span class="muted small">· {{ o.verified_at|ist }}</span></div>{% endfor %}
+      </div>
     </div>
     {% endif %}
     {% block case_main %}{% endblock %}
     {{ slot('case_main', case=case) }}
-    <div>
-      <h2 class="text-xl font-black mb-2">Ledger entries for this need</h2>
-      <table class="audit text-xs">
+    <details class="card">
+      <summary><b>Ledger entries for this need ({{ entries|length }})</b> <span class="muted small">· tamper-evident record of every step</span></summary>
+      <table class="audit" style="margin-top:12px;font-size:13.5px">
         <tr><th>#</th><th>Event</th><th>By</th><th>When</th><th>Hash</th></tr>
-        {% for e in entries %}<tr><td>{{ e.seq }}</td><td>{{ e.event }}</td><td>{{ e.actor }}</td><td>{{ e.at|ist }}</td><td class="hash">{{ e.hash[:16] }}…</td></tr>{% endfor %}
+        {% for e in entries %}<tr><td>{{ e.seq }}</td><td>{{ e.event }}</td><td>{{ e.actor }}</td><td>{{ e.at|ist }}</td><td><span class="hash">{{ e.hash[:16] }}…</span></td></tr>{% endfor %}
       </table>
-    </div>
+    </details>
   </div>
-  <div class="space-y-4">
-    {% if case.cap %}<div class="card">{{ progress(case) }}</div>{% endif %}
+  <aside class="stack" id="case-side">
     {% if open %}
-    <div class="card" id="donate">
-      <div class="label">Step 3 · Donate to this need</div>
-      {% if remaining > 0 %}<div class="text-sm mb-2">Still needed: <b>{{ remaining|rupees }}</b> · {{ donors }} donation{{ 's' if donors != 1 }} so far</div>{% endif %}
+    <div class="card" id="donate" style="border:2px solid var(--primary-soft)">
+      <div class="eyebrow">Step 3 · Give to this need</div>
+      {% if case.cap %}<div class="money" style="font-size:30px;margin-top:6px">{{ case.raised|rupees }} <span class="muted" style="font-size:17px;font-weight:500">raised of {{ case.cap|rupees }}</span></div>
+      {% set pct = (100 * case.raised / case.cap)|round|int %}<div class="progress" style="margin:10px 0 6px"><span style="width:{{ [pct,100]|min }}%"></span></div>{% endif %}
+      {% if remaining > 0 %}<div class="small muted" style="margin-bottom:14px">{{ donors }} donation{{ 's' if donors != 1 }} so far · <b style="color:var(--ink)">{{ remaining|rupees }}</b> still needed</div>{% endif %}
       {% if remaining <= 0 %}
-        <p class="ok font-bold text-lg">Fully funded. Thank you!</p>
-        <p class="text-sm">The NGO will now buy the items. Follow progress below.</p>
+        <p class="ok" style="font-weight:700;font-size:18px">Fully funded. Thank you!</p>
+        <p class="small muted">The NGO will now buy the items. Follow progress on this page.</p>
       {% elif not gateway %}
-        <p class="bad font-semibold">Razorpay test keys not configured. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to .env.</p>
+        <p class="bad">Payments are not set up on this server.</p>
       {% elif not user %}
-        <a class="btn w-full text-center" href="/login?next=/case/{{ case.code }}">Log in to donate</a>
-        <a class="underline text-sm" href="/register">New donor? Sign up</a>
+        <a class="btn btn-lg btn-block" href="/login?next=/case/{{ case.code }}">Log in to give</a>
+        <p class="small" style="margin:10px 0 0;text-align:center">New here? <a href="/register">Create a donor account</a></p>
       {% elif user.role != 'donor' %}
-        <p class="text-sm">Staff accounts cannot donate (conflict of interest). Log in as a donor.</p>
+        <p class="small muted">Staff accounts cannot donate (conflict of interest). Log in as a donor to give.</p>
       {% else %}
-        <form id="donate-form" class="space-y-2">
-          <div class="flex gap-1">{% for a in [500, 1000, 2000] if a <= remaining %}<button type="button" class="btn-ghost text-sm" onclick="amt.value={{ a }}">₹{{ a }}</button>{% endfor %}
-            <button type="button" class="btn-ghost text-sm" onclick="amt.value={{ remaining }}">All ₹{{ remaining }}</button></div>
-          <input class="input" id="amt" name="amount" type="number" min="10" value="{{ [500, remaining]|min }}" required>
-          {% if gateway == 'demo' %}
-          <button class="btn w-full">Pay with demo gateway</button>
-          <p class="text-xs font-bold border border-black p-1">DEMO PAYMENT MODE · no real money · Razorpay test keys not set on this server</p>
-          {% else %}
-          <button class="btn w-full">Pay with Razorpay (test mode)</button>
-          {% endif %}
-          <p id="donate-err" class="bad text-sm font-semibold"></p>
-          {% if gateway == 'razorpay' %}<p class="text-xs">Test card 4384 7968 2770 3274 (Visa) or 5312 6865 5677 9641 (Mastercard), any future date, any CVV, then press Success. No real money moves.</p>{% endif %}
+        <form id="donate-form" class="stack" style="--g:10px">
+          <div><label class="label" for="amt">Your gift (₹)</label>
+          <div class="row" style="gap:8px;margin-bottom:10px">{% for a in [500, 1000, 2000] if a < remaining %}<button type="button" class="btn-ghost btn-sm" onclick="amt.value={{ a }}">{{ a|rupees }}</button>{% endfor %}
+            <button type="button" class="btn-ghost btn-sm" onclick="amt.value={{ remaining }}">All {{ remaining|rupees }}</button></div>
+          <input class="input" id="amt" name="amount" type="number" inputmode="numeric" min="10" value="{{ [500, remaining]|min }}" required></div>
+          <button class="btn btn-lg btn-block">Give now</button>
+          <p class="tiny muted" style="margin:0">🔒 Locked to {{ case.code }} only. You get a receipt with a QR to follow every rupee.</p>
+          {% if gateway == 'demo' %}<p class="tiny" style="margin:0"><span class="badge b-warn">Demo payment mode · no real money</span></p>{% endif %}
+          <div id="donate-err" class="bad small"></div>
+          {% if gateway == 'razorpay' %}<p class="tiny muted">Test card 4384 7968 2770 3274 (Visa) or 5312 6865 5677 9641 (Mastercard), any future date, any CVV, then press Success. No real money moves.</p>{% endif %}
         </form>
       {% endif %}
     </div>
-    {% endif %}
+    {% elif case.cap %}<div class="card">{{ progress(case) }}</div>{% endif %}
     {% block case_side %}{% endblock %}
     {{ slot('case_side', case=case) }}
-  </div>
+  </aside>
 </div>
+<style>@media(min-width:960px){ #case-grid{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)} #case-side{position:sticky;top:84px}} @media(max-width:959px){ #case-side{order:-1}}</style>
 {% endblock %}
 {% block scripts %}
 {% if open and remaining > 0 and gateway and user and user.role == 'donor' %}
@@ -91,7 +97,7 @@ document.getElementById('donate-form').addEventListener('submit', async (ev)=>{
   const rzp = new Razorpay({ key:o.key_id, amount:o.amount_paise, currency:'INR', order_id:o.order_id,
     name:'TrustLedger', description:o.case_code+' · '+o.case_title,
     prefill:{name:o.donor_name, email:o.donor_email}, notes:{contribution_id:o.contribution_id},
-    theme:{color:'#000000'},
+    theme:{color:'#B84A1A'},
     handler:(resp)=>post('/donate/verify', resp) });
   rzp.on('payment.failed', (resp)=>{ err.textContent='Payment failed: '+resp.error.description;
     fetch('/donate/failed',{method:'POST', body:new URLSearchParams({order_id:o.order_id, reason:resp.error.description})}); });

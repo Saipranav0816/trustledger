@@ -67,9 +67,12 @@ def api():
 
 def home_slot(request, **_):
     s = score()["score"]
-    val = f"{s}/100" if s is not None else '<span class="text-xl">not enough data yet</span>'
-    return Markup(f'<a href="/trust" class="block border-2 border-black p-4 mt-4"><span class="label">NGO Trust Score</span>'
-                  f'<span class="text-4xl font-black ml-3">{val}</span><span class="ml-3 underline text-sm">how it is computed →</span></a>')
+    val = (f'{s}<span class="muted" style="font-size:20px">/100</span>' if s is not None
+           else '<span style="font-size:20px">not enough data yet</span>')
+    return Markup(f'<a href="/trust" class="card card-link" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:24px">'
+                  f'<div><div class="eyebrow">NGO Trust Score</div><div class="money" style="font-size:48px;color:var(--ok-text)">{val}</div></div>'
+                  f'<div class="muted small" style="flex:1;min-width:200px">Worked out from proof, speed, open flags and answered concerns.</div>'
+                  f'<span class="btn-ghost">How it is computed →</span></a>')
 
 
 def register(app):

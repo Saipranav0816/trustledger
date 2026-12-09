@@ -1,30 +1,28 @@
 {% extends "base.html" %}{% from "_state.html" import state_pill %}{% from "_checks.html" import light, checklist %}
 {% block title %}Today{% endblock %}
 {% block content %}
-<div class="flex flex-wrap items-end gap-4 mb-2">
-  <h1 class="text-3xl font-black">Today</h1>
-  <div class="text-sm">{{ inbox.tasks|length }} task{{ 's' if inbox.tasks|length != 1 }} · problems first, then oldest first</div>
-  {% if inbox.clean_close %}
-  <form method="post" action="/admin/close-all-clean" class="ml-auto" onsubmit="return confirm('Close all {{ inbox.clean_close }} all-green case(s)? Each close is written to the ledger.')">
-    <button class="btn">✓ Close all clean ({{ inbox.clean_close }})</button></form>
-  {% endif %}
-</div>
-<p class="text-xs mb-4">{{ light('green') }} all checks passed · {{ light('amber') }} look before acting · {{ light('yellow') }} weak proof, call or visit · {{ light('red') }} blocked until fixed</p>
+<div class="ph"><div><div class="eyebrow">Admin · your one to-do list</div>
+  <h1>Good {{ 'morning' if (now_hour or 10) < 12 else 'afternoon' }}, {{ user.name.split(' ')[0] }}</h1>
+  <p>{{ inbox.tasks|length }} task{{ 's' if inbox.tasks|length != 1 }} need you · problems first, then oldest first. Each card shows its checks and the next button to press.</p></div>
+  <div class="actions">{% if inbox.clean_close %}
+  <form method="post" action="/admin/close-all-clean" onsubmit="return confirm('Close all {{ inbox.clean_close }} all-green case(s)? Each close is written to the ledger.')">
+    <button class="btn btn-ok">✓ Close all clean ({{ inbox.clean_close }})</button></form>{% endif %}</div></div>
+<div class="row small" style="margin-bottom:16px"><span class="badge b-ok"><span class="dot"></span>all checks passed</span><span class="badge b-warn"><span class="dot"></span>look before acting</span><span class="badge b-flag"><span class="dot"></span>weak proof: call or visit</span><span class="badge b-bad"><span class="dot"></span>blocked until fixed</span></div>
 {{ slot('admin_top', user=user) }}
 <form id="bulk-approve" method="post" action="/admin/approve-clean"></form>
-<div class="space-y-2">
+<div class="stack" style="--x:0">
 {% for t in inbox.tasks %}{% set c = t.case %}
 {% if t.kind == 'addon' %}
-<div class="border-2 border-black p-3 grid md:grid-cols-12 gap-3 items-start" style="border-left: 10px solid {{ {'green':'#15803d','amber':'#f59e0b','yellow':'#facc15','red':'#b91c1c'}.get(t.level, '#f59e0b') }}">
-  <div class="md:col-span-4"><div class="label">{{ t.title }}</div><div class="text-xs">since {{ t.since|ist }}</div></div>
+<div class="task {{ t.level }}">
+  <div class="md:col-span-4"><div class="eyebrow">{{ t.title }}</div><div class="text-xs">since {{ t.since|ist }}</div></div>
   <div class="md:col-span-4 text-sm">{{ t.body }}</div>
   <div class="md:col-span-4 flex flex-wrap gap-2 md:justify-end">{{ t.actions }}</div>
 </div>
 {% else %}
-<div class="border-2 border-black p-3 grid md:grid-cols-12 gap-3 items-start" style="border-left: 10px solid {{ {'green':'#15803d','amber':'#f59e0b','yellow':'#facc15','red':'#b91c1c'}[t.level] }}">
+<div class="task {{ t.level }}">
   <div class="md:col-span-4">
-    <div class="label">{{ t.title }}</div>
-    <a class="font-black hover:underline" href="/case/{{ c.code }}"><span class="hash">{{ c.code }}</span> · {{ c.title }}</a>
+    <div class="eyebrow">{{ t.title }}</div>
+    <a href="/case/{{ c.code }}" style="color:var(--ink);text-decoration:none;display:block;margin:4px 0"><span class="hash">{{ c.code }}</span> <b style="font-family:var(--font-head)">{{ c.title }}</b></a>
     <div class="text-xs">{{ c.beneficiary.village }} · {{ state_pill(c.state, labels) }} · since {{ t.since|ist }}</div>
   </div>
   <div class="md:col-span-4">
@@ -59,7 +57,7 @@
 </div>
 {% endif %}
 {% else %}
-<div class="card text-center"><div class="text-2xl font-black">Nothing to do. 🎉</div><p>New needs, purchases, proofs and flags will appear here.</p></div>
+<div class="card" style="text-align:center"><div style="font-size:40px">🎉</div><h2>All done for now</h2><p class="muted">New needs, purchases, proofs and flags will appear here.</p><a class="btn-ghost" href="/needs">See all needs</a></div>
 {% endfor %}
 </div>
 {% if inbox.counts.approve %}

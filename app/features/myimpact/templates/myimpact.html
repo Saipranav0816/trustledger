@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}My impact{% endblock %}
 {% block head %}<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black mb-4">My impact</h1>
+<div class="eyebrow">Donor</div><h1 class="text-3xl font-black">My impact</h1><p class="lead">What your gifts have done so far, with a card you can share.</p>
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
   {% for k, v in [("Given", im.given|rupees), ("Proven delivered", im.verified|rupees), ("Families helped", im.families), ("Villages", im.villages|length)] %}
   <div class="border border-black p-3"><div class="label">{{ k }}</div><div class="text-3xl font-black">{{ v }}</div></div>

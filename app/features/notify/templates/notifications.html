@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Impact alerts{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black mb-4">Your impact journey</h1>
+<div class="eyebrow">Donor alerts</div><h1 class="text-3xl font-black">Your impact journey</h1><p class="lead">Each step of the needs you gave to, the moment it happens: donated, bought, delivered, verified.</p>
 <div class="space-y-2">
 {% for n in rows %}
   <div class="card {{ '' if n.read else 'border-4' }}"><div class="flex justify-between"><b>{{ n.step }} · <span class="hash">{{ n.case_code }}</span></b><span class="text-xs">{{ n.at|ist }}</span></div>

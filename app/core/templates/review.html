@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_state.html" import state_pill %}{% from "_checks.html" import checklist %}
 {% block title %}Review {{ case.code }}{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black">Step 5 · Review proof for <span class="hash">{{ case.code }}</span></h1>
+<div class="eyebrow">Admin · Step 5</div><h1 class="text-3xl font-black">Check the proof for <span class="hash">{{ case.code }}</span></h1>
 <p class="mb-4">{{ case.title }} · {{ state_pill(case.state, labels) }} · raised {{ case.raised|rupees }} · spent {{ case.spent|rupees }} · estimate {{ case.estimate|rupees }}</p>
 <div class="card mb-4"><div class="label mb-1">Automatic checks</div>{{ checklist(checks) }}</div>
 {% set open = flags|selectattr('status','equalto','open')|list %}

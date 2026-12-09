@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Village items{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black mb-1">Village items</h1>
+<div class="eyebrow">Shared item list</div><h1 class="text-3xl font-black">Village items</h1>
 <p class="mb-4">One shared list of items with a reference price. Coordinators can propose a new one; an admin approves it once, then everyone can use it.</p>
 {% if msg %}<p class="ok font-semibold mb-2">{{ msg }}</p>{% endif %}{% if error %}<p class="bad font-semibold mb-2">{{ error }}</p>{% endif %}
 <div class="grid lg:grid-cols-3 gap-6">

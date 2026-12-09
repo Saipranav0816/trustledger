@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Tamper demo{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black">Tamper demo</h1>
+<div class="eyebrow">Demo only</div><h1 class="text-3xl font-black">Tamper demo</h1>
 <p class="mb-4 max-w-2xl">These buttons edit the database <b>directly</b>, like a dishonest insider would, skipping the app and the ledger. Then the ledger check shows exactly which record was changed. Demo only (DEMO_TOOLS=true).</p>
 <div class="grid md:grid-cols-2 gap-4 max-w-3xl">
   <form method="post" action="/admin/demo-tools/donation" class="card space-y-2">

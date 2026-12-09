@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Concerns{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-black mb-4">Public concerns</h1>
+<div class="eyebrow">Admin</div><h1 class="text-3xl font-black">Public questions</h1><p class="lead">Anyone can ask about a need. Answer here; the question and your answer are both public and on the ledger.</p>
 <table class="audit">
   <tr><th>Need</th><th>Concern</th><th>Raised</th><th>Answer (public)</th></tr>
   {% for c in rows %}

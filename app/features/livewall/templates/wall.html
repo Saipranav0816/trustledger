@@ -1,39 +1,38 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Live Wall · TrustLedger</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/static/tailwind.css"><link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/tailwind.css"><link rel="stylesheet" href="/static/theme.css"><link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
 <style>
- body{font-family:ui-sans-serif,system-ui,sans-serif;background:#fff;color:#000;margin:0;height:100vh;overflow:hidden}
- .hash{font-family:ui-monospace,Menlo,monospace;word-break:break-all}
- .label{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
- @keyframes pop{0%{transform:scale(.6);opacity:0;background:#000;color:#fff}60%{transform:scale(1.04);opacity:1;background:#000;color:#fff}100%{transform:scale(1);background:#fff;color:#000}}
- .pop{animation:pop 1.6s ease-out}
- @keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(3);opacity:0}}
- .ring{width:22px;height:22px;border:3px solid #000;border-radius:50%;animation:ring 1.4s ease-out 3}
- #map{height:100%;border:3px solid #000}
+ body{height:100vh;overflow:hidden}
+ #map{height:100%;border-radius:20px;overflow:hidden;background:#2A2019}
+ #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.8) sepia(.35) saturate(.8)}
+ @keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(3.2);opacity:0}}
+ .ring{width:24px;height:24px;border:3px solid var(--saffron);border-radius:50%;animation:ring 1.4s ease-out 3}
+ .leaflet-control-attribution{background:rgba(30,23,18,.7)!important;color:#c9b49c!important} .leaflet-control-attribution a{color:#F4A23A!important}
+ .wall .tiny{letter-spacing:.08em;text-transform:uppercase;opacity:.8;font-weight:700}
 </style></head>
-<body>
-<div class="h-full grid grid-cols-12 gap-4 p-4">
-  <div class="col-span-3 flex flex-col gap-3">
-    <div class="font-black text-3xl tracking-tight">TRUST<span class="bg-black text-white px-1">LEDGER</span></div>
-    <div class="label">Scan · give {{ amount|rupees }} · watch it appear</div>
-    <img src="data:image/png;base64,{{ qr }}" class="w-full border-4 border-black" alt="QR">
-    <div class="hash text-xs">{{ url }}</div>
-    <div class="border-4 border-black p-3"><div class="label">Now funding</div>
-      <div id="need" class="font-black text-lg">{% if need %}{{ need.code }} · {{ need.title }}{% else %}All needs funded{% endif %}</div>
-      <div class="h-3 border-2 border-black mt-2"><div id="bar" class="h-full bg-black" style="width:0"></div></div>
-      <div id="needtxt" class="text-sm mt-1"></div></div>
-    <div class="text-xs">Demo payment gateway: no real money moves. Every gift is written to a hash-chained public ledger.</div>
+<body class="wall">
+<div style="height:100vh;display:grid;grid-template-columns:minmax(260px,22%) 1fr minmax(320px,28%);gap:24px;padding:24px">
+  <div class="stack" style="display:flex;flex-direction:column;gap:16px;min-height:0">
+    <div class="logo" style="color:var(--cream)"><i></i>TrustLedger</div>
+    <div class="accent" style="font:700 22px/1.25 var(--font-head)">Scan · give {{ amount|rupees }} · watch it appear</div>
+    <div style="background:#fff;border-radius:20px;padding:14px"><img src="data:image/png;base64,{{ qr }}" style="width:100%;display:block" alt="QR code to give"></div>
+    <div class="hash" style="align-self:flex-start">{{ url }}</div>
+    <div class="card"><div class="tiny">Now funding</div>
+      <div id="need" style="font:600 18px/1.3 var(--font-head);margin-top:4px">{% if need %}{{ need.code }} · {{ need.title }}{% else %}All needs funded{% endif %}</div>
+      <div class="progress" style="margin-top:10px;background:#3D2F24"><span id="bar" style="width:0"></span></div>
+      <div id="needtxt" class="small" style="margin-top:6px"></div></div>
+    <div class="tiny" style="margin-top:auto;text-transform:none;letter-spacing:0;font-weight:400">Demo payment gateway: no real money moves. Every gift is written to a hash-chained public ledger.</div>
   </div>
-  <div class="col-span-5 h-full"><div id="map"></div></div>
-  <div class="col-span-4 flex flex-col gap-3 overflow-hidden">
-    <div class="grid grid-cols-3 gap-2 text-center">
-      <div class="border-4 border-black p-2"><div class="label">Gifts (24 h)</div><div id="cnt" class="text-4xl font-black">0</div></div>
-      <div class="border-4 border-black p-2"><div class="label">Raised (24 h)</div><div id="sum" class="text-3xl font-black">₹0</div></div>
-      <div class="border-4 border-black p-2"><div class="label">Ledger entries</div><div id="led" class="text-4xl font-black">0</div></div>
+  <div style="min-height:0"><div id="map"></div></div>
+  <div style="display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden">
+    <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">
+      <div class="card" style="padding:12px"><div class="tiny">Gifts · 24 h</div><div id="cnt" class="money accent" style="font-size:36px">0</div></div>
+      <div class="card" style="padding:12px"><div class="tiny">Raised · 24 h</div><div id="sum" class="money accent" style="font-size:26px;line-height:43px">₹0</div></div>
+      <div class="card" style="padding:12px"><div class="tiny">Ledger</div><div id="led" class="money accent" style="font-size:36px">0</div></div>
     </div>
-    <div class="label">Latest gifts · each with its ledger hash</div>
-    <div id="feed" class="flex flex-col gap-2"></div>
+    <div class="tiny">Latest gifts · each with its ledger hash</div>
+    <div id="feed" style="display:flex;flex-direction:column;gap:12px"></div>
   </div>
 </div>
 <script src="/static/vendor/leaflet/leaflet.js"></script>
@@ -42,11 +41,11 @@ const map=L.map('map',{zoomControl:false}).setView([13.0,77.6],8);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN'); const seen=new Set(); let first=true;
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function card(d,fresh){ const el=document.createElement('div'); el.className='border-4 border-black p-2'+(fresh?' pop':'');
-  el.innerHTML=`<div class="flex justify-between"><b class="text-2xl">${esc(d.name)}</b><b class="text-2xl">${inr(d.amount)}</b></div>
-  <div class="text-sm">${esc(d.case_code)} · ${esc(d.case_title)} · ${esc(d.village)}</div>
-  <div class="hash text-xs">ledger #${d.seq} · ${esc(d.hash.slice(0,32))}…</div>`; return el; }
-function pin(d,fresh){ L.circleMarker([d.lat,d.lng],{radius:8,color:'#000',fillColor:'#000',fillOpacity:1}).addTo(map).bindTooltip(esc(d.village));
+function card(d,fresh){ const el=document.createElement('div'); el.className='card'+(fresh?' pop':'');
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><b style="font:700 28px var(--font-head)">${esc(d.name)}</b><b class="money accent" style="font-size:28px">${inr(d.amount)}</b></div>
+  <div class="small" style="opacity:.85">${esc(d.case_code)} · ${esc(d.case_title)} · ${esc(d.village)}</div>
+  <div style="margin-top:6px"><span class="hash">ledger #${d.seq} · ${esc(d.hash.slice(0,24))}…</span></div>`; return el; }
+function pin(d,fresh){ L.circleMarker([d.lat,d.lng],{radius:9,color:'#1E1712',weight:2,fillColor:'#F4A23A',fillOpacity:1}).addTo(map).bindTooltip(esc(d.village));
   if(fresh){ const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:'<div class="ring"></div>',iconSize:[22,22]})}).addTo(map);
     setTimeout(()=>map.removeLayer(m),4500); map.flyTo([d.lat,d.lng],9,{duration:1.2}); } }
 async function tick(){

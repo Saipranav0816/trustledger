@@ -44,10 +44,9 @@ def home_slot(request, **_):
     tiles = [("Raised", rupees(s["raised"])), ("Spent", rupees(s["spent"])),
              ("Spending verified", f"{s['verified_pct']}%"), ("Needs closed", f"{s['closed']} / {s['needs']}"),
              ("Open red flags", str(s["open_flags"]))]
-    html = "".join(f'<div class="border border-black p-3"><div class="label">{k}</div><div class="text-2xl font-black">{v}</div></div>'
-                   for k, v in tiles)
-    return Markup(f'<section class="grid grid-cols-2 md:grid-cols-5 gap-2 mt-6">{html}</section>'
-                  f'<a class="underline text-sm" href="/dashboard">Open the public dashboard and map →</a>')
+    html = "".join(f'<div class="stat"><div class="v">{v}</div><div class="k">{k}</div></div>' for k, v in tiles)
+    return Markup(f'<div class="section-title"><h2>Live numbers</h2><a class="btn-plain" href="/dashboard">Dashboard and map →</a></div>'
+                  f'<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">{html}</section>')
 
 
 def register(app):

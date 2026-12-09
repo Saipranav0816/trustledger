@@ -21,5 +21,6 @@ def bell(request, **_):
     if not user or user["role"] != "donor":
         return ""
     n = get_db().notifications.count_documents({"user_id": user["id"], "read": False})
-    badge = f'<span class="bg-black text-white px-1 ml-0.5 text-xs">{n}</span>' if n else ""
-    return Markup(f'<a href="/notifications" title="Impact alerts" class="font-bold">🔔{badge}</a>')
+    badge = f' <b>{n}</b>' if n else ""
+    return Markup(f'<a href="/notifications" title="Impact alerts" class="badge {"b-info" if n else "b-plain"}" '
+                  f'style="min-height:34px;text-decoration:none">🔔{badge}</a>')

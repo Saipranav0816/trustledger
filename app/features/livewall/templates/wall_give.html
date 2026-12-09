@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Give {{ amount }} rupees{% endblock %}
 {% block content %}
-<div class="max-w-md mx-auto">
-  <div class="label">Live Wall · demo payment, no real money</div>
+<div class="card" style="max-width:460px;margin:0 auto">
+  <span class="badge b-warn">Live Wall · demo payment, no real money</span>
   {% if need %}
   <h1 class="text-3xl font-black mt-1">Give {{ amount|rupees }} to</h1>
   <div class="card mt-2"><div class="hash text-sm">{{ need.code }}</div><div class="text-xl font-black">{{ need.title }}</div>
@@ -12,7 +12,7 @@
     <div><div class="label">Your first name</div><input class="input text-xl" name="name" required minlength="2" maxlength="40" autocomplete="given-name"></div>
     {% else %}<p>Giving as <b>{{ user.name }}</b>.</p>{% endif %}
     <label class="flex gap-2 items-center"><input type="checkbox" name="show_name" value="1" checked> Show my first name on the big screen</label>
-    <button class="btn w-full text-xl py-3">Give {{ amount|rupees }}</button>
+    <button class="btn btn-lg btn-block">Give {{ amount|rupees }}</button>
     <p class="text-xs">Your money is locked to this one need. You'll get a receipt with a QR code to follow every rupee.</p>
   </form>
   {% else %}
