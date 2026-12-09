@@ -3,7 +3,7 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-ALL = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog"  # twofa tested on its own
+ALL = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice"  # twofa tested on its own
 
 
 @pytest.fixture()

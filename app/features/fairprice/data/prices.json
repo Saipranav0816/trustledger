@@ -1,0 +1,28 @@
+{
+  "source": "Approximate all-India average RETAIL prices in the style of the Dept. of Consumer Affairs Price Monitoring Cell (fcainfoweb.nic.in) and Agmarknet / data.gov.in. SAMPLE SNAPSHOT for the demo: replace with a real download before relying on it (see scripts/refresh_prices.py).",
+  "as_of": "2026-12 (sample)",
+  "region": "India average; Karnataka villages may differ a little",
+  "tolerance_pct": 20,
+  "items": [
+    {"name": "Rice", "unit": "kg", "price": 45, "match": ["rice", "chawal", "akki", "चावल", "ಅಕ್ಕಿ"]},
+    {"name": "Wheat", "unit": "kg", "price": 32, "match": ["wheat", "gehun", "गेहूं", "ಗೋಧಿ"]},
+    {"name": "Atta (wheat flour)", "unit": "kg", "price": 38, "match": ["atta", "wheat flour", "flour", "आटा"]},
+    {"name": "Tur / arhar dal", "unit": "kg", "price": 140, "match": ["toor", "tur", "arhar", "dal", "daal", "bele", "दाल", "ಬೇಳೆ", "ತೊಗರಿ"]},
+    {"name": "Moong dal", "unit": "kg", "price": 115, "match": ["moong", "hesaru bele"]},
+    {"name": "Urad dal", "unit": "kg", "price": 120, "match": ["urad", "uddu"]},
+    {"name": "Masoor dal", "unit": "kg", "price": 90, "match": ["masoor"]},
+    {"name": "Gram dal", "unit": "kg", "price": 90, "match": ["gram dal", "chana dal", "kadale bele"]},
+    {"name": "Sugar", "unit": "kg", "price": 46, "match": ["sugar", "cheeni", "chini", "sakkare", "चीनी", "ಸಕ್ಕರೆ"]},
+    {"name": "Jaggery (gur)", "unit": "kg", "price": 55, "match": ["jaggery", "gur", "bella", "ಬೆಲ್ಲ"]},
+    {"name": "Salt (iodised)", "unit": "kg", "price": 25, "match": ["salt", "namak", "uppu", "नमक", "ಉಪ್ಪು"]},
+    {"name": "Ragi", "unit": "kg", "price": 50, "match": ["ragi", "finger millet", "रागी", "ರಾಗಿ"]},
+    {"name": "Milk", "unit": "litre", "price": 58, "match": ["milk", "doodh", "haalu", "दूध", "ಹಾಲು"]},
+    {"name": "Groundnut oil", "unit": "litre", "price": 185, "match": ["groundnut oil", "kadalekai enne"]},
+    {"name": "Sunflower oil", "unit": "litre", "price": 160, "match": ["sunflower oil", "oil", "cooking oil", "enne", "tel", "तेल", "ಎಣ್ಣೆ"]},
+    {"name": "Mustard oil", "unit": "litre", "price": 170, "match": ["mustard oil", "sarson"]},
+    {"name": "Tea", "unit": "kg", "price": 280, "match": ["tea", "chai patti", "tea powder"]},
+    {"name": "Potato", "unit": "kg", "price": 30, "match": ["potato", "aloo", "aalugadde"]},
+    {"name": "Onion", "unit": "kg", "price": 35, "match": ["onion", "pyaz", "eerulli"]},
+    {"name": "Tomato", "unit": "kg", "price": 40, "match": ["tomato", "tamatar"]}
+  ]
+}

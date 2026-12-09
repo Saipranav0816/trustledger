@@ -1,0 +1,17 @@
+<div class="hidden" id="fairprice-anchor"></div>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const box=document.createElement('div'); box.id='fairprice-box'; box.className='border border-black p-2 text-sm';
+  box.innerHTML='<b>Fair-price check</b> <span class="text-xs">(market prices {{ snap.as_of }}, works offline)</span><div id="fp-out" class="text-xs mt-1">Add food items with quantity and price to see the fair cost.</div>';
+  const after=document.getElementById('need-form-after-items'); (after||document.getElementById('fairprice-anchor')).appendChild(box);
+  let tm=null; document.getElementById('items').addEventListener('input', ()=>{ clearTimeout(tm); tm=setTimeout(run, 400); });
+  async function run(){
+    const items=[...document.querySelectorAll('#items > div')].map(r=>{const [n,q,c]=r.querySelectorAll('input'); return {name:n.value,qty:q.value,unit_cost:c.value};}).filter(i=>i.name);
+    const r=await fetch('/fairprice/estimate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items})}); if(!r.ok) return;
+    const d=await r.json(), out=document.getElementById('fp-out'); const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+    let h=d.rows.map(x=> x.matched ? `${x.name}: fair ${inr(x.fair_unit)} each`+(x.over_pct!==null? ` · you entered ${inr(x.entered_unit)} (<b class="${x.over_pct>=d.tolerance_pct?'bad':'ok'}">${x.over_pct>0?'+':''}${x.over_pct}%</b>)`:'') : `${x.name}: no market price (not checked)`).join('<br>');
+    if(d.fair_matched) h+=`<div class="mt-1">Predicted fair cost of food items: <b>${inr(d.fair_matched)}</b>`+(d.over_pct!==null?` · entered ${inr(d.entered_matched)} · <b class="${d.over_pct>=d.tolerance_pct?'bad':'ok'}">${d.over_pct>=d.tolerance_pct?'⚠ '+d.over_pct+'% above market: an admin will be asked to check':'within fair range'}</b>`:'')+'</div>';
+    out.innerHTML=h||'Add food items to see the fair cost.';
+  }
+});
+</script>
