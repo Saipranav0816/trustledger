@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Live Wall · TrustLedger</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/tailwind.css"><link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<style>
+ body{font-family:ui-sans-serif,system-ui,sans-serif;background:#fff;color:#000;margin:0;height:100vh;overflow:hidden}
+ .hash{font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+ .label{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+ @keyframes pop{0%{transform:scale(.6);opacity:0;background:#000;color:#fff}60%{transform:scale(1.04);opacity:1;background:#000;color:#fff}100%{transform:scale(1);background:#fff;color:#000}}
+ .pop{animation:pop 1.6s ease-out}
+ @keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(3);opacity:0}}
+ .ring{width:22px;height:22px;border:3px solid #000;border-radius:50%;animation:ring 1.4s ease-out 3}
+ #map{height:100%;border:3px solid #000}
+</style></head>
+<body>
+<div class="h-full grid grid-cols-12 gap-4 p-4">
+  <div class="col-span-3 flex flex-col gap-3">
+    <div class="font-black text-3xl tracking-tight">TRUST<span class="bg-black text-white px-1">LEDGER</span></div>
+    <div class="label">Scan · give {{ amount|rupees }} · watch it appear</div>
+    <img src="data:image/png;base64,{{ qr }}" class="w-full border-4 border-black" alt="QR">
+    <div class="hash text-xs">{{ url }}</div>
+    <div class="border-4 border-black p-3"><div class="label">Now funding</div>
+      <div id="need" class="font-black text-lg">{% if need %}{{ need.code }} · {{ need.title }}{% else %}All needs funded{% endif %}</div>
+      <div class="h-3 border-2 border-black mt-2"><div id="bar" class="h-full bg-black" style="width:0"></div></div>
+      <div id="needtxt" class="text-sm mt-1"></div></div>
+    <div class="text-xs">Demo payment gateway: no real money moves. Every gift is written to a hash-chained public ledger.</div>
+  </div>
+  <div class="col-span-5 h-full"><div id="map"></div></div>
+  <div class="col-span-4 flex flex-col gap-3 overflow-hidden">
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div class="border-4 border-black p-2"><div class="label">Gifts (24 h)</div><div id="cnt" class="text-4xl font-black">0</div></div>
+      <div class="border-4 border-black p-2"><div class="label">Raised (24 h)</div><div id="sum" class="text-3xl font-black">₹0</div></div>
+      <div class="border-4 border-black p-2"><div class="label">Ledger entries</div><div id="led" class="text-4xl font-black">0</div></div>
+    </div>
+    <div class="label">Latest gifts · each with its ledger hash</div>
+    <div id="feed" class="flex flex-col gap-2"></div>
+  </div>
+</div>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script>
+const map=L.map('map',{zoomControl:false}).setView([13.0,77.6],8);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN'); const seen=new Set(); let first=true;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function card(d,fresh){ const el=document.createElement('div'); el.className='border-4 border-black p-2'+(fresh?' pop':'');
+  el.innerHTML=`<div class="flex justify-between"><b class="text-2xl">${esc(d.name)}</b><b class="text-2xl">${inr(d.amount)}</b></div>
+  <div class="text-sm">${esc(d.case_code)} · ${esc(d.case_title)} · ${esc(d.village)}</div>
+  <div class="hash text-xs">ledger #${d.seq} · ${esc(d.hash.slice(0,32))}…</div>`; return el; }
+function pin(d,fresh){ L.circleMarker([d.lat,d.lng],{radius:8,color:'#000',fillColor:'#000',fillOpacity:1}).addTo(map).bindTooltip(esc(d.village));
+  if(fresh){ const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:'<div class="ring"></div>',iconSize:[22,22]})}).addTo(map);
+    setTimeout(()=>map.removeLayer(m),4500); map.flyTo([d.lat,d.lng],9,{duration:1.2}); } }
+async function tick(){
+  try{ const r=await fetch('/wall/feed',{cache:'no-store'}); const j=await r.json(); const f=document.getElementById('feed');
+    j.items.slice().reverse().forEach(d=>{ if(seen.has(d.cid)) return; seen.add(d.cid); const fresh=!first;
+      f.prepend(card(d,fresh)); pin(d,fresh); while(f.children.length>6) f.lastChild.remove(); });
+    first=false; cnt.textContent=j.count_24h; sum.textContent=inr(j.sum_24h); led.textContent=j.ledger_size;
+    if(j.need){ need.textContent=j.need.code+' · '+j.need.title; bar.style.width=Math.min(100,100*j.need.raised/j.need.cap)+'%'; needtxt.textContent=inr(j.need.raised)+' of '+inr(j.need.cap)+' raised'; }
+  }catch(e){}
+}
+tick(); setInterval(tick,2000);
+</script>
+</body></html>

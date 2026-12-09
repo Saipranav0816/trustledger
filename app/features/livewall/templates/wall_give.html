@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Give {{ amount }} rupees{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto">
+  <div class="label">Live Wall · demo payment, no real money</div>
+  {% if need %}
+  <h1 class="text-3xl font-black mt-1">Give {{ amount|rupees }} to</h1>
+  <div class="card mt-2"><div class="hash text-sm">{{ need.code }}</div><div class="text-xl font-black">{{ need.title }}</div>
+    <div class="text-sm">{{ need.beneficiary.village }} · {{ need.raised|rupees }} of {{ need.cap|rupees }} raised</div></div>
+  {% if error %}<p class="bad font-semibold mt-2">{{ error }}</p>{% endif %}
+  <form method="post" action="/wall/give" class="space-y-3 mt-4">
+    {% if not user or user.role != 'donor' %}
+    <div><div class="label">Your first name</div><input class="input text-xl" name="name" required minlength="2" maxlength="40" autocomplete="given-name"></div>
+    {% else %}<p>Giving as <b>{{ user.name }}</b>.</p>{% endif %}
+    <label class="flex gap-2 items-center"><input type="checkbox" name="show_name" value="1" checked> Show my first name on the big screen</label>
+    <button class="btn w-full text-xl py-3">Give {{ amount|rupees }}</button>
+    <p class="text-xs">Your money is locked to this one need. You'll get a receipt with a QR code to follow every rupee.</p>
+  </form>
+  {% else %}
+  <h1 class="text-3xl font-black mt-1">All needs are funded right now 🎉</h1><p>Thank you for wanting to help.</p>
+  {% endif %}
+</div>
+{% endblock %}

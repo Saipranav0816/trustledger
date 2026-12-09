@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_app_password: str = ""
     # empty = core only. twofa is left out by default so the demo login stays quick.
-    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice"
+    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice,livewall"
     spot_check_rate: float = 0.1      # share of closed cases picked for a random call/visit check
     auto_approve_max: int = 0         # e.g. 5000: low-risk needs under this are approved by the system (0 = off)
     auto_seed: bool = True
@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     # here so a photo/browser location taken at the venue is not flagged as far away.
     demo_site_lat: float = 12.9020
     demo_site_lng: float = 77.5186   # admin "Tamper demo" page that edits the DB directly; turn OFF for real use
+    # Live Wall (projector page): amount judges give from their phones, and an optional fixed need code
+    wall_amount: int = 100
+    wall_case: str = ""
     upload_dir: str = "uploads"
     base_url: str = "http://localhost:8000"
 
