@@ -4,12 +4,12 @@
 > To continue the build: read `01_PLAN.md`, then `02_BUILD_STAGES.md`, then the "Next step" below. `04_MOCKS_AND_CONFIG.md` lists what is mock and how to make it real. `05_DEMO_SCRIPT.md` is the judge demo.
 
 ## Current state
-- **Current stage:** All planned build stages (1–8) are done. Remaining work is for the team: deploy on Render (optional), record a backup video, rehearse with `docs/05_DEMO_SCRIPT.md`. Stretch items (Stage 9) only if asked.
-- **Last updated:** Tue 8 Dec 2026, 11:05 PM IST
+- **Current stage:** Stages 1–8 done (8 Dec). Stage 10, the team's 7 ideas (voice entry, addable items, fair-price check, Live Wall, rupee tracker, WhatsApp share, 80G + 10BD), was built on 9 Dec **without running tests** (team rule: test only after the whole build is complete). Next: run the full test suite and the manual checks in `testing/HOW_TO_TEST.md`, then rehearse.
+- **Last updated:** Wed 9 Dec 2026, 11:10 AM IST
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger, working branch `claude/project-thread-m75ra5` (merge to `main` when the team is happy). The repo is public, so never commit `.env` or keys.
 - **How to run:** see "How to run (as built)" at the top of `02_BUILD_STAGES.md`.
 - **Mock vs real setup:** every demo stand-in (demo payment gateway, simulated SMS, in-memory DB, demo accounts...) and the `.env` settings that replace it are listed in [`04_MOCKS_AND_CONFIG.md`](04_MOCKS_AND_CONFIG.md). Update it whenever a stand-in is added or removed.
-- **Next step:** team rehearses the demo. If more time: optional Stage 9 items in `02_BUILD_STAGES.md`, merge the branch into `main`. Add-ons go in `app/features/<name>/` with `register(app)`; use `events.on`, `register_slot`, `register_nav`, `add_template_dir`, `raise_flag`. Do not edit core files.
+- **Next step:** when the team says the build is complete, run `python -m pytest -q` (78 earlier tests + 7 new Stage 10 test files, never run yet) and the Stage 10 manual checks; fix what fails; then rehearse the demo. If more time: optional Stage 9 items in `02_BUILD_STAGES.md`, merge the branch into `main`. Add-ons go in `app/features/<name>/` with `register(app)`; use `events.on`, `register_slot`, `register_nav`, `add_template_dir`, `raise_flag`. Do not edit core files.
 
 ## Stage checklist
 | Stage | Status | Notes |
@@ -23,6 +23,7 @@
 | 6 P1 Wow | **Done** | Red flags (incl. photo reuse), QR, dashboard, Impact alerts, daily anchor; 66 tests pass |
 | 7 P2 Delight + P3 Polish | **Done** | My Impact + card, concerns + Trust Score, signatures, thank-you, admin 2FA (off by default); 75 tests pass |
 | 8 Demo data, deploy, rehearse | **Done (code)** | Demo data with 2 planted frauds, tamper-demo page, offline CSS, render.yaml, demo script. Deploy + video + rehearsal are for the team |
+| 10 Team ideas (P4) | **Built, not yet tested** | voice, catalog, fairprice, livewall, tracker, whatsapp, tax80g add-ons. Tests written, not run (by request) |
 
 ## Open questions for the team
 - Exact demo time on Thursday (assumed 10:00 AM IST).
@@ -30,11 +31,17 @@
 - Razorpay: not available to the team (needs PAN). Demo gateway in use. If keys are ever obtained, put them in `.env`; never commit them.
 
 ## Known issues
+- Stage 10 add-ons have not been run or tested yet (by the team's choice). Expect small fixes when testing.
+- Voice entry needs Chrome or Edge with internet (browser speech service). Typing in the same box works everywhere.
+- Fair-price numbers are a labelled sample snapshot, not live government data.
+- Live Wall: judges' phones must reach the server. Use a deployed URL, or set `BASE_URL` to the laptop's Wi-Fi address on the same network.
 - Map tiles (OpenStreetMap) need internet; everything else works offline.
 - Payments run on the built-in demo gateway (no Razorpay keys; Razorpay needs a PAN). Live Razorpay checkout never run end to end; unit tests cover its order, cap and signature logic.
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Wed 9 Dec, 11:10 AM IST** — Docs updated for Stage 10: plan (features F1–F7, priorities, isolation, and "An ideal case, end to end" in §9), build guide (Stage 10 as built), mocks doc (price snapshot, speech service, NGO/80G sample numbers, guest donors, Live Wall URL), demo script (Live Wall, voice, tracker), and the test guide.
+- **Wed 9 Dec, 10:53–11:00 AM IST** — Stage 10 built (team's own ideas, approved 10:49 AM): voice need entry (kn/hi/en), addable village items with one-time approval in Today, fair-price check (offline snapshot, yellow flags at +20%), Live Wall, rupee tracker map, WhatsApp share, 80G receipts + yearly statement CSV (10BD layout; now Form No. 113). Small core plug points: `need_form` and `trail_top` slots, `register_inbox()`. Tests written, **not run** (team rule since 9 Dec morning).
 - **Tue 8 Dec, 11:05 PM IST** — Corrected the log times (earlier entries were stamped too late; times now match the git commits). Removed "daily seal" from the Later list (the nightly anchor already does it).
 - **Tue 8 Dec, 10:51 PM IST** — Demo fix from testing: TL-0005 (delivered live on stage) is seeded at the venue (`DEMO_SITE_LAT/LNG`, default RNSIT Bengaluru) so a venue photo is not flagged far away; demo script gives a safe sample phone for the live new need.
 - **Tue 8 Dec, 10:47 PM IST** — Fixes from Stage 7 testing: signatures page flags staff entries with a missing signature; Trust Score skips parts with no data and says "not enough data yet" on a fresh install. Tests: 78 passed.

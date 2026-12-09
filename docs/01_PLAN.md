@@ -31,6 +31,8 @@ This is the whole app. Say it to judges exactly like this:
 
 ```
 1. NEED      Field coordinator posts a need (who, what, how much, where).
+             They can just say it (Kannada / Hindi / English); prices are checked
+             against market rates while they type.
 2. APPROVE   Admin checks it and approves it. A funding cap is set.
 3. DONATE    Donor pays through Razorpay for that exact need. Money is locked to it.
 4. DELIVER   Admin buys the items; coordinator delivers and uploads proof
@@ -102,6 +104,17 @@ Separation of duties: nobody can approve or verify a case they created.
 | T4 | Admin 2FA | Admin login needs a TOTP code (`pyotp`, any authenticator app). |
 | T5 | Privacy masking | Beneficiary names and phones are masked on public pages (e.g. "R*** K***", "98******21"), in line with India's DPDP Act 2023. |
 
+### Team's own ideas (approved 9 Dec, built 9 Dec as add-ons)
+| # | Feature | One-line pitch |
+| --- | --- | --- |
+| F1 | Voice need entry | The coordinator taps the mic and says the need in Kannada, Hindi or English; the form fills itself for review (free browser Web Speech API). |
+| F2 | Addable village items | One shared item list with reference prices; a coordinator proposes a new item, an admin approves it once in Today, then everyone can use it. |
+| F3 | Fair-price check | An offline snapshot of market prices predicts the fair cost of food items; 20% or more above market raises a yellow flag. Plain lookup, not AI. |
+| F4 | Live Wall | Projector page with a QR; judges give ₹100 from their phones and their name, a map pin and the new ledger hash pop up within ~2 s. |
+| F5 | Rupee tracker | The receipt QR shows an animated map: donor → NGO → vendor → village, each stop stamped with its proof and ledger hash. |
+| F6 | WhatsApp share | One-tap share buttons (wa.me links) on needs, receipts, trails and delivery proof. |
+| F7 | 80G receipts + yearly statement | Printable 80G receipt per donation (donor PAN saved once) and a one-click yearly donation statement CSV in the Form 10BD layout (Form No. 113 under the Income-tax Act, 2025). |
+
 ### Stretch (only after everything above works)
 Offline PWA for coordinators; "close the gap" nudge for nearly-funded needs; delivery promise date; live counter; live updates via Server-Sent Events; open data API + standalone `verify.py`; Razorpay webhooks.
 
@@ -109,7 +122,7 @@ Offline PWA for coordinators; "close the gap" nudge for nearly-funded needs; del
 Donor-consent reallocation + Razorpay test refunds; vendor price benchmark; overhead meter; ledger CSV export (the daily seal is already done by the nightly anchor, T1); idle-fund alarm; PDF receipts; Kannada/Hindi toggle; coordinator integrity score.
 
 ### Explicitly not built
-Live payments, blockchain, paid SMS, paid maps, paid AI APIs, Aadhaar/government lookups, mobile app.
+Live payments, blockchain, paid SMS, paid maps, paid AI APIs, Aadhaar/government lookups, mobile app, live government price API (a bundled price snapshot is used instead).
 
 ## 5a. Feature priorities (work strictly top-down)
 
@@ -143,6 +156,13 @@ Every feature has one tier. Finish a whole tier before starting the next. If tim
 | T2 | Per-person Ed25519 signatures | P2 | `app/features/signatures` | optional `sig` field on ledger entries (outside the hash); Verify skips signatures if off |
 | I3 | Beneficiary thank-you | P3 | `app/features/thanks` | listens to `proof.otp_verified` |
 | T4 | Admin 2FA (TOTP) | P3 | `app/features/twofa` | optional extra login step |
+| F1 | Voice need entry | P4 Team ideas | `app/features/voice` | slot `need_form`; fills the form in the browser, saves nothing |
+| F2 | Addable village items | P4 | `app/features/catalog` | own `catalog_items`; slot `need_form`; Today task via `register_inbox()` |
+| F3 | Fair-price check | P4 | `app/features/fairprice` | listens to `case.created`, `purchase.recorded`; writes only via `raise_flag()` |
+| F4 | Live Wall | P4 | `app/features/livewall` | uses core `create_user` / `create_order` like a browser would; own `wall_guests` |
+| F5 | Rupee tracker | P4 | `app/features/tracker` | read-only; slots `trail_top`, `receipt` |
+| F6 | WhatsApp share | P4 | `app/features/whatsapp` | slots only |
+| F7 | 80G receipts + 10BD/113 export | P4 | `app/features/tax80g` | own `tax_profiles`; reads donations; ledger event `tax.statement_exported` |
 | X* | Everything in the stretch list (§5) | Stretch | one folder each | events only |
 
 ## 5b. Isolation rules (no cascading failures)
@@ -152,9 +172,9 @@ The core never knows the add-ons exist. A broken or switched-off add-on can neve
 1. **Core emits events, add-ons listen.** Core calls `events.emit("case.approved", data)`; add-ons subscribe with `@events.on(...)`. Core never imports anything from `app/features/`.
 2. **One folder per add-on.** `app/features/<name>/` holds its own routes, pages (templates) and MongoDB collection(s). Add-ons never import each other.
 3. **Add-ons read core data but never write it.** Exceptions: add-ons may append their OWN audit events to the ledger with `ledger.append()` (e.g. `concern.raised`), and the signatures add-on fills the optional `sig` field. The main exception is `raise_flag(case_id, rule, detail)`, a core function that writes a flag and a ledger entry. Closure checks for open flags, so red flags can block a case without touching core code.
-4. **Switch each add-on on or off** with one line in `.env`: `FEATURES=redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,twofa`. Missing names are not loaded; their links and page slots disappear.
+4. **Switch each add-on on or off** with one line in `.env`: `FEATURES=redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice,livewall,tracker,whatsapp,tax80g` (add `twofa` for admin 2FA). Missing names are not loaded; their links and page slots disappear.
 5. **Errors are caught.** Every event handler runs in `try/except`; errors are logged to a `feature_errors` collection and shown on the admin page, never raised into a core request.
-6. **Optional touch points only.** Signatures are an optional `sig` field on ledger entries, not part of the hash, and Verify skips them when the feature is off. 2FA is an optional step after password login. Trust Score leaves out the concerns metric if concerns is off. Page slots (`{% block feature_slots %}`) stay empty without their add-on.
+6. **Optional touch points only.** Signatures are an optional `sig` field on ledger entries, not part of the hash, and Verify skips them when the feature is off. 2FA is an optional step after password login. Trust Score leaves out the concerns metric if concerns is off. Page slots (`{{ slot('name') }}`, e.g. `need_form` inside the need form, `trail_top` on the trail page) stay empty without their add-on. Add-ons can add tasks to the admin's Today inbox with `register_inbox(fn)`; a failing provider is skipped.
 7. **Fixed event names (contract)** (`proof.otp_verified` fires for any delivery confirmation; `data.method` = beneficiary / witness / paper): `case.created`, `case.approved`, `case.rejected`, `donation.paid`, `purchase.recorded`, `stock.moved`, `proof.photo_uploaded`, `proof.invoice_uploaded`, `proof.otp_verified`, `case.closed`, `case.sent_back`, `ledger.appended`. Changing one means updating all three docs.
 8. **Tests.** `tests/core/` must pass with `FEATURES=` empty. Each add-on has `tests/features/<name>/`. Run core tests after every add-on change.
 
@@ -208,3 +228,19 @@ MongoDB (Atlas M0 free tier, or local mongod)   +   /uploads folder (files, SHA-
 
 ## 8. Risks
 Venue Wi-Fi (keep localhost + backup video); EXIF GPS stripped by phones (browser geolocation fallback, seeded demo photo); Razorpay keys (test keys from dashboard Test Mode; if unavailable the app shows a clear error); scope creep (freeze 12:30 AM Thursday).
+
+## 9. An ideal case, end to end (every feature, in simple words)
+
+One family, one need, from the village to the tax receipt. Names are examples.
+
+1. **The coordinator says the need.** Kiran, a field coordinator, visits Lakshmi in Hosahalli. On "Post a need" Kiran picks Kannada, taps 🎤 and says: "ಹೆಸರು Lakshmi, phone 98765 43210, Hosahalli ಗ್ರಾಮ, 25 ಕೆಜಿ ಅಕ್ಕಿ, 5 ಕೆಜಿ ಬೇಳೆ ಮತ್ತು 2 ಲೀಟರ್ ಎಣ್ಣೆ" (voice, F1). The name, phone, village and three item rows fill in by themselves. Prices come from the shared item list (F2). Lakshmi also needs a mosquito net, which is not on the list, so Kiran proposes "Mosquito net, ₹250" on the Items page.
+2. **The price is checked while typing.** The fair-price box (F3) says rice is fair at ₹45/kg and Kiran's ₹50 is within range. Had Kiran typed ₹70, it would show "+56%" and the need would get a yellow ABOVE_FAIR_PRICE flag for the admin. Kiran presses "Use my location" and posts. The need is written to the ledger and Kiran's signature is attached (T2).
+3. **The admin approves in one place.** Asha opens Today. Two tasks: "New village item to approve" (the mosquito net, approved in one click and now usable by every coordinator) and "Approve need" with a green light: not Asha's own need, no duplicate phone, no open flags (S2). Asha approves with a cap. Nobody can approve a need they posted.
+4. **People donate, live.** On stage the Live Wall (F4) is on the projector. A judge scans the QR, types "Anita" and gives ₹100 on the demo payment screen. Within two seconds "Anita ₹100" pops up with a pin on Hosahalli and the new ledger hash. Divya, a regular donor, gives the rest from the need page. Every payment's signature is checked, the money is locked to this need, and over-cap gifts are refused. Divya shares the need on WhatsApp (F6) to bring in friends.
+5. **Receipts.** Each donor gets a receipt with a Contribution ID and a QR (S3). Divya saved her PAN once, so "80G tax receipt" gives a printable receipt with the NGO's 80G number and the amount in words (F7). Divya's bell 🔔 shows each step as it happens (I1).
+6. **Buying.** Funding is complete, so Today shows "Buy items". Asha records the shop bill (invoice photo + amount). The ledger stores the invoice's fingerprint, and stock moves in by batch. The fair-price check compares the bill with market prices (BILL_ABOVE_MARKET if 20% or more above). Spending more than was donated is blocked.
+7. **Delivery with proof.** Kiran delivers and takes a photo. GPS and date are checked against the village (PHOTO_FAR, PHOTO_TOO_OLD, and PHOTO_REUSED for a recycled photo). Lakshmi gets a one-time code by SMS (simulated) and reads it out. With no phone, a village witness gets the code; as a last resort there is a paper slip with a yellow flag. With her consent, Lakshmi leaves a thank-you that goes to every donor (I3).
+8. **Close.** The case shows all green in Today, and Asha presses "Verify & close", or "Close all clean" for many cases at once. One case in ten is picked for a random phone or visit spot check.
+9. **Anyone can follow and check.** Divya scans her receipt QR. The rupee tracker (F5) animates ₹ from her, to the NGO, to the shop, to Hosahalli, with each stop showing its proof and ledger hash, and the full trail below. Anyone can press "Verify ledger": a database edit shows red at the exact entry. Each night the ledger's Merkle root is published on GitHub (T1). Names and phones are masked on public pages (T5). The public dashboard, Trust Score and "Raise a concern" box keep the NGO answerable (I4). My Impact gives Divya a shareable card (I2).
+10. **Year end.** Asha opens "Tax (80G)" and downloads the year's donation statement CSV in the Form 10BD layout (now Form No. 113), ready for the accountant. The export itself is written to the ledger.
+
