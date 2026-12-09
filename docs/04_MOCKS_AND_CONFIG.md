@@ -19,6 +19,8 @@
 | 9 | **Spot-check rate** 1 in 10 and **auto-approve off**. Not mock data, but demo-friendly defaults. | `app/config.py`, `app/core/proofs/service.py` (`close()`), `app/core/cases/service.py` (`_maybe_auto_approve()`) | Tune for real use. | `SPOT_CHECK_RATE=0.1`, `AUTO_APPROVE_MAX=0` (e.g. `5000`) |
 | 10 | **OpenStreetMap map tiles from the internet** (dashboard, My Impact, Live Wall, rupee tracker). (Tailwind CSS and Leaflet are now served locally from `app/static/`.) Maps show grey with no internet. | `app/features/dashboard/templates/dashboard.html`, `app/features/myimpact/templates/myimpact.html` | Fine for real use (free). For a fully offline venue, accept a blank map. | none |
 
+| 24 | **Road routes for the rupee tracker** come from the free public OSRM server (OpenStreetMap roads, no key, fair use ≈ 1 request/s). The app saves each route after the first fetch. Offline or blocked, it draws straight dashed lines. The vendor stop is still an approximate point (no vendor address is stored). | `app/features/tracker/routes.py`, `scripts/fetch_routes.py`, `data/routes.json` | For an offline venue, run `python -m scripts.fetch_routes` once with internet and commit `routes.json`. For heavy use, self-host OSRM and set `OSRM_URL`. Set `ROUTING=off` to never call it. | `ROUTING=osrm/off`, `OSRM_URL` |
+
 ## Not mock, but needs real values before a public demo
 - `MONGO_URL` (row 1), `JWT_SECRET` (row 5), `BASE_URL` (row 7 and 23), `AUTO_SEED=false` after creating real staff (row 4), real NGO 80G details (row 20).
 

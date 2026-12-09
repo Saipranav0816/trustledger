@@ -1,6 +1,6 @@
 # 06 — DESIGN PLAN: warm, clean, phone-friendly look
 
-> Status: **PROPOSAL, waiting for the team's approval** (Wed 9 Dec 2026). Nothing in the app has been restyled yet.
+> Status: **APPROVED and BUILT** (Wed 9 Dec 2026, ~12:30 PM IST). The live stylesheet is `app/static/theme.css`, with fonts in `app/static/fonts/`. `docs/design/` keeps the original static preview.
 > Preview files: `docs/design/` (open `home.html`, `need.html`, `today.html`, `tracker.html`, `wall.html`, `parts.html` in a browser; resize the window to phone width to see the phone layout). The proposed stylesheet is `docs/design/theme.css`.
 > Rule for the restyle: **only templates and CSS change**. No routes, services, ledger, tests or add-on logic are touched, so the 5-step flow cannot break.
 
@@ -134,3 +134,10 @@ Estimated effort: about half a day of template work. Because no Python logic cha
 - Is terracotta + saffron the right warmth, or would you prefer a softer green-led palette?
 - Is the app name and logo staying "TrustLedger" with the saffron-to-terracotta tile?
 - Should Kannada / Hindi labels for buttons be added now (a language switch), or later?
+
+## 11. As built (9 Dec)
+- `app/static/theme.css` holds the tokens and components above, plus an "app layer" that restyles the older class names every template uses (`.btn`, `.btn-ghost`, `.card`, `.input`, `.label`, `table.audit`, `.pill`, `.ok`, `.bad`, `.hash`, hard black borders). Pages that were not rewritten, including all add-on pages, still get the warm look.
+- `base.html`: sticky top bar. It shows the 5 most useful links for the role (ordered per role), puts the rest under "More ▾", has the 🔔 and a round avatar. Phones get a bottom tab bar with 4 role tabs plus a "More" sheet, and a footer. A small script turns every `table.audit` into label/value cards on phones and shows "Working…" on submit buttons to stop double taps.
+- Rewritten for clarity: home (hero, 5 steps, live numbers, Trust Score, featured needs), needs, need page (status banner "Where it stands", who it helps, what the money buys, proof, give box that is sticky on desktop and first on phones, ledger folded away), login (demo-account buttons that fill the form), sign up, demo payment, receipt ("Thank you"), Today (greeting, legend chips, colour-edged task cards), post a need (ready-to-deliver card, phone-friendly item rows), Live Wall (dark projector mode, darkened map tiles).
+- Every other page got an eyebrow line, a clearer title and a one-line explanation.
+- The only Python changes are presentation: `pages.py` passes 3 featured needs to home, and add-on slot HTML (dashboard tiles, Trust Score card, flag and concern banners, 🔔) uses the new classes.

@@ -258,5 +258,10 @@ Small core changes, made so add-ons can plug in (no add-on imported by core):
 - Tailwind CSS rebuilt for the new pages.
 - **Check it:** see `testing/HOW_TO_TEST.md` → Stage 10.
 
+## Stage 11 — New look + road-following tracker (Wed 9 Dec)  [P4]
+- **Look:** see `06_DESIGN_PLAN.md` §11 (as built). Templates and CSS only; routes, services and tests are unchanged. Rebuild Tailwind after template edits.
+- **Tracker roads:** `app/features/tracker/routes.py`. Each leg (NGO → vendor, vendor → village) comes from the free OSRM service (`OSRM_URL`, default router.project-osrm.org, no key, max 1 request/s). It is looked up in this order: the bundled file `data/routes.json` (written by `python -m scripts.fetch_routes`), then the `route_cache` collection, then a live fetch (4 s timeout, a failure is retried after 10 min). Routes are warmed in the background at startup and on `case.approved`, `purchase.recorded` and `proof.otp_verified`. The donor → NGO leg is an online payment, so it is drawn as a curved dotted arc, not a road. If there is no route, a straight dashed line is drawn. `ROUTING=off` disables network calls (tests set this). The browser animates the ₹ coin by distance along the road points.
+- Tests written, not run: `tests/features/test_tracker.py` (legs fall back to straight lines with routing off; a cached route is used).
+
 ## Optional stages (only if Stage 8 passes before Wed midnight)
 9a Offline PWA for coordinators · 9b close-the-gap nudge · 9c delivery promise date · 9d live counter · 9e SSE live updates · 9f open data API + standalone `verify.py` · 9g Razorpay webhooks · 9h donor-consent reallocation + test refunds · 9i vendor price benchmark · 9j overhead meter · 9k idle-fund alarm · 9l PDF receipts · 9m Kannada/Hindi · 9n coordinator score.
