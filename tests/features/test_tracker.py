@@ -1,0 +1,24 @@
+"""Rupee tracker: four stops, done ones carry the ledger hash of that step."""
+import pytest
+
+from app.db import get_db
+
+
+@pytest.mark.features("tracker")
+def test_tracker_stops_follow_the_case(client, funded_case):
+    don = get_db().donations.find_one({"case_code": funded_case["code"], "status": "paid"})
+    cid = don["contribution_id"]
+    s = client.get(f"/api/track/{cid}").json()["stops"]
+    assert [x["key"] for x in s] == ["donor", "ngo", "vendor", "village"]
+    assert s[0]["done"] and len(s[0]["hash"]) == 64
+    assert not s[2]["done"] and not s[3]["done"]
+    assert "Rupee tracker" in client.get(f"/trail/{cid}").text
+    assert "Watch my rupee travel" in client.get(f"/receipt/{cid}").text
+    assert client.get("/track/CN-NOPE").status_code == 404
+
+
+@pytest.mark.features("tracker")
+def test_tracker_village_point_is_rounded(client, funded_case):
+    don = get_db().donations.find_one({"case_code": funded_case["code"], "status": "paid"})
+    v = client.get(f"/api/track/{don['contribution_id']}").json()["stops"][3]
+    assert v["lat"] == round(funded_case["lat"], 2)

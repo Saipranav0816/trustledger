@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_app_password: str = ""
     # empty = core only. twofa is left out by default so the demo login stays quick.
-    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice,livewall"
+    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice,livewall,tracker"
     spot_check_rate: float = 0.1      # share of closed cases picked for a random call/visit check
     auto_approve_max: int = 0         # e.g. 5000: low-risk needs under this are approved by the system (0 = off)
     auto_seed: bool = True
@@ -28,6 +28,15 @@ class Settings(BaseSettings):
     # here so a photo/browser location taken at the venue is not flagged as far away.
     demo_site_lat: float = 12.9020
     demo_site_lng: float = 77.5186   # admin "Tamper demo" page that edits the DB directly; turn OFF for real use
+    # The NGO's own details (used on 80G receipts, Form 10BD export and the rupee tracker map).
+    # Defaults are SAMPLE values for the demo; see docs/04_MOCKS_AND_CONFIG.md.
+    ngo_name: str = "TrustLedger Demo Foundation (sample)"
+    ngo_address: str = "RNSIT Campus, Channasandra, Bengaluru 560098 (sample)"
+    ngo_pan: str = "AAATT0000T"
+    ngo_80g_reg_no: str = "AAATT0000TF20261 (sample)"
+    ngo_80g_valid: str = "AY 2026-27 to AY 2030-31 (sample)"
+    ngo_lat: float = 12.9020
+    ngo_lng: float = 77.5186
     # Live Wall (projector page): amount judges give from their phones, and an optional fixed need code
     wall_amount: int = 100
     wall_case: str = ""

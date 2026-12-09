@@ -1,0 +1,44 @@
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<div class="mt-4 border-2 border-black">
+  <div class="flex items-center justify-between bg-black text-white px-3 py-1"><span class="label">Rupee tracker · {{ don.contribution_id }}</span>
+    <button type="button" class="underline text-sm" id="tl-replay">▶ Replay</button></div>
+  <div id="tl-map" style="height: {{ '300px' if compact else '62vh' }}"></div>
+  <ol class="grid md:grid-cols-4 text-sm">
+    {% for s in stops %}
+    <li id="tl-stop-{{ loop.index0 }}" class="p-2 border-t border-black {{ '' if s.done else 'opacity-40' }} {{ 'md:border-l' if not loop.first }}">
+      <div class="label">{{ loop.index }}. {{ s.label }}{% if not s.done %} · not yet{% endif %}</div>
+      <div class="font-semibold">{{ s.title }}</div>
+      <div class="text-xs">{{ s.proof }}{% if s.link %} · <a class="underline" href="{{ s.link }}" target="_blank">see proof</a>{% endif %}</div>
+      {% if s.hash %}<div class="hash text-xs mt-1">ledger #{{ s.seq }} · {{ s.hash[:24] }}…</div>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</div>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script>
+(function(){
+  const S={{ stops|tojson }}; const done=S.filter(s=>s.done);
+  const map=L.map('tl-map',{scrollWheelZoom:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  map.fitBounds(S.map(s=>[s.lat,s.lng]),{padding:[30,30]});
+  S.forEach((s,i)=>L.circleMarker([s.lat,s.lng],{radius:9,color:'#000',weight:2,fillColor:s.done?'#000':'#fff',fillOpacity:1}).addTo(map)
+     .bindTooltip((i+1)+'. '+s.label,{permanent:true,direction:'top',offset:[0,-8]}));
+  L.polyline(S.map(s=>[s.lat,s.lng]),{color:'#999',dashArray:'6 6',weight:2}).addTo(map);
+  const trail=L.polyline([],{color:'#000',weight:4}).addTo(map);
+  const coin=L.marker([S[0].lat,S[0].lng],{icon:L.divIcon({className:'',html:'<div style="width:30px;height:30px;border-radius:50%;background:#000;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 0 2px #000">₹</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map);
+  function hi(i){ document.querySelectorAll('[id^=tl-stop-]').forEach(e=>e.classList.remove('bg-black','text-white')); const e=document.getElementById('tl-stop-'+i); if(e) e.classList.add('bg-black','text-white'); }
+  function play(){
+    trail.setLatLngs([[done[0]?.lat||S[0].lat, done[0]?.lng||S[0].lng]]); coin.setLatLng([S[0].lat,S[0].lng]); hi(0);
+    let leg=0;
+    function step(){
+      if(leg>=done.length-1) return;
+      const a=done[leg], b=done[leg+1], t0=performance.now(), dur=1600;
+      (function frame(t){ const k=Math.min(1,(t-t0)/dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+        const p=[a.lat+(b.lat-a.lat)*e, a.lng+(b.lng-a.lng)*e]; coin.setLatLng(p); trail.addLatLng(p);
+        if(k<1) requestAnimationFrame(frame); else { leg++; hi(S.indexOf(b)); setTimeout(step,700); } })(t0);
+    }
+    setTimeout(step,600);
+  }
+  document.getElementById('tl-replay').addEventListener('click',play); play();
+})();
+</script>

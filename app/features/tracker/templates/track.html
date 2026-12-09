@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Rupee tracker {{ don.contribution_id }}{% endblock %}
+{% block content %}
+<div class="label">Watch my rupee travel</div>
+<h1 class="text-3xl font-black">{{ don.amount|rupees }} for <a class="underline" href="/case/{{ case.code }}">{{ case.code }} · {{ case.title }}</a></h1>
+<p class="text-sm">Every stop is a step written in the public, hash-chained ledger. Grey stops have not happened yet.</p>
+{% include "track_map.html" %}
+<p class="mt-3 flex gap-3"><a class="btn" href="/trail/{{ don.contribution_id }}">Full step-by-step trail</a><a class="btn-ghost" href="/ledger?verify=1">Verify the ledger</a></p>
+{% endblock %}

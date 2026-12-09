@@ -8,6 +8,7 @@
 <div class="mt-3 border-2 p-2 inline-block {{ 'ok' if verify.ok else 'bad' }}" style="border-color: {{ '#15803d' if verify.ok else '#b91c1c' }}">
   {{ '✓ Ledger verified just now: ' ~ verify.checked ~ ' entries intact' if verify.ok else '✗ Ledger verification failed — see /ledger' }}
 </div>
+{{ slot('trail_top', don=don, case=case) }}
 <ol class="mt-6 border-l-4 border-black ml-3">
   {% for s in steps %}
   <li class="ml-6 mb-5 relative">
