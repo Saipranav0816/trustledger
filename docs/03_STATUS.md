@@ -5,7 +5,8 @@
 
 ## Current state
 - **Current stage:** Stages 1–8 done (8 Dec). Stage 10, the team's 7 ideas (voice entry, addable items, fair-price check, Live Wall, rupee tracker, WhatsApp share, 80G + 10BD), was built on 9 Dec **without running tests** (team rule: test only after the whole build is complete). Next: run the full test suite and the manual checks in `testing/HOW_TO_TEST.md`, then rehearse.
-- **Last updated:** Wed 9 Dec 2026, 11:10 AM IST
+- **Last updated:** Wed 9 Dec 2026, 11:35 AM IST
+- **Waiting on the team:** approval of the new look (`06_DESIGN_PLAN.md`, preview in `docs/design/`). Deploy (Render + Atlas) is paused until the look is done.
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger, working branch `claude/project-thread-m75ra5` (merge to `main` when the team is happy). The repo is public, so never commit `.env` or keys.
 - **How to run:** see "How to run (as built)" at the top of `02_BUILD_STAGES.md`.
 - **Mock vs real setup:** every demo stand-in (demo payment gateway, simulated SMS, in-memory DB, demo accounts...) and the `.env` settings that replace it are listed in [`04_MOCKS_AND_CONFIG.md`](04_MOCKS_AND_CONFIG.md). Update it whenever a stand-in is added or removed.
@@ -40,6 +41,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Wed 9 Dec, 11:35 AM IST** — Team asked for a warm, clean, phone-friendly frontend before deploying. Wrote `docs/06_DESIGN_PLAN.md` (palette with contrast checks, fonts, 8 px spacing, buttons, phone bottom tabs, page-by-page layouts) and a static preview in `docs/design/` (home, need page, Today, rupee tracker, Live Wall, parts). App not restyled yet: waiting for approval. Deploy paused.
 - **Wed 9 Dec, 11:10 AM IST** — Docs updated for Stage 10: plan (features F1–F7, priorities, isolation, and "An ideal case, end to end" in §9), build guide (Stage 10 as built), mocks doc (price snapshot, speech service, NGO/80G sample numbers, guest donors, Live Wall URL), demo script (Live Wall, voice, tracker), and the test guide.
 - **Wed 9 Dec, 10:53–11:00 AM IST** — Stage 10 built (team's own ideas, approved 10:49 AM): voice need entry (kn/hi/en), addable village items with one-time approval in Today, fair-price check (offline snapshot, yellow flags at +20%), Live Wall, rupee tracker map, WhatsApp share, 80G receipts + yearly statement CSV (10BD layout; now Form No. 113). Small core plug points: `need_form` and `trail_top` slots, `register_inbox()`. Tests written, **not run** (team rule since 9 Dec morning).
 - **Tue 8 Dec, 11:05 PM IST** — Corrected the log times (earlier entries were stamped too late; times now match the git commits). Removed "daily seal" from the Later list (the nightly anchor already does it).

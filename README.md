@@ -27,6 +27,7 @@ Tests: `python -m pytest -q`.
 3. [docs/03_STATUS.md](docs/03_STATUS.md): what is done and where work stopped
 4. [docs/04_MOCKS_AND_CONFIG.md](docs/04_MOCKS_AND_CONFIG.md): what is demo/mock data and the `.env` settings that make it real
 5. [docs/05_DEMO_SCRIPT.md](docs/05_DEMO_SCRIPT.md): the 5-minute judge demo, click by click
+6. [docs/06_DESIGN_PLAN.md](docs/06_DESIGN_PLAN.md): the proposed warm, phone-friendly look (preview in `docs/design/`)
 
 ## Deploy (free)
 
