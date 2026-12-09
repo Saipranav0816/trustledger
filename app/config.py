@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     tax_section_code: str = "Section 80G"   # code used in the yearly donation statement export
     ngo_lat: float = 12.9020
     ngo_lng: float = 77.5186
+    # Rupee tracker roads: free OSRM routing (no key). "off" = straight dashed lines only.
+    routing: str = "osrm"
+    osrm_url: str = "https://router.project-osrm.org"
     # Live Wall (projector page): amount judges give from their phones, and an optional fixed need code
     wall_amount: int = 100
     wall_case: str = ""
