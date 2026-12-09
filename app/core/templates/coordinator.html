@@ -11,8 +11,9 @@
 {% endif %}
 <h1 class="text-3xl font-black mb-4">Step 1 · Post a need</h1>
 <div class="grid lg:grid-cols-2 gap-6">
-<form method="post" action="/needs/new" class="card space-y-3">
+<form method="post" action="/needs/new" class="card space-y-3" id="need-form">
   {% if error %}<p class="bad font-semibold">{{ error }}</p>{% endif %}
+  {{ slot('need_form', user=user) }}
   <div><div class="label">What is needed</div><input class="input" name="title" required minlength="4" value="{{ form.title }}" placeholder="School kit for 2 children"></div>
   <div><div class="label">Details</div><textarea class="input" name="description" rows="2">{{ form.description }}</textarea></div>
   <div class="grid grid-cols-3 gap-2">
@@ -25,13 +26,15 @@
     <div id="items" class="space-y-1">
       {% for i in range(3) %}
       <div class="grid grid-cols-6 gap-1">
-        <input class="input col-span-3" name="item_name" placeholder="Item" {{ 'required' if i == 0 }}>
+        <input class="input col-span-3" name="item_name" placeholder="Item" list="item-list" autocomplete="off" {{ 'required' if i == 0 }}>
         <input class="input" name="item_qty" type="number" min="1" placeholder="Qty">
         <input class="input col-span-2" name="item_cost" type="number" min="0" placeholder="₹ each">
       </div>
       {% endfor %}
     </div>
-    <div class="text-sm mt-1">Estimate: <b id="est">₹0</b></div>
+    <div class="flex justify-between text-sm mt-1"><span>Estimate: <b id="est">₹0</b></span><button type="button" class="underline" onclick="addItemRow()">+ add item row</button></div>
+    <datalist id="item-list"></datalist>
+    <div id="need-form-after-items"></div>
   </div>
   <div class="grid grid-cols-3 gap-2 items-end">
     <div><div class="label">Latitude</div><input class="input" name="lat" id="lat" required value="{{ form.lat }}"></div>
@@ -56,9 +59,12 @@
 {% block scripts %}
 <script>
 function locate(){ navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude.toFixed(6);lng.value=p.coords.longitude.toFixed(6);}, e=>alert('Location not available: '+e.message)); }
-document.getElementById('items').addEventListener('input', ()=>{
+function addItemRow(){ const rows=document.getElementById('items'); const r=rows.firstElementChild.cloneNode(true);
+  r.querySelectorAll('input').forEach(i=>{i.value=''; i.removeAttribute('required');}); rows.appendChild(r); return r; }
+function updateEstimate(){
   let t=0; document.querySelectorAll('#items > div').forEach(r=>{const [n,q,c]=r.querySelectorAll('input'); t+=(+q.value||0)*(+c.value||0);});
   document.getElementById('est').textContent='₹'+t.toLocaleString('en-IN');
-});
+}
+document.getElementById('items').addEventListener('input', updateEstimate);
 </script>
 {% endblock %}

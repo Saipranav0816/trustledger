@@ -1,0 +1,47 @@
+<div class="border-2 border-dashed border-black p-3 space-y-2" id="voice-box">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="label">🎤 Say the need</span>
+    <select id="voice-lang" class="input w-auto py-1">
+      <option value="en-IN">English</option>
+      <option value="kn-IN">ಕನ್ನಡ Kannada</option>
+      <option value="hi-IN">हिन्दी Hindi</option>
+    </select>
+    <button type="button" class="btn" id="voice-mic">🎤 Start speaking</button>
+    <button type="button" class="btn-ghost" id="voice-fill">Fill the form</button>
+  </div>
+  <textarea id="voice-text" class="input text-sm" rows="2" placeholder="Example: Beneficiary name Lakshmi, phone 9876543210, village Hosahalli, 25 kg rice, 5 kg dal and 2 litre oil"></textarea>
+  <div id="voice-msg" class="text-xs">Speak or type one sentence, then press “Fill the form”. Always check the form before posting.</div>
+</div>
+<script>
+(function(){
+  const box=document.getElementById('voice-text'), msg=document.getElementById('voice-msg'), mic=document.getElementById('voice-mic');
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; let rec=null, on=false;
+  if(!SR){ mic.disabled=true; mic.textContent='🎤 Voice needs Chrome or Edge'; mic.className='btn-ghost opacity-50'; }
+  mic.addEventListener('click', ()=>{
+    if(on){ rec.stop(); return; }
+    rec=new SR(); rec.lang=document.getElementById('voice-lang').value; rec.continuous=true; rec.interimResults=true;
+    const base=box.value? box.value+' ' : '';
+    rec.onresult=e=>{ let s=''; for(let i=0;i<e.results.length;i++){ s+=e.results[i][0].transcript+' '; } box.value=base+s.trim(); };
+    rec.onerror=e=>{ msg.textContent='Microphone problem: '+e.error+'. You can type the sentence instead.'; };
+    rec.onend=()=>{ on=false; mic.textContent='🎤 Start speaking'; if(box.value.trim()) fill(); };
+    rec.start(); on=true; mic.textContent='■ Stop'; msg.textContent='Listening… press Stop when done.';
+  });
+  document.getElementById('voice-fill').addEventListener('click', fill);
+  function set(name, v){ const el=document.querySelector('#need-form [name='+name+']'); if(el && v && !el.value) el.value=v; }
+  async function fill(){
+    const r=await fetch('/voice/parse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:box.value})});
+    if(!r.ok){ msg.textContent='Could not read that. Please fill the form by hand.'; return; }
+    const d=await r.json();
+    set('title', d.title); set('ben_name', d.ben_name); set('ben_phone', d.ben_phone); set('ben_village', d.ben_village);
+    const rows=document.querySelectorAll('#items > div');
+    let free=[...rows].filter(row=>!row.querySelector('[name=item_name]').value);
+    d.items.forEach(it=>{
+      let row=free.shift() || (window.addItemRow && addItemRow()); if(!row) return;
+      const [n,q,c]=row.querySelectorAll('input'); n.value=it.name; q.value=it.qty; if(it.unit_cost) c.value=it.unit_cost;
+      n.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    document.getElementById('items').dispatchEvent(new Event('input',{bubbles:true}));
+    msg.textContent='Filled '+d.items.length+' item(s).'+(d.missing.length?' Not heard: '+d.missing.join(', ')+'. Please type these.':'')+' Check everything, add prices, then post.';
+  }
+})();
+</script>
