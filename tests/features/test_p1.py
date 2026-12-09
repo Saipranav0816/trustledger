@@ -20,7 +20,7 @@ def test_photo_far_from_site_blocks_closure(as_role, bought_case):
     assert [f["rule"] for f in flags] == ["PHOTO_FAR_FROM_SITE"]
     assert "km" in flags[0]["detail"]
     c = as_role("admin")
-    assert "open red flag" in c.get("/admin").text
+    assert "open flag" in c.get("/admin").text
     r = c.post(f"/admin/review/{case['code']}/close", follow_redirects=False)
     assert "open red flag" in loc(r)
     assert c.get("/admin/flags").status_code == 200
@@ -107,7 +107,7 @@ def test_impact_alerts(as_role, bought_case):
     case = deliver_all(as_role, bought_case["code"])
     as_role("admin").post(f"/admin/review/{case['code']}/close")
     steps = [n["step"] for n in get_db().notifications.find().sort("at", 1)]
-    assert steps == ["Donated", "Bought", "Delivered", "Closed"]
+    assert steps == ["Donated", "Bought", "Delivered", "Closed", "Leftover"]  # bought ₹1,400 of ₹1,500: ₹100 moves to the General Fund
     c = as_role("donor")
     assert "🔔" in c.get("/needs").text
     html = c.get("/notifications").text

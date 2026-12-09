@@ -30,6 +30,8 @@ Tests: `python -m pytest -q`.
 6. [docs/06_DESIGN_PLAN.md](docs/06_DESIGN_PLAN.md): the proposed warm, phone-friendly look (preview in `docs/design/`)
 7. [docs/07_DEPLOY_GUIDE.md](docs/07_DEPLOY_GUIDE.md): put it online free (Atlas + Render), demo-morning checklist
 8. [docs/08_TEST_GUIDE.md](docs/08_TEST_GUIDE.md): every manual test case, stage by stage (automated: `python -m pytest -q`)
+9. [docs/09_INTERNAL_TEST_REPORT.md](docs/09_INTERNAL_TEST_REPORT.md): internal test results (108/108 + 63/63 end-to-end)
+10. [docs/10_ANTIGRAVITY_PROMPT.md](docs/10_ANTIGRAVITY_PROMPT.md): prompt for user-perspective testing and the demo
 
 ## Deploy (free)
 

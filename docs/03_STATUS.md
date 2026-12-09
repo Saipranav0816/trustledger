@@ -4,21 +4,21 @@
 > To continue the build: read `01_PLAN.md`, then `02_BUILD_STAGES.md`, then the "Next step" below. `04_MOCKS_AND_CONFIG.md` lists what is mock and how to make it real. `05_DEMO_SCRIPT.md` is the judge demo.
 
 ## Current state
-- **Where work stopped (Wed 9 Dec, ~9:10 PM IST):** the build is complete; nothing is half-done. Built on 9 Dec but **never tested** (team rule: test only after the whole build):
+- **Internal testing DONE (Wed 9 Dec, ~9:45 PM IST): 108/108 automated tests and 63/63 end-to-end checks pass.** One real bug was fixed (the General Fund share alert). Report: `09_INTERNAL_TEST_REPORT.md`. Next: user-perspective walkthrough on the live site by Antigravity (`10_ANTIGRAVITY_PROMPT.md`).
+- **Built on 9 Dec, now covered by the internal tests above:**
   - Stage 10: the team's 7 ideas
   - Stage 11: new look and tracker roads
   - Stage 12: deploy prep for Render + Atlas
   - Stage 13: General Fund
   - Stage 14: livelier look
   - Stage 15: money saved, and leftover money moving to the General Fund at close
-- **Last updated:** Wed 9 Dec 2026, ~9:10 PM IST
-- **Next step (for any tool, e.g. Antigravity):**
-  1. Check out branch `claude/project-thread-m75ra5`.
-  2. Run `pip install -r requirements.txt`, then `python -m pytest -q`. The tests in `tests/core/` and `tests/features/` include new files that have never been run: `test_fund.py`, `test_savings.py` and the Stage 10 feature tests.
-  3. Fix what fails.
-  4. Walk the manual checks in `docs/08_TEST_GUIDE.md`, stage by stage, Stage 1 to Stage 15.
-  5. Rehearse with `05_DEMO_SCRIPT.md`.
-  6. Merge the branch into `main` when happy.
+- **Last updated:** Wed 9 Dec 2026, ~9:45 PM IST (internal tests done)
+- **Next step:**
+  1. Antigravity runs the user-perspective walkthrough and a recorded demo on the live site, using `10_ANTIGRAVITY_PROMPT.md`.
+  2. Send the bugs it finds to the build thread.
+  3. Rehearse with `05_DEMO_SCRIPT.md`.
+  4. Merge the branch into `main`.
+  To re-run the internal tests: `python -m pytest -q`, then `python tests/e2e_internal_check.py`.
 - **Open decisions:** Gemini "AI second opinion" on prices (proposed, not approved, not built). The fair-price list is still a labelled sample snapshot: refresh it with `scripts/refresh_prices.py`.
 - **Deploy:** Render free + Atlas free, following `07_DEPLOY_GUIDE.md`. Render auto-deploys every push to the branch.
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger, working branch `claude/project-thread-m75ra5` (merge to `main` when the team is happy). The repo is public, so never commit `.env` or keys.
@@ -38,12 +38,12 @@
 | 6 P1 Wow | **Done** | Red flags (incl. photo reuse), QR, dashboard, Impact alerts, daily anchor; 66 tests pass |
 | 7 P2 Delight + P3 Polish | **Done** | My Impact + card, concerns + Trust Score, signatures, thank-you, admin 2FA (off by default); 75 tests pass |
 | 8 Demo data, deploy, rehearse | **Done (code)** | Demo data with 2 planted frauds, tamper-demo page, offline CSS, render.yaml, demo script. Deploy + video + rehearsal are for the team |
-| 11 New look + tracker roads | **Built, not yet tested** | Warm theme, phone bottom tabs, clearer pages; tracker follows roads via free OSRM (cached) |
-| 12 Deploy prep (Render + Atlas) | **Built, not yet tested** | Uploads stored in MongoDB (`FILE_STORE`), `MONGO_URI` alias, render.yaml auto-deploy from branch, `07_DEPLOY_GUIDE.md` + demo-morning checklist |
-| 13 General Fund (give where it's needed most) | **Built, not yet tested** | `/give`, admin `/admin/fund`, shares locked to needs, red in Today after 3 days, pool on dashboard |
-| 14 Livelier look | **Built, not yet tested** | Kolam backgrounds, SVG illustrations, gentle motion (`life.css`, `life.js`, `_art.html`), reduce-motion safe |
-| 15 Money saved + leftover to fund | **Built, not yet tested** | `savings` add-on; leftover at close moves to the General Fund |
-| 10 Team ideas (P4) | **Built, not yet tested** | voice, catalog, fairprice, livewall, tracker, whatsapp, tax80g add-ons. Tests written, not run (by request) |
+| 11 New look + tracker roads | **Done** (internal tests pass 9 Dec) | Warm theme, phone bottom tabs, clearer pages; tracker follows roads via free OSRM (cached) |
+| 12 Deploy prep (Render + Atlas) | **Done** (internal tests pass 9 Dec) | Uploads stored in MongoDB (`FILE_STORE`), `MONGO_URI` alias, render.yaml auto-deploy from branch, `07_DEPLOY_GUIDE.md` + demo-morning checklist |
+| 13 General Fund (give where it's needed most) | **Done** (internal tests pass 9 Dec) | `/give`, admin `/admin/fund`, shares locked to needs, red in Today after 3 days, pool on dashboard |
+| 14 Livelier look | **Done** (internal tests pass 9 Dec) | Kolam backgrounds, SVG illustrations, gentle motion (`life.css`, `life.js`, `_art.html`), reduce-motion safe |
+| 15 Money saved + leftover to fund | **Done** (internal tests pass 9 Dec) | `savings` add-on; leftover at close moves to the General Fund |
+| 10 Team ideas (P4) | **Done** (internal tests pass 9 Dec) | voice, catalog, fairprice, livewall, tracker, whatsapp, tax80g add-ons. Tests written, not run (by request) |
 
 ## Open questions for the team
 - Exact demo time on Thursday (assumed 10:00 AM IST).
@@ -60,6 +60,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Wed 9 Dec, ~9:45 PM IST** — Internal tests run at the team's request: 108/108 pytest, 63/63 end-to-end checks. Fixed one real bug (the General Fund share alert used the wrong message) and updated 7 out-of-date tests (wording from before the new look, a date-dependent photo stamp, and the new leftover alert). Added `tests/e2e_internal_check.py`, `09_INTERNAL_TEST_REPORT.md` and `10_ANTIGRAVITY_PROMPT.md`.
 - **Wed 9 Dec, ~9:10 PM IST** — Docs check before the team pulls the repo into another tool to run all tests. The manual test guide is now also in the repo as `docs/08_TEST_GUIDE.md`. Current state and next steps rewritten.
 - **Wed 9 Dec, ~5:30 PM IST** — Team chose: leftover money at close moves to the General Fund. Built `fund.move_leftover()` (called from close), `leftover_moves`, ledger `fund.leftover_moved`, a donor alert, verify support, and a line in the savings panel. Demo: TL-0001 closes ₹300 under plan, so the fund starts at ₹3,300. Not tested (team rule).
 - **Wed 9 Dec, ~5:20 PM IST** — Team asked to show money saved. New `savings` add-on (see Stage 15). Demo bills for TL-0001 and TL-0003 are now under plan. Team asked about Gemini for live prices: the free tier has no Google-Search grounding on current models, so the recommendation is a government price refresh plus an optional, labelled Gemini "second opinion" (waiting for the team's go). Open: where leftover money goes at close.

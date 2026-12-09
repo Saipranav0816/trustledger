@@ -134,7 +134,7 @@ def allocate(case_code: str, amount: int, admin: dict) -> list[dict]:
                       extra={"gift": g["contribution_id"], "share": cid, "amount": take},
                       actor=ledger.actor_of(admin))
         events.emit("donation.paid", {"case_id": case["id"], "code": case["code"], "contribution_id": cid,
-                                      "amount": take, "donor_id": g["donor_id"]})
+                                      "amount": take, "donor_id": g["donor_id"], "from_fund": g["contribution_id"]})
         made.append(share)
     if todo > 0:  # pool raced away underneath us: give back the unused part of the lock
         db.cases.update_one({"_id": ObjectId(case["id"])}, {"$inc": {"raised": -todo}})

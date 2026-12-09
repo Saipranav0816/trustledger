@@ -35,7 +35,7 @@ def test_concern_raise_and_answer(as_role, client, approved_case):
     assert "Thank you" in loc(r)
     assert "Waiting for an admin answer" in client.get(f"/case/{approved_case['code']}").text
     a = as_role("admin")
-    assert "public concern(s) waiting" in a.get("/admin").text
+    assert "public question" in a.get("/admin").text
     cid = get_db().concerns.find_one()["_id"]
     a.post(f"/admin/concerns/{cid}/answer", data={"answer": "Checked with the panchayat: no other NGO support."})
     assert "Checked with the panchayat" in a.get(f"/case/{approved_case['code']}").text

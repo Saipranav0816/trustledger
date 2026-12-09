@@ -43,6 +43,8 @@ def notify(event: str, d: dict):
     how = {"beneficiary": "by the family with their own one-time code",
            "witness": "by a trusted village witness with a one-time code",
            "paper": "on a signed paper slip; an admin will check by call or visit"}.get(d.get("method"), "")
+    if event == "donation.paid" and d.get("from_fund"):
+        template = "The NGO locked ₹{amount} of your General Fund gift {from_fund} to {code}. It can only be spent on that need."
     msg = template.format(**{"amount": "", "vendor": "", "invoice_no": "", "how": how, **d})
     seq = _ledger_seq(d["code"], event)
     now = datetime.now(timezone.utc).isoformat()

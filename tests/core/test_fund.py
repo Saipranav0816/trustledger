@@ -1,5 +1,5 @@
 """General Fund: give without picking a need; an admin shares it to approved needs.
-Written 9 Dec, NOT run yet (team rule: test after the whole build is complete)."""
+Run and passing 9 Dec."""
 from app.db import get_db
 from tests.conftest import loc, sign
 
@@ -100,3 +100,4 @@ def test_leftover_moves_to_fund_at_close(as_role, funded_case):
     assert gift and gift["amount"] == 300 and gift["kind"] == "general"
     from app.core.ledger import service as ledger
     assert ledger.verify()["ok"]
+

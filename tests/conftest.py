@@ -140,9 +140,13 @@ def funded_case(as_role, approved_case):
     return get_db().cases.find_one({"_id": approved_case["_id"]})
 
 
-def jpeg_with_gps(lat, lng, taken="2026:12:09 10:00:00", seed=0):
-    """A small JPEG carrying EXIF GPS + capture time (like a phone photo)."""
+def jpeg_with_gps(lat, lng, taken=None, seed=0):
+    """A small JPEG carrying EXIF GPS + capture time (like a phone photo). Default time = now in IST
+    (a fixed date made the PHOTO_TOO_OLD rule fire once the clock passed it)."""
     import io
+    if taken is None:
+        from datetime import datetime, timedelta, timezone
+        taken = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%Y:%m:%d %H:%M:%S")
 
     from PIL import Image
     img = Image.new("RGB", (64, 64), (seed % 255, 120, 200))

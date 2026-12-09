@@ -2,6 +2,8 @@
 
 > Repo copy of the project file `testing/HOW_TO_TEST.md` (kept identical). Automated tests: `python -m pytest -q`. Manual cases below, Stage 1 to Stage 15.
 
+> **Internal tests done 9 Dec, ~9:45 PM IST:** 108/108 automated and 63/63 end-to-end pass (report: docs/09_INTERNAL_TEST_REPORT.md). The "not tested yet" labels below mean "not yet walked by a person in a browser".
+
 ## 🎨 Open the new look (Windows, step by step)
 
 Open **PowerShell** and paste these lines one at a time.

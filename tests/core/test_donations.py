@@ -6,7 +6,7 @@ from tests.conftest import donate, loc, sign
 def test_donation_happy_path(as_role, approved_case):
     c = as_role("donor")
     page = c.get(f"/case/{approved_case['code']}").text
-    assert "Pay with Razorpay" in page
+    assert "Give now" in page
     don = donate(c, approved_case["code"], 500)
     assert don["status"] == "paid"
     case = get_db().cases.find_one({"_id": approved_case["_id"]})
@@ -62,7 +62,7 @@ def test_razorpay_forced_without_keys_shows_message(as_role, approved_case, monk
     monkeypatch.setattr(get_settings(), "razorpay_key_secret", "")
     monkeypatch.setattr(get_settings(), "payment_mode", "razorpay")
     c = as_role("donor")
-    assert "Razorpay test keys not configured" in c.get(f"/case/{approved_case['code']}").text
+    assert "Payments are not set up on this server" in c.get(f"/case/{approved_case['code']}").text
     r = c.post(f"/donate/{approved_case['code']}/order", data={"amount": "500"})
     assert r.status_code == 400
 
@@ -70,7 +70,7 @@ def test_razorpay_forced_without_keys_shows_message(as_role, approved_case, monk
 def test_fully_funded_hides_donate_form(as_role, funded_case):
     c = as_role("donor")
     html = c.get(f"/case/{funded_case['code']}").text
-    assert "Fully funded" in html and "Pay with Razorpay" not in html
+    assert "Fully funded" in html and "Give now" not in html
 
 
 def _no_keys(monkeypatch):
@@ -84,10 +84,10 @@ def test_demo_gateway_full_payment(as_role, approved_case, monkeypatch):
     _no_keys(monkeypatch)
     c = as_role("donor")
     page = c.get(f"/case/{approved_case['code']}").text
-    assert "DEMO PAYMENT MODE" in page and "checkout.razorpay.com" not in page
+    assert "Demo payment mode" in page and "checkout.razorpay.com" not in page
     o = c.post(f"/donate/{approved_case['code']}/order", data={"amount": "600"}).json()
     assert o["gateway"] == "demo" and o["order_id"].startswith("order_demo_")
-    assert "NO REAL MONEY" in c.get(f"/donate/demo/{o['order_id']}").text
+    assert "no real money" in c.get(f"/donate/demo/{o['order_id']}").text
     html = c.post(f"/donate/demo/{o['order_id']}/pay", data={"outcome": "success"}).text
     fields = dict(re.findall(r'name="(razorpay_\w+)" value="([^"]+)"', html))
     r = c.post("/donate/verify", data=fields, follow_redirects=False)
