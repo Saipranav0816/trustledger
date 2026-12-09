@@ -146,6 +146,45 @@ def allocate(case_code: str, amount: int, admin: dict) -> list[dict]:
     return made
 
 
+LEFTOVER_DONOR = "ngo-leftover"
+
+
+def move_leftover(case: dict, user: dict) -> dict | None:
+    """At close: money raised but not spent leaves the need and becomes a General Fund gift,
+    so it can be locked to the next need. Recorded in `leftover_moves` (verify() subtracts it from
+    the need's paid donations), on the ledger, and announced to the need's donors."""
+    db = get_db()
+    fresh = db.cases.find_one({"_id": ObjectId(case["id"])})
+    left = int(fresh.get("raised", 0)) - int(fresh.get("spent", 0))
+    if left <= 0:
+        return None
+    res = db.cases.update_one({"_id": fresh["_id"], "raised": fresh["raised"]}, {"$inc": {"raised": -left}})
+    if res.modified_count != 1:
+        return None
+    now = cases.now()
+    cid = "CN-" + secrets.token_hex(4).upper()
+    gift = {"contribution_id": cid, "kind": "general", "source": "leftover", "from_case": fresh["code"],
+            "donor_id": LEFTOVER_DONOR, "donor_name": f"Leftover from {fresh['code']}", "donor_email": "",
+            "case_id": None, "case_code": None, "amount": left, "allocated": 0,
+            "razorpay_order_id": None, "razorpay_payment_id": None, "status": "paid",
+            "gateway": "leftover", "created_at": now, "paid_at": now}
+    gid = db.donations.insert_one(gift).inserted_id
+    mv = db.leftover_moves.insert_one({"case_id": str(fresh["_id"]), "case_code": fresh["code"], "amount": left,
+                                       "gift": cid, "at": now, "by": user["id"] if user else "system"}).inserted_id
+    ledger.append("fund.leftover_moved", col="donations", ref_id=gid, case_code=fresh["code"],
+                  facts={"amount": left, "contribution_id": cid, "status": "paid", "from_case": fresh["code"]},
+                  extra={"move_id": str(mv), "raised_after": fresh["raised"] - left, "spent": fresh["spent"],
+                         "note": "Unspent money moved from the closed need to the General Fund"},
+                  actor=ledger.actor_of(user))
+    events.emit("fund.leftover_moved", {"case_id": str(fresh["_id"]), "code": fresh["code"], "amount": left,
+                                        "contribution_id": cid})
+    return gift
+
+
+def leftover_of(case_code: str) -> int:
+    return sum(m["amount"] for m in get_db().leftover_moves.find({"case_code": case_code}))
+
+
 def check() -> list[str]:
     """Used by ledger.verify(): each gift's shares must add up to its `allocated`, within the gift."""
     out = []

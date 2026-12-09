@@ -15,7 +15,7 @@ EVENT_NAMES = {
     "case.created", "case.approved", "case.rejected", "donation.paid",
     "purchase.recorded", "stock.moved", "proof.photo_uploaded",
     "proof.invoice_uploaded", "proof.otp_verified", "case.closed",
-    "case.sent_back", "ledger.appended",
+    "case.sent_back", "ledger.appended", "fund.leftover_moved",
 }
 
 _listeners: dict[str, list] = defaultdict(list)

@@ -17,12 +17,12 @@ def stats() -> dict:
     spent = sum(c.get("spent", 0) for c in live)
     closed = [c for c in live if c["state"] == "CLOSED"]
     verified_spent = sum(c.get("spent", 0) for c in closed)
-    donors = len(db.donations.distinct("donor_id", {"status": "paid"}))
+    donors = len(db.donations.distinct("donor_id", {"status": "paid", "source": {"$ne": "leftover"}}))
     return {
         "needs": len(live), "closed": len(closed), "raised": raised, "spent": spent,
         "verified_pct": round(100 * verified_spent / spent) if spent else 0,
         "unspent": raised - spent, "donors": donors,
-        "donations": db.donations.count_documents({"status": "paid", "kind": {"$ne": "share"}}),
+        "donations": db.donations.count_documents({"status": "paid", "kind": {"$ne": "share"}, "source": {"$ne": "leftover"}}),
         **_fund(db),
         "open_flags": db.flags.count_documents({"status": "open"}),
         "ledger_entries": db.ledger.count_documents({}),

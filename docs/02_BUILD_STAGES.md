@@ -329,4 +329,10 @@ Small core changes, made so add-ons can plug in (no add-on imported by core):
 - The panel also shows any donated money not spent yet. It stays locked to the need and on the ledger.
 - Demo data: TL-0001 was bought ₹300 under plan and TL-0003 ₹450 under plan.
 - Tests: `tests/features/test_savings.py`, written but not run.
-- Open question for the team: where leftover money should go when a need closes (General Fund, keep on the need, or ask donors).
+- **Leftover money (team decision, 9 Dec: move it to the General Fund).** `proofs.close()` calls `fund.move_leftover()`.
+  - It works out raised minus spent. If that is above 0, it lowers the need's raised total and creates a General Fund gift (`source="leftover"`, `from_case`).
+  - It records the move in `leftover_moves` and writes the ledger entry `fund.leftover_moved`.
+  - It emits `fund.leftover_moved`, and the notify add-on tells the need's donors.
+  - `verify()` takes the moves into account (raised = paid donations on the need minus moves out).
+  - Leftover gifts are not counted as new donations: they are left out of the Live Wall, 80G and the donor counts.
+  - The savings panel says "The leftover ₹X moved to the General Fund".

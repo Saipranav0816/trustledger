@@ -129,6 +129,7 @@ def verify() -> dict:
     # Running totals on cases must equal the sum of the ledgered records behind them.
     for case in db.cases.find():
         paid = sum(d["amount"] for d in db.donations.find({"case_id": str(case["_id"]), "status": "paid"}))
+        paid -= sum(m["amount"] for m in db.leftover_moves.find({"case_id": str(case["_id"])}))  # moved to General Fund at close
         spent = sum(p["amount"] for p in db.purchases.find({"case_id": str(case["_id"])}))
         if case.get("raised", 0) != paid:
             problems.append({"seq": None, "reason": f"Case {case['code']}: raised is {case.get('raised')} but paid donations (incl. General Fund shares) add up to {paid}."})

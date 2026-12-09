@@ -304,6 +304,8 @@ def close(code: str, user: dict, batch: bool = False) -> dict:
                   actor=ledger.actor_of(user))
     events.emit("case.closed", {"case_id": case["id"], "code": case["code"], "by": user["id"],
                                 "raised": case["raised"], "spent": case["spent"]})
+    from app.core.fund import service as fund
+    fund.move_leftover(case, user)  # unspent money goes to the General Fund (team decision, 9 Dec)
     return case
 
 

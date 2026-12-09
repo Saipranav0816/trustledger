@@ -99,7 +99,7 @@ def _display_name(don, guests) -> str:
 @router.get("/wall/feed")
 def feed():
     db = get_db()
-    rows = list(db.donations.find({"status": "paid", "kind": {"$ne": "share"}}).sort("paid_at", -1).limit(12))
+    rows = list(db.donations.find({"status": "paid", "kind": {"$ne": "share"}, "source": {"$ne": "leftover"}}).sort("paid_at", -1).limit(12))
     guests = {g["user_id"]: g for g in db.wall_guests.find({"user_id": {"$in": [r["donor_id"] for r in rows]}})}
     out = []
     for d in rows:
@@ -114,7 +114,8 @@ def feed():
                     "seq": e.get("seq"), "hash": e.get("hash", ""), "paid_at": d.get("paid_at", ""),
                     "wall": d["donor_id"] in guests})
     since = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
-    today = list(db.donations.find({"status": "paid", "kind": {"$ne": "share"}, "paid_at": {"$gte": since}}, {"amount": 1}))
+    today = list(db.donations.find({"status": "paid", "kind": {"$ne": "share"}, "source": {"$ne": "leftover"},
+                                    "paid_at": {"$gte": since}}, {"amount": 1}))
     need = featured()
     return {"items": out, "count_24h": len(today), "sum_24h": sum(d["amount"] for d in today),
             "ledger_size": db.ledger.count_documents({}),

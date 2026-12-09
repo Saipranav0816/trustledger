@@ -83,3 +83,20 @@ def test_pool_shows_in_today_inbox(as_role):
     give_general(c, 700)
     c = as_role("admin")
     assert "Share the General Fund" in c.get("/admin").text
+
+
+def test_leftover_moves_to_fund_at_close(as_role, funded_case):
+    """Bought under budget -> at close the unspent money becomes a General Fund gift; Verify stays green."""
+    from tests.conftest import purchase, deliver_all
+    c = as_role("admin")
+    purchase(c, funded_case["code"], 1200)
+    deliver_all(lambda role: as_role(role), funded_case["code"])
+    c = as_role("admin2")  # admin bought it; a different admin closes
+    c.post(f"/admin/review/{funded_case['code']}/close", follow_redirects=False)
+    db = get_db()
+    case = db.cases.find_one({"_id": funded_case["_id"]})
+    assert case["raised"] == 1200 and case["spent"] == 1200
+    gift = db.donations.find_one({"source": "leftover", "from_case": funded_case["code"]})
+    assert gift and gift["amount"] == 300 and gift["kind"] == "general"
+    from app.core.ledger import service as ledger
+    assert ledger.verify()["ok"]

@@ -25,7 +25,9 @@ def for_case(case: dict) -> dict | None:
     spent = sum(p["amount"] for p in purchases)
     est = int(case.get("estimate") or 0)
     out = {"spent": spent, "estimate": est, "vs_plan": max(est - spent, 0), "vs_market": None, "fair": None,
-           "unspent": max(int(case.get("raised", 0)) - int(case.get("spent", 0)), 0)}
+           "unspent": max(int(case.get("raised", 0)) - int(case.get("spent", 0)), 0),
+           "moved": sum(m["amount"] for m in get_db().leftover_moves.find({"case_code": case["code"]})),
+           "moved_gift": (get_db().leftover_moves.find_one({"case_code": case["code"]}) or {}).get("gift")}
     try:
         from app.features import is_on
         if is_on("fairprice"):
@@ -66,9 +68,13 @@ def _box(s: dict, case: dict) -> Markup:
     if s["vs_market"]:
         lines.append(f'<div class="small" style="margin-top:6px">🛒 {rupees(s["vs_market"])} below the fair market price '
                      f'({rupees(s["fair"])}) for these items</div>')
+    if s["moved"] > 0:
+        lines.append(f'<div class="small" style="margin-top:6px">♻️ The leftover {rupees(s["moved"])} moved to the '
+                     f'<a href="/receipt/{escape(s["moved_gift"] or "")}">General Fund</a> when this need closed, '
+                     f'so it can help the next family.</div>')
     if s["unspent"] > 0:
         lines.append(f'<div class="small muted" style="margin-top:6px">{rupees(s["unspent"])} of donated money is not spent yet. '
-                     f'It stays locked and on the ledger.</div>')
+                     f'It stays locked to this need until it closes, then any leftover moves to the General Fund.</div>')
     return Markup('<div class="card saved-card"><div class="eyebrow">💚 Money saved by smart buying</div>'
                   + "".join(lines) + "</div>")
 

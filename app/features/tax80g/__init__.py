@@ -114,7 +114,7 @@ def statement_rows(fy: str) -> tuple[list[list], dict]:
     db = get_db()
     by_donor: dict[str, dict] = {}
     stats = {"donations": 0, "no_pan": 0, "demo": 0}
-    for d in db.donations.find({"status": "paid", "kind": {"$ne": "share"}}).sort("paid_at", 1):
+    for d in db.donations.find({"status": "paid", "kind": {"$ne": "share"}, "source": {"$ne": "leftover"}}).sort("paid_at", 1):
         if fy_of(d["paid_at"]) != fy:
             continue
         stats["donations"] += 1
@@ -160,7 +160,7 @@ def export(fy: str, user=Depends(require_role("admin"))):
 
 def receipt_slot(request, don=None, **_):
     user = getattr(request.state, "user", None)
-    if not don or not user or (user["role"] == "donor" and user["id"] != don["donor_id"]) or user["role"] not in ("donor", "admin"):
+    if not don or don.get("source") == "leftover" or not user or (user["role"] == "donor" and user["id"] != don["donor_id"]) or user["role"] not in ("donor", "admin"):
         return ""
     cid = don.get("from_contribution") or don["contribution_id"]
     return Markup(f'<p class="mt-3"><a class="btn-ghost" href="/tax/receipt/{cid}">80G tax receipt</a></p>')

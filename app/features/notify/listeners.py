@@ -15,6 +15,7 @@ STEPS = {
     "purchase.recorded": ("Bought", "Items for {code} were bought from {vendor} (invoice {invoice_no}, ₹{amount})."),
     "proof.otp_verified": ("Delivered", "Delivery of {code} was confirmed {how}."),
     "case.closed": ("Closed", "{code} is verified and closed. Every rupee is accounted for on the public ledger."),
+    "fund.leftover_moved": ("Leftover", "{code} closed ₹{amount} under budget. That ₹{amount} moved to the General Fund, where it will be locked to the next approved need."),
     "case.sent_back": ("Rechecking", "An admin sent the proof for {code} back for correction. We'll tell you when it's fixed."),
 }
 
@@ -36,13 +37,14 @@ def notify(event: str, d: dict):
         donors = {d["donor_id"]}
     else:
         donors = set(db.donations.distinct("donor_id", {"case_id": d["case_id"], "status": "paid"}))
+    donors = {x for x in donors if len(str(x)) == 24}  # real users only (skip the NGO's own leftover gifts)
     if not donors:
         return
     how = {"beneficiary": "by the family with their own one-time code",
            "witness": "by a trusted village witness with a one-time code",
            "paper": "on a signed paper slip; an admin will check by call or visit"}.get(d.get("method"), "")
     msg = template.format(**{"amount": "", "vendor": "", "invoice_no": "", "how": how, **d})
-    seq = _ledger_seq(d["code"], "donation.paid" if event == "donation.paid" else event)
+    seq = _ledger_seq(d["code"], event)
     now = datetime.now(timezone.utc).isoformat()
     for uid in donors:
         db.notifications.insert_one({"user_id": uid, "case_code": d["code"], "step": step, "message": msg,
