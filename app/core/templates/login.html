@@ -1,10 +1,11 @@
-{% extends "base.html" %}{% block title %}Log in{% endblock %}
+{% extends "base.html" %}{% from "_art.html" import hands_heart %}{% block title %}Log in{% endblock %}
 {% block content %}
 <div class="grid" style="max-width:920px;margin:0 auto;align-items:stretch" id="auth-grid">
   <div class="card" style="background:linear-gradient(160deg,#FCEBD9,#FFF8F0);border:0;display:flex;flex-direction:column;justify-content:center">
     <div class="eyebrow">Welcome back</div>
     <h1 style="margin-top:8px">Every rupee, accounted for.</h1>
     <p class="muted">Donors follow their money to the family it helped. Field coordinators and admins run the five steps: Need, Approve, Donate, Deliver, Close.</p>
+    <div class="side-art">{{ hands_heart() }}</div>
   </div>
   <div class="card">
     <h2>Log in</h2>

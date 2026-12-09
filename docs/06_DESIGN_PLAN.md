@@ -141,3 +141,33 @@ Estimated effort: about half a day of template work. Because no Python logic cha
 - Rewritten for clarity: home (hero, 5 steps, live numbers, Trust Score, featured needs), needs, need page (status banner "Where it stands", who it helps, what the money buys, proof, give box that is sticky on desktop and first on phones, ledger folded away), login (demo-account buttons that fill the form), sign up, demo payment, receipt ("Thank you"), Today (greeting, legend chips, colour-edged task cards), post a need (ready-to-deliver card, phone-friendly item rows), Live Wall (dark projector mode, darkened map tiles).
 - Every other page got an eyebrow line, a clearer title and a one-line explanation.
 - The only Python changes are presentation: `pages.py` passes 3 featured needs to home, and add-on slot HTML (dashboard tiles, Trust Score card, flag and concern banners, 🔔) uses the new classes.
+
+
+## 12. Livelier look (9 Dec, team asked for "less plain, more colour, pictures and motion")
+
+As built. It uses CSS and inline SVG only, with no libraries and no outside images, so there are no licence questions and it works offline.
+- **Files:**
+  - `app/static/life.css`: backgrounds, patterns, motion
+  - `app/static/life.js`: reveal on scroll, count-up, ripple (1 KB)
+  - `app/core/templates/_art.html`: hand-drawn SVG illustrations as Jinja macros
+- **Background:**
+  - a faint kolam dot-and-petal pattern over the cream
+  - two large soft peach/terracotta light blobs that drift slowly
+- **Illustrations:**
+  - **hero scene:** a donor's phone, a ₹ coin travelling along a dotted road past the shop to a family's home; sun rays turn, clouds drift, trees sway, windows glow, hearts rise, a rangoli spins at the door
+  - **hands holding a ₹ heart:** on the login and give pages
+  - **empty basket:** for empty lists
+  - **kolam motifs:** spinning slowly in the hero and in the corner of every page header
+- **Page headers:** now a warm gradient band with a kolam in the corner.
+- **Section titles:** get a small rangoli bullet.
+- **Footer:** gets a wavy kolam border.
+- **Need cards:** an item icon (📚 🍚 🛏️ 💊 💡 🧵…) and a moving saffron top strip.
+- **Motion:**
+  - cards, steps, stats and tasks fade and slide in as you scroll
+  - money and counts count up
+  - progress bars fill in and shimmer
+  - step numbers pulse one after another
+  - buttons lift with a shine on hover and ripple where you tap
+  - the logo dot pulses
+- **Light on phones:** smaller blur and no hero kolams on phones. With "reduce motion" on the device, all animation stops and SVG animations are paused. Without JavaScript, everything is simply visible.
+- Screens: project files `trustledger/design/lively/`.

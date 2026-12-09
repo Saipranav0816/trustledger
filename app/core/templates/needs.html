@@ -1,10 +1,10 @@
-{% extends "base.html" %}{% from "_state.html" import state_pill, need_card, header %}
+{% extends "base.html" %}{% from "_state.html" import state_pill, need_card, header %}{% from "_art.html" import empty_basket %}
 {% block title %}Needs{% endblock %}
 {% block content %}
 {% call header("Needs you can support", "Each need was posted by a field coordinator and approved by an admin. Your money is locked to the one you choose.", "Step 3 · Donate") %}<a class="btn-ghost" href="/give">💛 Can't choose? Give where it's needed most</a>{% endcall %}
 <div class="grid grid-3">
   {% for c in open_cases %}{{ need_card(c, labels) }}
-  {% else %}<div class="card" style="grid-column:1/-1;text-align:center"><h3>No open needs right now</h3><p class="muted">New needs appear here as soon as an admin approves them.</p><a class="btn-ghost" href="/dashboard">See what was already delivered</a></div>{% endfor %}
+  {% else %}<div class="card" style="grid-column:1/-1;text-align:center"><div class="empty-art">{{ empty_basket() }}</div><h3>No open needs right now</h3><p class="muted">New needs appear here as soon as an admin approves them.</p><a class="btn-ghost" href="/dashboard">See what was already delivered</a></div>{% endfor %}
 </div>
 {% if done %}
 <div class="section-title"><h2>Funded, in delivery or closed</h2></div>

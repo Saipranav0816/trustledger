@@ -8,8 +8,10 @@
 <div class="small" style="margin-top:6px"><b>{{ case.raised|rupees }}</b> <span class="muted">of {{ cap|rupees }}{% if case.spent %} · {{ case.spent|rupees }} spent{% elif cap and case.raised < cap %} · {{ (cap - case.raised)|rupees }} to go{% endif %}</span></div>
 {%- endmacro %}
 {% macro need_card(c, labels, cta='Give to this need') -%}
-<div class="card" style="display:flex;flex-direction:column;gap:10px">
-  <div class="row" style="justify-content:space-between"><span class="hash">{{ c.code }}</span>{{ state_pill(c.state, labels) }}</div>
+{% set t = (c.title ~ ' ' ~ (c['items']|map(attribute='name')|join(' '))).lower() %}
+{% set ns = namespace(ic='🤲') %}{% for k, e in [('school','📚'),('book','📚'),('rice','🍚'),('ration','🍚'),('food','🍚'),('dal','🍚'),('blanket','🛏️'),('medic','💊'),('wheelchair','🦽'),('solar','💡'),('lamp','💡'),('sewing','🧵'),('water','💧'),('cloth','👕'),('uniform','👕')] %}{% if ns.ic == '🤲' and k in t %}{% set ns.ic = e %}{% endif %}{% endfor %}
+<div class="card need-card" style="display:flex;flex-direction:column;gap:10px">
+  <div class="row" style="justify-content:space-between;align-items:center"><span class="ic" aria-hidden="true">{{ ns.ic }}</span><span style="text-align:right"><span class="hash">{{ c.code }}</span><br>{{ state_pill(c.state, labels) }}</span></div>
   <a href="/case/{{ c.code }}" style="text-decoration:none;color:inherit"><h3 style="margin:0">{{ c.title }}</h3></a>
   <div class="small muted">📍 {{ c.beneficiary.village }} · for {{ c.beneficiary.name|mask_name }}</div>
   {{ progress(c) }}

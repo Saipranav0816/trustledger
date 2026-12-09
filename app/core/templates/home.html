@@ -1,6 +1,8 @@
-{% extends "base.html" %}{% from "_state.html" import need_card %}{% block title %}Home{% endblock %}
+{% extends "base.html" %}{% from "_state.html" import need_card %}{% from "_art.html" import hero_scene, kolam %}{% block title %}Home{% endblock %}
 {% block content %}
-<section class="card" style="background:linear-gradient(160deg,#FCEBD9 0%,#FFF8F0 70%);border:0;padding:clamp(24px,5vw,48px)">
+<section class="card hero" style="background:linear-gradient(160deg,#FCEBD9 0%,#FFF3E4 45%,#FFF8F0 100%);border:0;padding:clamp(24px,5vw,48px)">
+  {{ kolam(220, 'k1') }}{{ kolam(260, 'k2') }}
+  <div>
   <span class="badge b-info">SDG 16 · Every rupee, accounted for</span>
   <h1 style="margin-top:14px;max-width:18ch">Give to one real family. See exactly where it goes.</h1>
   <p class="muted" style="font-size:18px;max-width:56ch">Your money is locked to one approved need. Nothing closes without proof, and every step is written to a public ledger that anyone can check.</p>
@@ -10,6 +12,8 @@
     {% else %}<a class="btn btn-lg" href="/needs">Find a need to support</a><a class="btn-ghost btn-lg" href="/give">💛 Give where it's needed most</a>{% endif %}
     <a class="btn-ghost btn-lg" href="/ledger?verify=1">Check the ledger</a>
   </div>
+  </div>
+  {{ hero_scene() }}
 </section>
 
 <div class="section-title"><h2>How it works, in five steps</h2></div>

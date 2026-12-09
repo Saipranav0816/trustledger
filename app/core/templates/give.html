@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_state.html" import header %}{% block title %}Give where it's needed most{% endblock %}
+{% extends "base.html" %}{% from "_state.html" import header %}{% from "_art.html" import hands_heart %}{% block title %}Give where it's needed most{% endblock %}
 {% block content %}
 {% call header("Give where it's needed most", "Not sure which family to pick? Give to the General Fund. An admin locks your money to approved needs, and you can follow every share.", "Step 3 · Donate") %}{% endcall %}
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start">
@@ -19,8 +19,9 @@
     {% endif %}
   </div>
   <div class="card stack" style="--g:10px">
+    <div class="side-art" style="margin:0">{{ hands_heart() }}</div>
     <h3 style="margin:0">How the General Fund works</h3>
-    <ol class="small" style="margin:0;padding-left:20px;line-height:1.7">
+    <ol class="small" style="margin:0;padding-left:20px;line-height:1.7;list-style:decimal">
       <li>Your money goes into one pool, recorded on the public ledger.</li>
       <li>An admin shares it to approved needs, oldest gifts first. They see which needs are closest to fully funded and which have waited longest.</li>
       <li>Each share is locked to that need, never above its cap, and spent only with proof.</li>

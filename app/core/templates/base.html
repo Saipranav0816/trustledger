@@ -7,6 +7,7 @@
   <title>{% block title %}TrustLedger{% endblock %} · TrustLedger</title>
   <link rel="stylesheet" href="/static/tailwind.css">
   <link rel="stylesheet" href="/static/theme.css">
+  <link rel="stylesheet" href="/static/life.css">
   {% block head %}{% endblock %}
 </head>
 {% set role = user.role if user else 'public' %}
@@ -82,6 +83,7 @@
   // Buttons that submit a form: show "Saving…" and block double taps
   document.addEventListener('submit', e=>{ const b=e.submitter; if(!e.defaultPrevented && b && !b.dataset.keep){ setTimeout(()=>{ b.disabled=true; b.dataset.label=b.textContent; b.textContent='Working…'; },0); setTimeout(()=>{ if(b.dataset.label){ b.disabled=false; b.textContent=b.dataset.label; } },8000); } });
   </script>
+  <script src="/static/life.js" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

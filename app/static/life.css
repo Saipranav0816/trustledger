@@ -1,0 +1,112 @@
+/* TrustLedger "life" layer: warm backgrounds, kolam patterns, illustrations and gentle motion.
+   CSS + inline SVG only (no libraries). Everything moving stops with "reduce motion". */
+
+/* ---- Background: warm light blobs + a faint kolam dot grid ---- */
+body{background-color:var(--cream);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='%23B84A1A' fill-opacity='.07'%3E%3Ccircle cx='24' cy='24' r='1.6'/%3E%3Ccircle cx='0' cy='0' r='1.6'/%3E%3Ccircle cx='48' cy='0' r='1.6'/%3E%3Ccircle cx='0' cy='48' r='1.6'/%3E%3Ccircle cx='48' cy='48' r='1.6'/%3E%3C/g%3E%3Cpath d='M24 14 Q34 24 24 34 Q14 24 24 14Z' fill='none' stroke='%23F4A23A' stroke-opacity='.10' stroke-width='1'/%3E%3C/svg%3E");}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(60px);pointer-events:none;opacity:.55}
+body::before{width:46vmax;height:46vmax;left:-14vmax;top:-12vmax;background:radial-gradient(circle,#FFD9B0 0%,transparent 70%);animation:drift1 26s ease-in-out infinite alternate}
+body::after{width:40vmax;height:40vmax;right:-12vmax;bottom:-14vmax;background:radial-gradient(circle,#FBC7A4 0%,transparent 70%);animation:drift2 32s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(8vmax,6vmax) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-6vmax,-8vmax) scale(1.08)}}
+.page,.topbar,footer.site,.tabbar{position:relative}
+
+/* ---- Hero ---- */
+.hero{position:relative;overflow:hidden;display:grid;gap:var(--s5);align-items:center}
+@media(min-width:900px){.hero{grid-template-columns:1.1fr .9fr}}
+.hero .art{width:100%;height:auto;max-width:520px;justify-self:center;filter:drop-shadow(0 12px 28px rgba(151,64,15,.18));border-radius:28px}
+.hero h1{background:linear-gradient(90deg,var(--ink) 0%,var(--primary-dark) 60%,var(--primary) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .kolam{position:absolute;color:var(--saffron);opacity:.25;pointer-events:none}
+.hero .kolam.k1{right:-30px;top:-30px;animation:spin 60s linear infinite}
+.hero .kolam.k2{left:-40px;bottom:-40px;color:var(--primary);opacity:.07;animation:spin 80s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* hero scene motion */
+.sun-rays{animation:spin 30s linear infinite;transform-box:view-box}
+.cloud{animation:float-x 14s ease-in-out infinite alternate} .cloud.c2{animation-duration:18s;animation-delay:-6s}
+@keyframes float-x{to{transform:translateX(26px)}}
+.tree{transform-box:fill-box;transform-origin:bottom center;animation:sway 5s ease-in-out infinite alternate} .tree.t2{animation-delay:-2s}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.hearts path{transform-box:fill-box;transform-origin:center;animation:rise 3.6s ease-in infinite;opacity:0}
+.hearts .h2{animation-delay:1.8s}
+@keyframes rise{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1.1)}}
+.window{animation:glow 4s ease-in-out infinite alternate}
+@keyframes glow{to{fill:#FFD58A}}
+.trail{animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.phone{transform-box:fill-box;transform-origin:center;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.rangoli{animation:spin 20s linear infinite;transform-box:fill-box;transform-origin:center}
+.beat{animation:beat 1.8s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(.98)}45%{transform:scale(1.05)}}
+.sparkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out infinite} .sparkle.s2{animation-delay:1.2s}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+
+/* ---- Page headers: a warm band with a kolam in the corner ---- */
+.ph{position:relative;overflow:hidden;padding:var(--s5);border-radius:var(--r-lg);
+  background:linear-gradient(120deg,#FCEBD9 0%,#FFF3E4 55%,rgba(255,248,240,.6) 100%);border:1px solid #F3DCC4}
+.ph::after{content:"";position:absolute;right:-28px;top:-28px;width:150px;height:150px;opacity:.22;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23B84A1A' stroke-width='2'%3E%3Ccircle cx='60' cy='60' r='46' stroke-dasharray='2 6'/%3E%3Cpath d='M60 60C70 40 50 30 60 14C70 30 50 40 60 60M60 60C80 70 90 50 106 60C90 70 80 50 60 60M60 60C50 80 70 90 60 106C50 90 70 80 60 60M60 60C40 50 30 70 14 60C30 50 40 70 60 60'/%3E%3Ccircle cx='60' cy='60' r='10'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  animation:spin 70s linear infinite}
+.ph>*{position:relative;z-index:1}
+
+/* ---- Section titles get a small rangoli bullet ---- */
+.section-title h2{display:flex;align-items:center;gap:10px}
+.section-title h2::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;
+  background:radial-gradient(circle,var(--saffron) 0 3px,transparent 3.5px),conic-gradient(from 0deg,var(--primary) 0 12.5%,transparent 0 25%,var(--primary) 0 37.5%,transparent 0 50%,var(--primary) 0 62.5%,transparent 0 75%,var(--primary) 0 87.5%,transparent 0);
+  -webkit-mask:radial-gradient(circle,#000 8px,transparent 9px);mask:radial-gradient(circle,#000 8px,transparent 9px);opacity:.85}
+
+/* ---- Cards: soft gradient edge and lift ---- */
+.card{transition:transform .25s ease,box-shadow .25s ease}
+.grid>.card:hover,.need-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-up)}
+.need-card{position:relative;overflow:hidden}
+.need-card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--saffron),var(--primary),var(--saffron));background-size:200% 100%;animation:sheen 6s linear infinite}
+@keyframes sheen{to{background-position:-200% 0}}
+.need-card .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#FCEBD9,#FFE2C2)}
+.stat{position:relative;overflow:hidden;background:linear-gradient(160deg,#fff 60%,#FFF3E4)}
+.stat::after{content:"";position:absolute;right:-18px;bottom:-18px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(244,162,58,.25),transparent 70%)}
+.step{position:relative;transition:transform .25s,box-shadow .25s} .step:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.step .n{position:relative}
+.step .n::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--saffron);opacity:0;animation:ring 5s ease-out infinite}
+.steps .step:nth-child(2) .n::after{animation-delay:1s} .steps .step:nth-child(3) .n::after{animation-delay:2s}
+.steps .step:nth-child(4) .n::after{animation-delay:3s} .steps .step:nth-child(5) .n::after{animation-delay:4s}
+@keyframes ring{0%{opacity:.9;transform:scale(.9)}20%{opacity:0;transform:scale(1.5)}100%{opacity:0}}
+
+/* ---- Buttons: shine sweep, lift, press ripple ---- */
+.btn,.btn-ghost{position:relative;overflow:hidden;transition:background .2s,transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(184,74,26,.28)}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover::after{left:120%}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none}
+.btn-ghost .ripple{background:rgba(184,74,26,.18)}
+@keyframes ripple{to{transform:scale(3.2);opacity:0}}
+
+/* ---- Progress bars fill in ---- */
+.progress>span{transform-origin:left;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both;position:relative;overflow:hidden}
+.progress>span::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:shimmer 2.8s 1.2s ease-in-out infinite}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes shimmer{to{transform:translateX(100%)}}
+
+/* ---- Reveal on scroll (added by life.js; without JS everything is simply visible) ---- */
+.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ---- Footer: a kolam border ---- */
+footer.site{background:linear-gradient(180deg,transparent,rgba(252,235,217,.7));border-top:0;padding-top:34px}
+footer.site::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;opacity:.5;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 7 Q7 0 14 7 T28 7' fill='none' stroke='%23B84A1A' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='7' r='1.8' fill='%23F4A23A'/%3E%3C/svg%3E") repeat-x center}
+
+/* ---- Logo dot pulses gently ---- */
+.logo i{animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(244,162,58,.25)}}
+
+/* ---- Side art on login, register and give pages ---- */
+.side-art{display:flex;justify-content:center;margin-top:var(--s4)} .side-art svg{width:min(240px,70%);height:auto}
+.empty-art{display:flex;justify-content:center;margin-bottom:8px}
+
+/* Phones: lighter effects */
+@media(max-width:639px){body::before,body::after{filter:blur(40px);opacity:.45}.ph::after{width:100px;height:100px}.hero .kolam{display:none}}
+@media (prefers-reduced-motion:reduce){
+  body::before,body::after,.ph::after,.hero .kolam{animation:none!important}
+  .js .reveal{opacity:1;transform:none;transition:none}
+}
