@@ -76,7 +76,7 @@ def test_tamper_detection(approved_case, client):
     get_db().cases.update_one({"_id": approved_case["_id"]}, {"$set": {"cap": 99999}})
     res = ledger.verify()
     assert not res["ok"] and res["broken_at"] == 2 and "cap" in res["reason"]
-    assert "TAMPERING DETECTED" in client.get("/ledger?verify=1").text
+    assert "Something was changed" in client.get("/ledger?verify=1").text
     get_db().cases.update_one({"_id": approved_case["_id"]}, {"$set": {"cap": 1500}})
     assert ledger.verify()["ok"]
     # edit a ledger entry itself

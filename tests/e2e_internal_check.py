@@ -18,8 +18,8 @@ v = L.verify(); ok("Fresh demo data: ledger verifies green", v["ok"], v["reason"
 ok("Leftover from TL-0001 (₹300) moved to General Fund at seed close", db.donations.find_one({"source": "leftover", "from_case": "TL-0001", "amount": 300}))
 from app.core.fund import service as fund
 ok("Fund balance = ₹3,000 gift + ₹300 leftover (+ any other closed leftovers)", fund.balance() >= 3300, fund.balance())
-pages = {"public": ["/", "/needs", "/dashboard", "/ledger", "/ledger?verify=1", "/trust", "/give", "/case/TL-0001", "/case/TL-0006", "/login", "/register", "/wall/feed", "/api/stats"],
-         "donor@demo.org": ["/", "/needs", "/give", "/my-donations", "/my-impact", "/tax/profile", "/case/TL-0003"],
+pages = {"public": ["/", "/needs", "/dashboard", "/ledger", "/ledger?verify=1", "/trust", "/give", "/case/TL-0001", "/case/TL-0005", "/login", "/register", "/wall/feed", "/api/stats"],
+         "donor@demo.org": ["/", "/needs", "/give", "/my-donations", "/my-impact", "/tax/profile", "/case/TL-0002"],
          "coord@demo.org": ["/coordinator", "/catalog", "/sms-inbox", "/needs"],
          "admin@demo.org": ["/admin", "/admin/fund", "/admin/stock", "/admin/flags", "/admin/concerns", "/admin/tax", "/admin/witnesses", "/admin/demo-tools", "/wall", "/catalog", "/fairprice/prices", "/signatures"]}
 for who, urls in pages.items():
@@ -41,13 +41,13 @@ ok("Donor cannot open admin fund page", c.get("/admin/fund", follow_redirects=Fa
 # admin shares
 login("admin@demo.org")
 ok("Today shows 'Share the General Fund'", "Share the General Fund" in c.get("/admin").text)
-need = db.cases.find_one({"code": "TL-0006"}); left = need["cap"] - need["raised"]
-r = c.post("/admin/fund/allocate", data={"case_code": "TL-0006", "amount": str(left + 1)}, follow_redirects=False)
+need = db.cases.find_one({"code": "TL-0005"}); left = need["cap"] - need["raised"]
+r = c.post("/admin/fund/allocate", data={"case_code": "TL-0005", "amount": str(left + 1)}, follow_redirects=False)
 ok("Sharing above a need's remaining cap is refused", "only needs" in r.headers.get("location", "").replace("+", " ").replace("%E2%82%B9", "₹"))
-r = c.post("/admin/fund/allocate", data={"case_code": "TL-0006", "amount": "3500"}, follow_redirects=False)
+r = c.post("/admin/fund/allocate", data={"case_code": "TL-0005", "amount": "3500"}, follow_redirects=False)
 loc = r.headers.get("location", "")
-ok("Admin locks ₹3,500 to TL-0006", "locked" in loc, loc)
-n2 = db.cases.find_one({"code": "TL-0006"}); ok("TL-0006 raised went up by 3,500", n2["raised"] == need["raised"] + 3500)
+ok("Admin locks ₹3,500 to TL-0005", "locked" in loc, loc)
+n2 = db.cases.find_one({"code": "TL-0005"}); ok("TL-0005 raised went up by 3,500", n2["raised"] == need["raised"] + 3500)
 shares = list(db.donations.find({"kind": "share"})); ok("Shares drawn oldest gift first (Arjun's ₹3,000 fully used first)",
     any(s["from_contribution"] == db.donations.find_one({"donor_name": "Arjun Rao", "kind": "general"})["contribution_id"] and s["amount"] == 3000 for s in shares), [(s["from_contribution"], s["amount"]) for s in shares])
 v = L.verify(); ok("Ledger still green after sharing", v["ok"], v["reason"])
@@ -71,7 +71,7 @@ c.cookies.clear(); t = c.get("/case/TL-0001").text
 ok("TL-0001 shows ₹300 saved and leftover moved", "Money saved by smart buying" in t and "₹300" in t and "moved to the" in t)
 ok("Home shows 'Saved by smart buying'", "Saved by smart buying" in c.get("/").text)
 ok("Dashboard shows General Fund line", "General Fund" in c.get("/dashboard").text)
-feed = c.get("/wall/feed").json(); ok("Live Wall feed hides shares and leftovers", all(i["case_code"] != "TL-0006" or True for i in feed["items"]) and not any("Leftover" in i["name"] for i in feed["items"]))
+feed = c.get("/wall/feed").json(); ok("Live Wall feed hides shares and leftovers", all(i["case_code"] != "TL-0005" or True for i in feed["items"]) and not any("Leftover" in i["name"] for i in feed["items"]))
 csv = (login("admin@demo.org"), c.get("/admin/tax/10bd.csv?fy=" + __import__("app.features.tax80g", fromlist=["fy_of"]).fy_of(cases.now())).text)[1]
 ok("10BD CSV lists fund gift as 'Others' and has no leftover row", "Others" in csv and "Leftover" not in csv)
 errs = list(db.feature_errors.find()) if "feature_errors" in db.list_collection_names() else []

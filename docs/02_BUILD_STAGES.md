@@ -327,7 +327,7 @@ Small core changes, made so add-ons can plug in (no add-on imported by core):
   - **saved vs market:** the fair-price list total minus the bills. This is shown only when every billed item is on the fair-price list.
 - The figures appear on the need page (side panel), the donor's trail and receipt, and as a "Saved by smart buying" total on home.
 - The panel also shows any donated money not spent yet. It stays locked to the need and on the ledger.
-- Demo data: TL-0001 was bought ₹300 under plan and TL-0003 ₹450 under plan.
+- Demo data: TL-0001 was bought ₹300 under plan and TL-0002 (wheelchair) ₹450 under plan.
 - Tests: `tests/features/test_savings.py`, written but not run.
 - **Leftover money (team decision, 9 Dec: move it to the General Fund).** `proofs.close()` calls `fund.move_leftover()`.
   - It works out raised minus spent. If that is above 0, it lowers the need's raised total and creates a General Fund gift (`source="leftover"`, `from_case`).
@@ -336,3 +336,23 @@ Small core changes, made so add-ons can plug in (no add-on imported by core):
   - `verify()` takes the moves into account (raised = paid donations on the need minus moves out).
   - Leftover gifts are not counted as new donations: they are left out of the Live Wall, 80G and the donor counts.
   - The savings panel says "The leftover ₹X moved to the General Fund".
+
+## Demo data trimmed + plain-language ledger (Wed 9 Dec, night)
+
+**Why:** the team asked to keep only the needs the demo uses, and to make the ledger understandable to a normal person.
+
+- `app/demo.py` now seeds **6 needs** instead of 9. The old TL-0002 (witness close), TL-0007 (blankets) and TL-0009 (clean pending) are gone, so the codes were renumbered:
+  - TL-0001: closed and clean. It has the full trail, map, thank-you note and ₹300 saved; its leftover went to the General Fund.
+  - TL-0002: wheelchair, proof submitted, all green (close it live). Bought ₹450 under plan.
+  - TL-0003: sewing machine, delivery photo about 18 km away (planted fraud; closing is blocked).
+  - TL-0004: medicines, bought and waiting for delivery. It is placed at the venue and delivered live.
+  - TL-0005: solar lamps, ₹2,000 of ₹6,000 raised. It is the target for the Live Wall and the General Fund, and has a public question.
+  - TL-0006: pending, same beneficiary phone as TL-0001 (planted duplicate).
+  - Also seeded: a ₹3,000 General Fund gift from Arjun and 3 village witnesses. The demo script and test guide use the new codes.
+- **Ledger page (`/ledger`) rewritten for normal users:**
+  - It is titled "The public record book", with a 3-card explainer (sealed notebook, check it yourself, private details hidden).
+  - Each entry is a card with an icon, a plain title and one sentence. `app/core/ledger/plain.py` turns each event into words.
+  - Staff are shown by role ("An admin"), never by email.
+  - Filter chips: Money, Proof, Steps, Warnings, Questions.
+  - Hashes are tucked under "Technical details".
+  - The Verify result reads "✓ Nothing has been changed" or "✗ Something was changed at record #N".

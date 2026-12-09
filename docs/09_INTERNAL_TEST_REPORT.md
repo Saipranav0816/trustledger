@@ -4,6 +4,8 @@ The internal tests were run in the cloud on branch `claude/project-thread-m75ra5
 
 ## Result: all green
 
+> Re-run Wed 9 Dec ~11:45 PM IST after the plain-language ledger and the 6-need demo data: still 108/108 and 63/63.
+
 | Check | Result |
 | --- | --- |
 | Automated test suite (`python -m pytest -q`): every stage, core and add-ons | **108 / 108 pass** |

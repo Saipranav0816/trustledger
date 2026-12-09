@@ -18,7 +18,13 @@ You are testing **TrustLedger**, a web app for an NGO donation hackathon demo (S
 One admin login is enough for the whole workflow. (`admin2@demo.org` exists only to show the "nobody approves or closes their own need" rule. Use it only for the optional rule check at the end.)
 
 ### What to do
-1. **Start fresh only if I say so.** Data lives in MongoDB Atlas and does not reset on restart.
+1. **Start fresh only if I say so.** Data lives in MongoDB Atlas and does not reset on restart. The demo data has **6 needs**:
+   - TL-0001: closed, with the full trail, ₹300 saved and the leftover moved to the General Fund
+   - TL-0002: ready to close, all green
+   - TL-0003: planted fraud, delivery photo 18 km away
+   - TL-0004: bought, waiting for the live delivery
+   - TL-0005: half funded, the target for the Live Wall and the General Fund
+   - TL-0006: planted duplicate beneficiary
 2. Walk the **5-step workflow end to end** as three different people, in three separate browser windows or profiles:
    1. **Need:** as the coordinator, post a need. Try the 🎤 voice box, or type the sentence and press "Fill the form". Use a new phone number such as 9000012345.
    2. **Approve:** as the admin, open Today and approve the need with a cap.
@@ -36,9 +42,10 @@ One admin login is enough for the whole workflow. (`admin2@demo.org` exists only
    - Stage 14: the look and motion
    - Stage 15: money saved and leftover
 4. **Phone view:** repeat the donor journey at phone size (390 px wide). Check the bottom tabs and the "More" menu.
-5. **Tamper demo:** as admin, open Tamper demo, press "Inflate a donation", check that the ledger turns red at the exact entry, press Undo, and check that it is green again.
-6. **Optional rule check:** as `admin@demo.org`, post a need yourself and try to approve it. It must be blocked ("Separation of duties: you cannot approve a need you posted yourself"). Log in as `admin2@demo.org` to approve it.
-7. **Live Wall:** open `/wall` and give ₹100 through its QR flow. The name should pop up within about 2 seconds.
+5. **Ledger readability:** open `/ledger` as a public visitor. A first-time judge should understand each entry without knowing what a hash is. Check that no staff emails or family phone numbers appear.
+6. **Tamper demo:** as admin, open Tamper demo, press "Inflate a donation", check that the ledger says "Something was changed at record #…", press Undo, and check that it says "Nothing has been changed" again.
+7. **Optional rule check:** as `admin@demo.org`, post a need yourself and try to approve it. It must be blocked ("Separation of duties: you cannot approve a need you posted yourself"). Log in as `admin2@demo.org` to approve it.
+8. **Live Wall:** open `/wall` and give ₹100 through its QR flow. The name should pop up within about 2 seconds.
 
 ### What to give me
 - A **pass/fail table** for every step and check, with a screenshot for each failure. Say exactly what you clicked, what you expected and what happened.

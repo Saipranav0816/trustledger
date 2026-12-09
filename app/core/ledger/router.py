@@ -10,7 +10,10 @@ router = APIRouter()
 def ledger_page(request: Request, verify: int = 0, page: int = 1):
     page = max(page, 1)
     result = ledger.verify() if verify else None
+    from app.core.ledger.plain import describe
     rows = ledger.recent(limit=100, skip=(page - 1) * 100)
+    for r in rows:
+        r["plain"] = describe(r)
     return render(request, "ledger.html", {"rows": rows, "result": result, "page": page})
 
 

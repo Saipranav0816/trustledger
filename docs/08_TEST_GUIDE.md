@@ -1,6 +1,6 @@
 # How to check TrustLedger yourself
 
-> Repo copy of the project file `testing/HOW_TO_TEST.md` (kept identical). Automated tests: `python -m pytest -q`. Manual cases below, Stage 1 to Stage 15.
+> Repo copy of the project file `testing/HOW_TO_TEST.md` (kept identical). Automated tests: `python -m pytest -q`. Manual cases below, Stage 1 to Stage 16.
 
 > **Internal tests done 9 Dec, ~9:45 PM IST:** 108/108 automated and 63/63 end-to-end pass (report: docs/09_INTERNAL_TEST_REPORT.md). The "not tested yet" labels below mean "not yet walked by a person in a browser".
 
@@ -64,7 +64,7 @@ uvicorn app.main:app
 
 (Mac: `source .venv/bin/activate` and `cp .env.example .env`.) When it asks "Overwrite .env?", type **Yes**.
 
-2. Open http://localhost:8000. The app now starts **already filled with demo data**: 9 needs in every stage, two planted frauds (TL-0004 far photo, TL-0008 duplicate beneficiary), extra donors arjun@demo.org and meera@demo.org (password demo1234).
+2. Open http://localhost:8000. The app now starts **already filled with demo data**: 6 needs, only the ones the demo uses (TL-0001 closed, TL-0002 ready to close, TL-0003 planted far-photo fraud, TL-0004 bought and waiting for live delivery, TL-0005 half funded, TL-0006 planted duplicate beneficiary), extra donors arjun@demo.org and meera@demo.org (password demo1234).
 3. Follow `docs/05_DEMO_SCRIPT.md` in the repo: a 5-minute click-by-click script.
 4. Admin → **Tamper demo** page: "Inflate a donation" turns the ledger red, "Undo" turns it green.
 5. Restarting the app resets everything to the fresh demo data. Use that as your reset button between rehearsals.
@@ -392,14 +392,14 @@ Use **Chrome or Edge** for the voice test.
 |---|---|---|
 | E1 | As donor@demo.org → My donations → open the TL-0001 receipt → "Watch my rupee travel on a map" | Map with 4 stops: You → NGO → Vendor (approximate) → Hosahalli. A ₹ coin moves through them. Each stop shows its proof and ledger hash |
 | E2 | Press Replay | The animation runs again |
-| E3 | Open a receipt for a need that is only funded (e.g. TL-0006) | Vendor and village stops are grey with "not yet" |
+| E3 | Open a receipt for a need that is only funded (e.g. TL-0005) | Vendor and village stops are grey with "not yet" |
 | E4 | Scan the receipt QR with your phone | The trail page opens with the same map at the top |
 | E5 | Click "see proof" on the village stop | The delivery photo (without GPS data) |
 
 **F. WhatsApp share**
 | # | Do this | You should see |
 |---|---|---|
-| F1 | Open an open need (e.g. TL-0006) | "Ask friends on WhatsApp". It opens WhatsApp with "… still needs ₹…" and the link |
+| F1 | Open an open need (e.g. TL-0005) | "Ask friends on WhatsApp". It opens WhatsApp with "… still needs ₹…" and the link |
 | F2 | Open a closed need (TL-0001) | "Share the delivery proof" |
 | F3 | Open a receipt and a trail page | "Share that I gave" / "Share this trail" |
 | F4 | Read the message text | No beneficiary phone number. The name is not in the message |
@@ -427,7 +427,7 @@ Use **Chrome or Edge** for the voice test.
 | A1 | Open the home page | Cream background, a big welcome line, orange "Find a need to support" button, the 5 steps as cards, live numbers, Trust Score and 3 needs |
 | A2 | Make the window narrow (or use phone mode, F12 → Ctrl+Shift+M) | A bottom tab bar (Home, Needs, Dashboard, Ledger, Log in). Buttons become full width |
 | A3 | Log in with the "Donor" demo button | The form fills in by itself; after login the tabs change to Home, Needs, My gifts, Impact, More |
-| A4 | Open a need (TL-0006) | "Where it stands" banner, who it helps, what the money buys, and a give box on the right (on a phone the give box comes first) |
+| A4 | Open a need (TL-0005) | "Where it stands" banner, who it helps, what the money buys, and a give box on the right (on a phone the give box comes first) |
 | A5 | Give ₹500 → pay | New payment screen with a green "Pay" button and a DEMO badge, then a "Thank you, Divya!" receipt |
 | A6 | Log in as admin → Today | "Good morning, Asha", colour chips explaining the lights, each task as a card with a coloured left edge |
 | A7 | On the phone, tap **More** | A sheet slides up with every other page and Log out |
@@ -489,7 +489,26 @@ The sample ₹3,000 fund gift from Arjun only appears on a fresh database. On Re
 ## Stage 15: money saved (built 9 Dec, not tested yet)
 
 - **S1:** open need TL-0001 on a fresh database. Expected: a green "Money saved by smart buying" panel that says "₹300 saved (12% under plan)" and "Planned ₹2,500 · bills came to ₹2,200".
-- **S2:** the home page shows a "Saved by smart buying" total of ₹750 (TL-0001 + TL-0003).
+- **S2:** the home page shows a "Saved by smart buying" total of ₹750 (TL-0001 + TL-0002).
 - **S3:** a donor's receipt and their "Follow my rupee" trail for TL-0001 show the same panel.
 - **S4:** record a bill for exactly the estimate on another need. Expected: no savings panel on that need.
 - **S5 Leftover to the General Fund:** on a fresh database, TL-0001's panel says "The leftover ₹300 moved to the General Fund", and admin → General Fund shows ₹3,300 waiting, including a gift "Leftover from TL-0001". Record a bill below plan on another need, deliver it, and close it. Expected: its leftover appears in the General Fund, its donors get a 🔔 "closed ₹… under budget" alert, and Verify the ledger stays green.
+
+## Stage 16: plain-language ledger and the 6 demo needs (built 9 Dec night, internal tests pass)
+
+**Online:** first drop the `trustledger` database in Atlas, then restart the service in Render, so the new demo data loads.
+
+- **P1:** the home page and the Needs page show only the demo needs: TL-0004 (medicines), TL-0005 (solar lamps), and TL-0001 under "closed".
+- **P2:** as admin, Today shows:
+  - TL-0002 green, ready to close
+  - TL-0003 red, photo far away
+  - TL-0004 waiting for delivery
+  - TL-0006 red, duplicate phone
+  - "Share the General Fund", with ₹3,300 waiting
+- **P3:** open Ledger as a visitor. Expected:
+  - the page is titled "The public record book"
+  - each entry is a card with an icon and one plain sentence (for example "₹3,000 was given…" or "An admin checked the bill… and closed need TL-0001")
+  - entries say "By An admin" or "By A field coordinator", with no emails
+- **P4:** the filter chips (Money, Proof, Steps, Warnings, Questions) show only that kind of entry.
+- **P5:** "Check nothing was changed" shows a green "✓ Nothing has been changed". Then, as admin, use Tamper demo → "Inflate a donation", and the Ledger shows a red "✗ Something was changed at record #…" with that card marked "changed!". Undo turns it green again.
+- **P6:** "Technical details" on any card shows the stamp (hash) and the previous stamp.

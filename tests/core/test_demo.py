@@ -9,15 +9,14 @@ def test_demo_data_and_tamper_tools(client, as_role, monkeypatch):
     load_features(client.app, ["redflags"])
     assert seed_demo() is True and seed_demo() is False
     states = [c["state"] for c in get_db().cases.find().sort("code", 1)]
-    assert states == ["CLOSED", "CLOSED", "PROOF_SUBMITTED", "PROOF_SUBMITTED", "ALLOCATED", "FUNDING",
-                      "APPROVED", "PENDING", "PENDING"]
+    assert states == ["CLOSED", "PROOF_SUBMITTED", "PROOF_SUBMITTED", "ALLOCATED", "FUNDING", "PENDING"]
     assert {f["rule"] for f in get_db().flags.find()} == {"PHOTO_FAR_FROM_SITE", "DUPLICATE_BENEFICIARY"}
     assert ledger.verify()["ok"]
     a = as_role("admin")
     assert a.get("/admin/demo-tools").status_code == 200
     r = a.post("/admin/demo-tools/donation", follow_redirects=False)
     assert loc(r) == "/ledger?verify=1"
-    assert "TAMPERING DETECTED" in a.get("/ledger?verify=1").text
+    assert "Something was changed" in a.get("/ledger?verify=1").text
     a.post("/admin/demo-tools/undo")
     assert ledger.verify()["ok"]
     a.post("/admin/demo-tools/ledger")

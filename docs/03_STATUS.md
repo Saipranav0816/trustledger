@@ -12,7 +12,7 @@
   - Stage 13: General Fund
   - Stage 14: livelier look
   - Stage 15: money saved, and leftover money moving to the General Fund at close
-- **Last updated:** Wed 9 Dec 2026, ~9:45 PM IST (internal tests done)
+- **Last updated:** Wed 9 Dec 2026, ~11:45 PM IST (plain ledger, 6 demo needs)
 - **Next step:**
   1. Antigravity runs the user-perspective walkthrough and a recorded demo on the live site, using `10_ANTIGRAVITY_PROMPT.md`.
   2. Send the bugs it finds to the build thread.
@@ -60,6 +60,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Wed 9 Dec, ~11:45 PM IST** — Team asked for (1) a ledger a normal person understands and (2) only the demo's needs in the data. The ledger page is now "The public record book": plain-language cards (`app/core/ledger/plain.py`), staff shown by role, filters, hashes under "Technical details", and the Verify result in plain words. Demo data trimmed from 9 needs to 6 and renumbered (TL-0001 to TL-0006, see `02_BUILD_STAGES.md`, last section). Demo script, test guide and Antigravity prompt updated. Re-tested: 108/108 pytest, 63/63 end-to-end. **The online site needs its Atlas database dropped once to load the new 6-need demo data.**
 - **Wed 9 Dec, ~9:45 PM IST** — Internal tests run at the team's request: 108/108 pytest, 63/63 end-to-end checks. Fixed one real bug (the General Fund share alert used the wrong message) and updated 7 out-of-date tests (wording from before the new look, a date-dependent photo stamp, and the new leftover alert). Added `tests/e2e_internal_check.py`, `09_INTERNAL_TEST_REPORT.md` and `10_ANTIGRAVITY_PROMPT.md`.
 - **Wed 9 Dec, ~9:10 PM IST** — Docs check before the team pulls the repo into another tool to run all tests. The manual test guide is now also in the repo as `docs/08_TEST_GUIDE.md`. Current state and next steps rewritten.
 - **Wed 9 Dec, ~5:30 PM IST** — Team chose: leftover money at close moves to the General Fund. Built `fund.move_leftover()` (called from close), `leftover_moves`, ledger `fund.leftover_moved`, a donor alert, verify support, and a line in the savings panel. Demo: TL-0001 closes ₹300 under plan, so the fund starts at ₹3,300. Not tested (team rule).
