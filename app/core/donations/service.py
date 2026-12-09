@@ -79,10 +79,10 @@ def create_order(case_code: str, amount: int, donor: dict, force_gateway: str | 
         raise DonationError("This need is not open for donations.")
     amount = int(amount)
     if amount < MIN_AMOUNT:
-        raise DonationError(f"Minimum donation is ₹{MIN_AMOUNT}.")
+        raise DonationError(f"Minimum donation is ₹{int(MIN_AMOUNT or 0):,}.")
     left = remaining(case)
     if amount > left:
-        raise DonationError(f"Only ₹{left} is still needed for this need. Please give ₹{left} or less.")
+        raise DonationError(f"Only ₹{int(left or 0):,} is still needed for this need. Please give ₹{int(left or 0):,} or less.")
     contribution_id = "CN-" + secrets.token_hex(4).upper()
     if gw == "razorpay":
         order = _razorpay_create_order(amount * 100, contribution_id,
@@ -117,7 +117,7 @@ def create_general_order(amount: int, donor: dict, force_gateway: str | None = N
         raise DonationError("Payments are not set up on this server.")
     amount = int(amount)
     if amount < MIN_AMOUNT:
-        raise DonationError(f"Minimum donation is ₹{MIN_AMOUNT}.")
+        raise DonationError(f"Minimum donation is ₹{int(MIN_AMOUNT or 0):,}.")
     if amount > GENERAL_MAX:
         raise DonationError(f"Please give ₹{GENERAL_MAX:,} or less at a time.")
     contribution_id = "CN-" + secrets.token_hex(4).upper()

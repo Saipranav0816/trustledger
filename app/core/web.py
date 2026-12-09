@@ -87,6 +87,29 @@ def ist(value) -> str:
     return value.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
 
 
+FLAG_LABELS = {
+    "PHOTO_FAR_FROM_SITE": "Photo taken far from the village", "PHOTO_TOO_OLD": "Photo is older than the need",
+    "PHOTO_REUSED": "Same photo used on another need", "INVOICE_REUSED": "Same bill used on another need",
+    "DUPLICATE_BENEFICIARY": "Same family phone as another need", "INVOICE_OVER_ESTIMATE": "Bills above the approved estimate",
+    "LOW_PROOF": "Only a paper slip as proof", "SELF_APPROVAL": "Tried to approve own need",
+    "SPOT_CHECK_PROBLEM": "Spot check found a problem", "ABOVE_FAIR_PRICE": "Prices above the market rate",
+    "BILL_ABOVE_MARKET": "Bill above the market rate",
+}
+
+
+def flag_label(rule: str) -> str:
+    return FLAG_LABELS.get(rule or "", (rule or "").replace("_", " ").capitalize())
+
+
+def plural(n, word: str, many: str | None = None) -> str:
+    """'1 need', '2 needs' (instead of 'need(s)')."""
+    try:
+        k = len(n) if hasattr(n, "__len__") else int(n or 0)
+    except (TypeError, ValueError):
+        k = 0
+    return f"{k} {word if k == 1 else (many or word + 's')}"
+
+
 def rupees(value) -> str:
     try:
         n = int(value or 0)
@@ -109,6 +132,8 @@ templates.env.filters["mask_name"] = mask_name
 templates.env.filters["mask_phone"] = mask_phone
 templates.env.filters["ist"] = ist
 templates.env.filters["rupees"] = rupees
+templates.env.filters["plural"] = plural
+templates.env.filters["flag_label"] = flag_label
 templates.env.globals["nav_for"] = nav_for
 
 

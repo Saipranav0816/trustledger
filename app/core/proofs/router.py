@@ -120,7 +120,7 @@ def close_all_clean(user=Depends(require_role("admin"))):
     done, skipped = proofs.close_all_clean(user)
     if not done:
         return go("/admin", err="No all-green cases to close. Open each amber/red case to review it.")
-    return go("/admin", msg=f"Closed {len(done)} all-green case(s): {', '.join(done)}. Each close is on the ledger."
+    return go("/admin", msg=f"Closed {len(done)} all-green need{'' if len(done) == 1 else 's'}: {', '.join(done)}. Each close is on the ledger."
               + (f" {len(skipped)} need a manual look." if skipped else ""))
 
 

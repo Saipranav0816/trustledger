@@ -2,10 +2,10 @@
 {% block title %}Today{% endblock %}
 {% block content %}
 <div class="ph"><div><div class="eyebrow">Admin · your one to-do list</div>
-  <h1>Good {{ 'morning' if (now_hour or 10) < 12 else 'afternoon' }}, {{ user.name.split(' ')[0] }}</h1>
+  <h1>Good {{ 'morning' if now_hour < 12 else ('afternoon' if now_hour < 17 else 'evening') }}, {{ user.name.split(' ')[0] }}</h1>
   <p>{{ inbox.tasks|length }} task{{ 's' if inbox.tasks|length != 1 }} need you · problems first, then oldest first. Each card shows its checks and the next button to press.</p></div>
   <div class="actions">{% if inbox.clean_close %}
-  <form method="post" action="/admin/close-all-clean" onsubmit="return confirm('Close all {{ inbox.clean_close }} all-green case(s)? Each close is written to the ledger.')">
+  <form method="post" action="/admin/close-all-clean" onsubmit="return confirm('Close all {{ inbox.clean_close }} all-green need{{ 's' if inbox.clean_close != 1 }}? Each close is written to the ledger.')">
     <button class="btn btn-ok">✓ Close all clean ({{ inbox.clean_close }})</button></form>{% endif %}</div></div>
 <div class="row small" style="margin-bottom:16px"><span class="badge b-ok"><span class="dot"></span>all checks passed</span><span class="badge b-warn"><span class="dot"></span>look before acting</span><span class="badge b-flag"><span class="dot"></span>weak proof: call or visit</span><span class="badge b-bad"><span class="dot"></span>blocked until fixed</span></div>
 {{ slot('admin_top', user=user) }}
@@ -26,7 +26,7 @@
     <div class="text-xs">{{ c.beneficiary.village }} · {{ state_pill(c.state, labels) }} · since {{ t.since|ist }}</div>
   </div>
   <div class="md:col-span-4">
-    {% if t.kind == 'approve' %}<div class="text-sm">Estimate <b>{{ c.estimate|rupees }}</b> · {{ c['items']|length }} item(s)</div>{% endif %}
+    {% if t.kind == 'approve' %}<div class="text-sm">Estimate <b>{{ c.estimate|rupees }}</b> · {{ c['items']|plural('item') }}</div>{% endif %}
     {% if t.kind == 'flag' %}<div class="text-sm">{{ t.flag.detail }}</div>{% endif %}
     {% if t.kind == 'buy' %}<div class="text-sm">Unspent {{ (c.raised - c.spent)|rupees }} · estimate {{ c.estimate|rupees }}</div>{% endif %}
     {{ checklist(t.checks) }}

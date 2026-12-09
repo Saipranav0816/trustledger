@@ -356,3 +356,33 @@ Small core changes, made so add-ons can plug in (no add-on imported by core):
   - Filter chips: Money, Proof, Steps, Warnings, Questions.
   - Hashes are tucked under "Technical details".
   - The Verify result reads "✓ Nothing has been changed" or "✗ Something was changed at record #N".
+
+## Stage 17 — Website review fixes, realistic demo data, Trust Score rework (Wed 9 Dec, late night)
+
+**Why:** the honest website review listed small polish problems and "fake-looking" demo data. The team asked to fix all of them and to keep the Trust Score, framed so donors know which NGO to give to and NGOs are pushed to work harder.
+
+- **Money and words:**
+  - every rupee amount now has Indian-style commas (₹12,500)
+  - "(s)" plurals were replaced by real words (`plural` filter in `app/core/web.py`)
+  - red-flag codes are shown in plain words (`flag_label` filter, for example "Photo taken far from the home"), with the code kept small beside it
+  - the admin greeting follows the IST time of day
+- **Privacy:**
+  - the signatures page no longer shows staff emails
+  - GPS in the ledger's "Technical details" is rounded to 2 decimals
+- **Small fixes:**
+  - Live Wall label: "Given · 24 h (incl. General Fund)"
+  - friendly messages when the phone's location is refused
+  - hashes don't wrap
+  - no count-up animation on payment and receipt pages
+  - screen-reader labels on the post-need and purchase forms
+  - a legend under the dashboard map, with plain state names in the popups
+- **Realistic demo data (`app/demo.py`):**
+  - delivery photos are drawn scenes (home, person, boxes) with GPS
+  - bills look like shop bills (shop name, bill number, items, total), marked "demo illustration"
+  - the seed runs on a timeline of the last 3 weeks, using `_at(days_ago, hour)`, which moves the app clock while seeding. For example, TL-0001 was posted 20 days ago and closed 11 days ago, and TL-0006 was posted yesterday. The ledger still verifies green.
+  - purchases are recorded by the main admin (`admin@demo.in`)
+- **Trust Score (`app/features/trust`):**
+  - the page explains why it exists (for donors: which NGO to trust; for NGOs: what to improve)
+  - each part shows "How the NGO raises it"
+  - the proof part is now "Spending proven on time". Money on bought needs that are still waiting for proof after `DELIVERY_DAYS = 14` counts against the NGO.
+  - the demo NGO scores about 90/100

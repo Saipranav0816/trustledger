@@ -16,21 +16,21 @@
 <form method="post" action="/needs/new" class="card space-y-3" id="need-form">
   {% if error %}<p class="bad font-semibold">{{ error }}</p>{% endif %}
   {{ slot('need_form', user=user) }}
-  <div><div class="label">What is needed</div><input class="input" name="title" required minlength="4" value="{{ form.title }}" placeholder="School kit for 2 children"></div>
+  <div><div class="label">What is needed</div><input class="input" name="title" aria-label="What is needed" required minlength="4" value="{{ form.title }}" placeholder="School kit for 2 children"></div>
   <div><div class="label">Details</div><textarea class="input" name="description" rows="2">{{ form.description }}</textarea></div>
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <div><div class="label">Beneficiary name</div><input class="input" name="ben_name" required value="{{ form.ben_name }}"></div>
-    <div><div class="label">Mobile</div><input class="input" name="ben_phone" required value="{{ form.ben_phone }}" placeholder="98xxxxxxxx"></div>
-    <div><div class="label">Village</div><input class="input" name="ben_village" required value="{{ form.ben_village }}"></div>
+    <div><div class="label">Beneficiary name</div><input class="input" name="ben_name" aria-label="Beneficiary name" required value="{{ form.ben_name }}"></div>
+    <div><div class="label">Mobile</div><input class="input" name="ben_phone" aria-label="Beneficiary mobile" required value="{{ form.ben_phone }}" placeholder="98xxxxxxxx"></div>
+    <div><div class="label">Village</div><input class="input" name="ben_village" aria-label="Village" required value="{{ form.ben_village }}"></div>
   </div>
   <div>
     <div class="label">Items (quantity × cost per unit in ₹)</div>
     <div id="items" class="space-y-1">
       {% for i in range(3) %}
       <div class="item-row">
-        <input class="input" name="item_name" placeholder="Item" list="item-list" autocomplete="off" {{ 'required' if i == 0 }}>
-        <input class="input" name="item_qty" type="number" inputmode="numeric" min="1" placeholder="Qty">
-        <input class="input" name="item_cost" type="number" inputmode="numeric" min="0" placeholder="₹ each">
+        <input class="input" name="item_name" aria-label="Item" placeholder="Item" list="item-list" autocomplete="off" {{ 'required' if i == 0 }}>
+        <input class="input" name="item_qty" aria-label="Quantity" type="number" inputmode="numeric" min="1" placeholder="Qty">
+        <input class="input" name="item_cost" aria-label="Cost of each in rupees" type="number" inputmode="numeric" min="0" placeholder="₹ each">
       </div>
       {% endfor %}
     </div>
@@ -61,7 +61,7 @@
 {% endblock %}
 {% block scripts %}
 <script>
-function locate(){ navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude.toFixed(6);lng.value=p.coords.longitude.toFixed(6);}, e=>alert('Location not available: '+e.message)); }
+function locate(){ navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude.toFixed(6);lng.value=p.coords.longitude.toFixed(6);}, e=>alert(e.code===1?'Location is turned off for this site. Allow location in the browser, or type the latitude and longitude.':'Location could not be found. Please type the latitude and longitude.')); }
 function addItemRow(){ const rows=document.getElementById('items'); const r=rows.firstElementChild.cloneNode(true);
   r.querySelectorAll('input').forEach(i=>{i.value=''; i.removeAttribute('required');}); rows.appendChild(r); return r; }
 function updateEstimate(){

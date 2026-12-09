@@ -7,9 +7,9 @@
 {% set open = flags|selectattr('status','equalto','open')|list %}
 {% if flags %}
 <div class="border-4 p-3 mb-4 {{ 'bad' if open else '' }}" style="border-color: {{ '#b91c1c' if open else '#000' }}">
-  <div class="font-black text-lg">{{ open|length }} open red flag(s){% if open %} · closing is blocked until each is resolved{% endif %}</div>
+  <div class="font-black text-lg">{{ open|plural("open red flag") }}{% if open %} · closing is blocked until each is resolved{% endif %}</div>
   {% for f in flags %}
-  <div class="border-t border-black mt-2 pt-2">{% if f.severity == 'yellow' %}<span class="pill" style="background:#facc15">yellow</span> {% endif %}<b>{{ f.rule }}</b> — {{ f.detail }} <span class="pill">{{ f.status }}</span>
+  <div class="border-t border-black mt-2 pt-2">{% if f.severity == 'yellow' %}<span class="pill" style="background:#facc15">yellow</span> {% endif %}<b>{{ f.rule|flag_label }}</b> — {{ f.detail }} <span class="pill">{{ f.status }}</span>
     {% if f.status == 'open' %}
     <form method="post" action="/admin/flags/{{ f._id }}/resolve" class="flex gap-1 mt-1"><input type="hidden" name="code" value="{{ case.code }}">
       <input class="input" name="note" placeholder="How was this checked? (written to the ledger)" minlength="10" required><button class="btn">Resolve</button></form>

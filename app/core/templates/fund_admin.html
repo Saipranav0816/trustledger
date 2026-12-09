@@ -6,7 +6,7 @@
   <div class="stat"><div class="label">Shared so far</div><b>{{ t.shared|rupees }}</b></div>
   <div class="stat"><div class="label">Gifts</div><b>{{ t.gifts }}</b></div>
 </div>
-{% if t.idle %}<div class="task red" style="margin-bottom:16px"><div class="md:col-span-12"><b>{{ t.idle|length }} gift(s) have waited more than {{ t.idle_days }} days.</b> Donors trusted you to decide, so please share them soon.</div></div>{% endif %}
+{% if t.idle %}<div class="task red" style="margin-bottom:16px"><div class="md:col-span-12"><b>{{ t.idle|plural("gift") }} {{ "has" if t.idle|length == 1 else "have" }} waited more than {{ t.idle_days }} days.</b> Donors trusted you to decide, so please share them soon.</div></div>{% endif %}
 
 <div class="section-title"><h2>Open needs</h2></div>
 {% if not needs %}<div class="card">No approved needs are open right now. Approve a need in <a href="/admin">Today</a> first.</div>{% endif %}

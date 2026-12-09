@@ -1,6 +1,10 @@
 """NGO Trust Score (I4): a public score out of 100 computed from the records themselves.
+Why it exists: donors can compare NGOs at a glance, and every part tells the NGO exactly
+what to do better (deliver on time, answer questions, clear warnings), so it pushes them to work harder.
 
-  40 pts  share of spent money that is proven (needs verified & closed)
+  40 pts  spending proven on time: money on closed needs vs money on needs bought more than
+          DELIVERY_DAYS ago that still have no verified proof (needs still inside the delivery
+          window, or whose proof is waiting for an admin, are not counted against the NGO)
   20 pts  speed: median days from approval to close (≤ 14 days = full, 60+ days = 0)
   20 pts  open red flags (−5 each)
   20 pts  concerns unanswered for more than 7 days (−5 each)   [only if the concerns add-on is on]
@@ -18,6 +22,13 @@ from app.core.web import render
 from app.db import get_db
 
 router = APIRouter()
+DELIVERY_DAYS = 14
+HOW = {
+    "Spending proven on time": "Deliver within 14 days of buying and upload the bill, photo and family's code.",
+    "Speed from approval to close": "Buy and deliver quickly once a need is approved (14 days or less earns full points).",
+    "Open red flags": "Look into every warning and fix or explain it (each open warning costs 5 points).",
+    "Public concerns answered within 7 days": "Answer every public question within a week (each late answer costs 5 points).",
+}
 
 
 def score() -> dict:
@@ -29,10 +40,20 @@ def score() -> dict:
     proven = sum(c.get("spent", 0) for c in live if c["state"] == "CLOSED")
     if not spent:
         return {"score": None, "parts": [], "note": "Not enough data yet: the score starts once money is spent on needs."}
+    from datetime import timedelta, timezone
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=DELIVERY_DAYS)).isoformat()
+    overdue = 0
+    for c in live:
+        if c["state"] == "ALLOCATED":
+            last_buy = db.purchases.find_one({"case_code": c["code"]}, sort=[("at", -1)])
+            if last_buy and str(last_buy.get("at", "")) < cutoff:
+                overdue += c.get("spent", 0)
     parts = []
-    verified_pct = proven / spent
-    parts.append({"name": "Spending proven with delivery proof", "max": 40, "got": round(40 * verified_pct),
-                  "detail": f"{round(100 * verified_pct)}% of ₹{spent} spent"})
+    base = proven + overdue
+    verified_pct = proven / base if base else 1.0
+    parts.append({"name": "Spending proven on time", "max": 40, "got": round(40 * verified_pct),
+                  "detail": (f"₹{int(proven):,} proven; ₹{int(overdue):,} overdue (bought over {DELIVERY_DAYS} days ago, no proof)"
+                             if overdue else f"₹{int(proven):,} proven, nothing overdue")})
     days = []
     for c in live:
         if c["state"] == "CLOSED" and c.get("approved_at") and c.get("closed_at"):
@@ -50,6 +71,8 @@ def score() -> dict:
         n = unanswered_count(older_than_days=7)
         parts.append({"name": "Public concerns answered within 7 days", "max": 20, "got": max(0, 20 - 5 * n),
                       "detail": f"{n} overdue"})
+    for p_ in parts:
+        p_["how"] = HOW.get(p_["name"], "")
     total_max = sum(p["max"] for p in parts)
     total = round(100 * sum(p["got"] for p in parts) / total_max) if total_max else 0
     return {"score": total, "parts": parts, "note": ""}
@@ -71,8 +94,10 @@ def home_slot(request, **_):
            else '<span style="font-size:20px">not enough data yet</span>')
     return Markup(f'<a href="/trust" class="card card-link" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:24px">'
                   f'<div><div class="eyebrow">NGO Trust Score</div><div class="money" style="font-size:48px;color:var(--ok-text)">{val}</div></div>'
-                  f'<div class="muted small" style="flex:1;min-width:200px">Worked out from proof, speed, open flags and answered concerns.</div>'
-                  f'<span class="btn-ghost">How it is computed →</span></a>')
+                  f'<div class="small" style="flex:1;min-width:220px"><b>Choose an NGO you can trust.</b> '
+                  f'<span class="muted">The score is worked out live from the records: on-time proof, speed, open warnings and answered questions. '
+                  f'Nobody can type it in, and the NGO raises it only by working better.</span></div>'
+                  f'<span class="btn-ghost">How it works →</span></a>')
 
 
 def register(app):

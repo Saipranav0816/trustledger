@@ -43,7 +43,7 @@
       <div class="small muted">By {{ p.who }}{% if e.case_code %} · <a href="/case/{{ e.case_code }}">open {{ e.case_code }}</a>{% endif %}</div>
       <details class="small" style="margin-top:6px"><summary class="muted" style="cursor:pointer">Technical details</summary>
         <div class="hash" style="margin-top:6px;white-space:normal;word-break:break-all">event: {{ e.event }}<br>
-        {% for k, v in e.facts.items() %}{{ k }} = {{ v }}<br>{% endfor %}
+        {% for k, v in e.facts.items() %}{{ k }} = {% if k in ('lat', 'lng') and v is number %}{{ '%.2f'|format(v) }} (rounded for privacy){% else %}{{ v }}{% endif %}<br>{% endfor %}
         stamp: {{ e.hash }}<br>previous stamp: {{ e.prev_hash }}</div></details>
     </div>
   </div>

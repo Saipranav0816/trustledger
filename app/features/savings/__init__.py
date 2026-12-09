@@ -101,7 +101,7 @@ def home_slot(request, **_):
     return Markup(f'<div class="card saved-card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">'
                   f'<div style="font-size:34px">💚</div><div><div class="eyebrow">Saved by smart buying</div>'
                   f'<div class="saved-big">{escape(rupees(t["saved"]))}</div>'
-                  f'<div class="small muted">Bills came in under plan on {t["needs"]} need(s). Every bill is on the public ledger.</div></div></div>')
+                  f'<div class="small muted">Bills came in under plan on {t["needs"]} need{"" if t["needs"] == 1 else "s"}. Every bill is on the public ledger.</div></div></div>')
 
 
 def register(app):

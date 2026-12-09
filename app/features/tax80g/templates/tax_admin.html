@@ -6,9 +6,9 @@
   <select class="input" name="fy" onchange="this.form.submit()">{% for f in fys or [fy] %}<option {{ 'selected' if f == fy }}>{{ f }}</option>{% endfor %}</select></div>
   <a class="btn" href="/admin/tax/10bd.csv?fy={{ fy }}">⬇ Download CSV ({{ rows|length }} donors)</a></form>
 <div class="text-sm mb-3 space-y-1">
-  <div>{{ stats.donations }} paid donation(s) in FY {{ fy }}.</div>
-  {% if stats.no_pan %}<div class="bad font-semibold">{{ stats.no_pan }} donor(s) have no PAN saved: ask them to add it at /tax/profile before filing.</div>{% endif %}
-  {% if stats.demo %}<div class="bad font-semibold">{{ stats.demo }} donation(s) went through the demo gateway (no real money): do not file these.</div>{% endif %}
+  <div>{{ stats.donations|plural("paid donation") }} in FY {{ fy }}.</div>
+  {% if stats.no_pan %}<div class="bad font-semibold">{{ stats.no_pan|plural("donor") }} have no PAN saved: ask them to add it at /tax/profile before filing.</div>{% endif %}
+  {% if stats.demo %}<div class="bad font-semibold">{{ stats.demo|plural("donation") }} went through the demo gateway (no real money): do not file these.</div>{% endif %}
   {% if 'sample' in s.ngo_80g_reg_no|lower %}<div class="bad font-semibold">NGO 80G number is a sample value. Set NGO_80G_REG_NO and NGO_PAN in .env.</div>{% endif %}
 </div>
 <div class="overflow-x-auto"><table class="audit text-xs">

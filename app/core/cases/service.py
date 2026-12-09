@@ -109,7 +109,7 @@ def auto_approve_reasons(case: dict) -> list[str]:
     if limit <= 0:
         why.append("auto-approve is off")
     elif case["estimate"] >= limit:
-        why.append(f"estimate ₹{case['estimate']} is not under ₹{limit}")
+        why.append(f"estimate ₹{int(case['estimate'] or 0):,} is not under ₹{int(limit or 0):,}")
     mine = [c["code"] for c in db.cases.find({"created_by": case["created_by"]}, {"code": 1})]
     if db.flags.count_documents({"case_code": {"$in": mine}, "status": "open"}):
         why.append("the coordinator has open flags")

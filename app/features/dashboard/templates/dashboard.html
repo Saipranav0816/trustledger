@@ -12,7 +12,12 @@
   {% endfor %}
 </div>
 <h2 class="text-xl font-black mt-6 mb-2">Where needs are (locations rounded to ~1 km)</h2>
-<div id="map" class="border-2 border-black" style="height: 420px"></div>
+<div id="map" class="border-2 border-black" style="height: 420px" role="region" aria-label="Map of needs"></div>
+<div class="flex flex-wrap gap-4 text-sm mt-2" aria-label="Map legend">
+  <span class="flex items-center gap-2"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#15803d;border:2px solid #000"></span> Closed with proof</span>
+  <span class="flex items-center gap-2"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #000"></span> Still open (funding, buying or delivering)</span>
+  <span class="text-gray-600">Tap a dot to see the need.</span>
+</div>
 {% endblock %}
 {% block scripts %}
 <script src="/static/vendor/leaflet/leaflet.js"></script>
@@ -24,7 +29,7 @@ fetch('/api/cases').then(r => r.json()).then(rows => {
   const pts = [];
   rows.forEach(c => { pts.push([c.lat, c.lng]);
     L.circleMarker([c.lat, c.lng], {radius: 8, color: '#000', fillColor: c.state === 'CLOSED' ? '#15803d' : '#fff', fillOpacity: 1, weight: 2})
-     .addTo(map).bindPopup(`<b>${esc(c.code)}</b><br>${esc(c.title)}<br>${esc(c.village)}<br>${esc(c.state)}<br>₹${c.raised} raised · ₹${c.spent} spent<br><a href="/case/${encodeURIComponent(c.code)}">Open</a>`); });
+     .addTo(map).bindPopup(`<b>${esc(c.code)}</b><br>${esc(c.title)}<br>${esc(c.village)}<br>${esc(({PENDING:'Waiting for approval',FUNDING:'Raising money',ALLOCATED:'Funded, being delivered',PROOF_SUBMITTED:'Proof sent, being checked',CLOSED:'Closed with proof'})[c.state]||c.state)}<br>₹${Number(c.raised||0).toLocaleString('en-IN')} raised · ₹${Number(c.spent||0).toLocaleString('en-IN')} spent<br><a href="/case/${encodeURIComponent(c.code)}">Open</a>`); });
   if (pts.length) map.fitBounds(pts, {padding: [30, 30], maxZoom: 11});
 });
 </script>

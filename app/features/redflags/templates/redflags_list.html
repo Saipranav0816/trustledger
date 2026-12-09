@@ -6,7 +6,7 @@
   <tr><th>Need</th><th>Rule</th><th>What was found</th><th>Raised</th><th>Status</th></tr>
   {% for f in rows %}
   <tr class="{{ 'bad' if f.status == 'open' }}"><td class="hash"><a class="underline" href="/admin/review/{{ f.case_code }}">{{ f.case_code }}</a></td>
-    <td class="font-bold">{{ f.rule }}</td><td>{{ f.detail }}{% if f.resolution_note %}<div class="text-xs text-black">Resolved: {{ f.resolution_note }}</div>{% endif %}</td>
+    <td class="font-bold">{{ f.rule|flag_label }}<div class="hash" style="font-weight:400">{{ f.rule }}</div></td><td>{{ f.detail }}{% if f.resolution_note %}<div class="text-xs text-black">Resolved: {{ f.resolution_note }}</div>{% endif %}</td>
     <td>{{ f.at|ist }}</td><td><span class="pill">{{ f.status }}</span></td></tr>
   {% else %}<tr><td colspan="5">No flags. All checks passed.</td></tr>{% endfor %}
 </table>

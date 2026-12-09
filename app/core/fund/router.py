@@ -28,4 +28,4 @@ def allocate(case_code: str = Form(...), amount: int = Form(...), user=Depends(r
     except fund.FundError as e:
         return go("/admin/fund", err=str(e))
     total = sum(s["amount"] for s in made)
-    return go("/admin/fund", msg=f"₹{total:,} locked to {case_code} from {len(made)} donor gift(s). Each donor can now follow it.")
+    return go("/admin/fund", msg=f"₹{total:,} locked to {case_code} from {len(made)} donor gift{"" if len(made) == 1 else "s"}. Each donor can now follow it.")

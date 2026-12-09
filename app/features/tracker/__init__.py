@@ -40,15 +40,15 @@ def stops(don: dict) -> list[dict]:
     ngo, v, vil = points(case)
     out = [
         {"key": "donor", "label": "You", "lat": s.ngo_lat - 0.06, "lng": s.ngo_lng - 0.08,
-         "title": f"You gave ₹{don['amount']} online", "proof": f"Payment {don.get('razorpay_payment_id') or ''}",
+         "title": f"You gave ₹{int(don['amount'] or 0):,} online", "proof": f"Payment {don.get('razorpay_payment_id') or ''}",
          "entry": paid, "done": bool(paid)},
         {"key": "ngo", "label": "NGO", "lat": s.ngo_lat, "lng": s.ngo_lng,
          "title": f"{s.ngo_name}: money locked to {case['code']}",
-         "proof": f"Cap ₹{case.get('cap') or 0} set by admin; can only be spent on this need",
+         "proof": f"Cap ₹{int(case.get('cap') or 0 or 0):,} set by admin; can only be spent on this need",
          "entry": paid if paid else approved, "done": bool(paid)},
         {"key": "vendor", "label": "Vendor", "lat": v[0], "lng": v[1],
          "title": f"Bought from {pur[-1]['vendor']} (location approximate)" if pur else "Items bought from a local vendor",
-         "proof": f"Invoice {pur[-1]['invoice_no']} · ₹{pur[-1]['amount']}" if pur else "Waiting for purchase",
+         "proof": f"Invoice {pur[-1]['invoice_no']} · ₹{int(pur[-1]['amount'] or 0):,}" if pur else "Waiting for purchase",
          "link": f"/uploads/{pur[-1]['invoice_public']}" if pur and pur[-1].get("invoice_public") else None,
          "entry": buy, "done": bool(buy)},
         {"key": "village", "label": case["beneficiary"]["village"], "lat": vlat, "lng": vlng,

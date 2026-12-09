@@ -3,7 +3,7 @@ Each entry becomes: an icon, a short title, one sentence, an optional amount, an
 (by role, never an email)."""
 import re
 
-from app.core.web import rupees
+from app.core.web import flag_label, rupees
 
 HOW = {"beneficiary": "by the family, with a one-time code sent to their own phone",
        "witness": "by a trusted village witness, with a one-time code", "paper": "on a signed paper slip"}
@@ -53,7 +53,7 @@ def describe(e: dict) -> dict:
         "case.closed": ("🎉", "Verified and closed", f"An admin checked the bill, photo and family's confirmation and closed {need}.", "step"),
         "spot_check.done": ("📞", "Random spot check done", f"Someone called or visited for {need} to double-check the delivery.", "proof"),
         "flag.raised": ("🚩", "Warning raised", f"The system spotted a problem on {need}: {x.get('detail', f.get('rule', ''))}", "alert"),
-        "flag.resolved": ("🏳️", "Warning resolved", f"An admin looked into the {x.get('rule', '')} warning on {need}. Note: {x.get('note', '')}", "alert"),
+        "flag.resolved": ("🏳️", "Warning resolved", f"An admin looked into the \"{flag_label(x.get('rule', ''))}\" warning on {need}. Note: {x.get('note', '')}", "alert"),
         "concern.raised": ("❓", "Public question", f"Someone asked about {need}: \"{x.get('text', '')}\"", "public"),
         "concern.answered": ("💬", "Question answered", f"The NGO publicly answered a question about {need}.", "public"),
         "witness.added": ("🧑‍🤝‍🧑", "Village witness added", "A trusted village witness was registered to confirm deliveries for families without phones.", "step"),

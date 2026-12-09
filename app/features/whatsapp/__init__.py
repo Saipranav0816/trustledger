@@ -34,7 +34,7 @@ def case_slot(request, case=None, **_):
         label = "Share the delivery proof"
     else:
         left = donations.remaining(case)
-        text = (f"🙏 {case['title']} in {case['beneficiary']['village']} still needs ₹{left}. "
+        text = (f"🙏 {case['title']} in {case['beneficiary']['village']} still needs ₹{int(left or 0):,}. "
                 f"Every rupee is locked to this need and tracked publicly: {url}")
         label = "Ask friends on WhatsApp"
     return Markup('<div class="mt-3">') + button(text, label) + Markup("</div>")
@@ -45,7 +45,7 @@ def receipt_slot(request, don=None, **_):
         return ""
     url = f"{_base(request)}/trail/{don['contribution_id']}"
     where = "the General Fund (where it's needed most)" if don.get("kind") == "general" else don["case_code"]
-    text = (f"I just gave ₹{don['amount']} to {where} on TrustLedger. "
+    text = (f"I just gave ₹{int(don['amount'] or 0):,} to {where} on TrustLedger. "
             f"Follow my rupee from my phone to the village, with proof at each step: {url}")
     return Markup('<div class="mt-3">') + button(text, "Share that I gave") + Markup("</div>")
 
@@ -55,7 +55,7 @@ def trail_slot(request, don=None, case=None, **_):
         return ""
     url = f"{_base(request)}/trail/{don['contribution_id']}"
     status = "delivered and verified ✅" if case["state"] == cases.CLOSED else cases.STATE_LABEL.get(case["state"], "")
-    text = f"Where did my ₹{don['amount']} go? {case['title']}: {status}. Every step is on a public ledger: {url}"
+    text = f"Where did my ₹{int(don['amount'] or 0):,} go? {case['title']}: {status}. Every step is on a public ledger: {url}"
     return Markup('<div class="mt-4">') + button(text, "Share this trail") + Markup("</div>")
 
 

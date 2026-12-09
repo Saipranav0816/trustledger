@@ -114,7 +114,7 @@ def decide(item_id: str, action: str = Form(...), reason: str = Form(""), user=D
 def inbox_tasks(user):
     out = []
     for i in get_db().catalog_items.find({"status": "pending"}):
-        body = Markup(f"<b>{escape(i['name'])}</b> · ₹{i['ref_price']} per {escape(i['unit'])}"
+        body = Markup(f"<b>{escape(i['name'])}</b> · ₹{int(i['ref_price'] or 0):,} per {escape(i['unit'])}"
                       f"<div class='text-xs'>Proposed by {escape(i['proposed_by_name'])}"
                       f"{' · ' + str(escape(i['note'])) if i.get('note') else ''}</div>")
         if i["proposed_by"] == user["id"]:

@@ -54,3 +54,12 @@ The internal tests were run in the cloud on branch `claude/project-thread-m75ra5
 - Voice input (needs a real microphone and Chrome).
 - Road routes on the rupee tracker (this cloud sandbox can't reach the free OSRM server; it falls back to straight lines here).
 - Gmail alerts (no SMTP set), and real Razorpay (no keys; the demo gateway is used).
+
+## Stage 17 re-test (Thu 10 Dec, ~12:30 AM IST)
+Team rule: test only what the change touches. Ran the related test files: demo, P1/P2/P3 features, ladder and inbox, donations, fund, inventory, cases and ledger, proofs, auth, fair price, tracker, WhatsApp, catalog, voice and savings. **102 passed.** Then ran the end-to-end check: **63/63.** Also checked the new seed directly:
+- the states are CLOSED, PROOF_SUBMITTED ×2, ALLOCATED, FUNDING and PENDING
+- the open flags are only the two planted ones
+- Verify is green
+- the Trust Score is 90
+
+One bug was found and fixed: the demo bill picture came out empty.

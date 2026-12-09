@@ -1,6 +1,6 @@
 # How to check TrustLedger yourself
 
-> Repo copy of the project file `testing/HOW_TO_TEST.md` (kept identical). Automated tests: `python -m pytest -q`. Manual cases below, Stage 1 to Stage 16.
+> Repo copy of the project file `testing/HOW_TO_TEST.md` (kept identical). Automated tests: `python -m pytest -q`. Manual cases below, Stage 1 to Stage 17.
 
 > **Internal tests done 9 Dec, ~9:45 PM IST:** 108/108 automated and 63/63 end-to-end pass (report: docs/09_INTERNAL_TEST_REPORT.md). The "not tested yet" labels below mean "not yet walked by a person in a browser".
 
@@ -512,3 +512,16 @@ The sample ₹3,000 fund gift from Arjun only appears on a fresh database. On Re
 - **P4:** the filter chips (Money, Proof, Steps, Warnings, Questions) show only that kind of entry.
 - **P5:** "Check nothing was changed" shows a green "✓ Nothing has been changed". Then, as admin, use Tamper demo → "Inflate a donation", and the Ledger shows a red "✗ Something was changed at record #…" with that card marked "changed!". Undo turns it green again.
 - **P6:** "Technical details" on any card shows the stamp (hash) and the previous stamp.
+
+## Stage 17: review fixes and realistic demo data (built 9–10 Dec night, related tests pass)
+
+**Online:** drop the `trustledger` database in Atlas again, then restart the service in Render.
+
+- **R1:** amounts have commas everywhere (₹12,500, not ₹12500), and nothing says "(s)".
+- **R2:** as admin, open Review on TL-0003. The warning reads in words ("Photo taken far from the home"), not as a code.
+- **R3:** open TL-0001 and TL-0002. The delivery photos look like a home with a person and boxes. The bills look like shop bills.
+- **R4:** the Ledger dates are spread over the last 3 weeks, not all from today. "Check nothing was changed" is still green.
+- **R5:** open Trust Score. It shows about 90/100, a "Why this score exists" card, and a "How the NGO raises it" column.
+- **R6:** the Signatures page shows no emails. In the Ledger, a GPS point in "Technical details" has only 2 decimals.
+- **R7:** the Dashboard map has a legend (green = closed, white = still open), and the popups say "Raising money" and so on.
+- **R8:** the admin greeting matches the time of day.

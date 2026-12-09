@@ -6,17 +6,17 @@
 <div class="grid lg:grid-cols-2 gap-6">
 <form method="post" enctype="multipart/form-data" class="card space-y-3">
   <div class="grid grid-cols-2 gap-2">
-    <div><div class="label">Vendor</div><input class="input" name="vendor" required></div>
-    <div><div class="label">Invoice number</div><input class="input" name="invoice_no" required></div>
+    <div><div class="label">Vendor</div><input class="input" name="vendor" aria-label="Vendor" required></div>
+    <div><div class="label">Invoice number</div><input class="input" name="invoice_no" aria-label="Invoice number" required></div>
   </div>
-  <div><div class="label">Invoice amount (₹)</div><input class="input" name="amount" type="number" min="1" value="{{ [case.estimate, case.raised - case.spent]|min }}" required></div>
+  <div><div class="label">Invoice amount (₹)</div><input class="input" name="amount" aria-label="Invoice amount in rupees" type="number" min="1" value="{{ [case.estimate, case.raised - case.spent]|min }}" required></div>
   <div><div class="label">Items bought</div>
     {% for i in case['items'] %}
-    <div class="grid grid-cols-4 gap-1 mb-1"><input class="input col-span-3" name="item_name" value="{{ i.name }}"><input class="input" name="item_qty" type="number" min="0" value="{{ i.qty }}"></div>
+    <div class="grid grid-cols-4 gap-1 mb-1"><input class="input col-span-3" name="item_name" aria-label="Item bought" value="{{ i.name }}"><input class="input" name="item_qty" aria-label="Quantity bought" type="number" min="0" value="{{ i.qty }}"></div>
     {% endfor %}
-    <div class="grid grid-cols-4 gap-1"><input class="input col-span-3" name="item_name" placeholder="Other item"><input class="input" name="item_qty" type="number" min="0"></div>
+    <div class="grid grid-cols-4 gap-1"><input class="input col-span-3" name="item_name" aria-label="Other item" placeholder="Other item"><input class="input" name="item_qty" aria-label="Quantity of other item" type="number" min="0"></div>
   </div>
-  <div><div class="label">Invoice file (photo or PDF)</div><input class="input" name="invoice" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required></div>
+  <div><div class="label">Invoice file (photo or PDF)</div><input class="input" name="invoice" aria-label="Invoice file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required></div>
   <label class="flex gap-2 text-sm"><input type="checkbox" name="dispatch" value="1" checked> Stock in and dispatch all items to this case now</label>
   <button class="btn w-full">Save purchase (written to ledger)</button>
 </form>

@@ -72,7 +72,7 @@ def test_paper_slip_raises_yellow_flag_and_blocks_until_resolved(as_role, bought
     f = get_db().flags.find_one({"rule": "LOW_PROOF"})
     assert f["severity"] == "yellow"
     a = as_role("admin")
-    assert "LOW_PROOF" in a.get(f"/admin/review/{case['code']}").text
+    assert "Only a paper slip as proof" in a.get(f"/admin/review/{case['code']}").text
     r = a.post(f"/admin/review/{case['code']}/close", follow_redirects=False)
     assert "open red flag" in loc(r)
     a.post(f"/admin/flags/{f['_id']}/resolve", data={"code": case["code"], "note": "Called the sarpanch, items seen at the house"})

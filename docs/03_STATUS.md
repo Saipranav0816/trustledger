@@ -12,7 +12,7 @@
   - Stage 13: General Fund
   - Stage 14: livelier look
   - Stage 15: money saved, and leftover money moving to the General Fund at close
-- **Last updated:** Wed 9 Dec 2026, ~11:45 PM IST (plain ledger, 6 demo needs)
+- **Last updated:** Thu 10 Dec 2026, ~12:30 AM IST (Stage 17: website review fixes, realistic demo data, Trust Score rework)
 - **Next step:**
   1. Antigravity runs the user-perspective walkthrough and a recorded demo on the live site, using `10_ANTIGRAVITY_PROMPT.md`.
   2. Send the bugs it finds to the build thread.
@@ -60,6 +60,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Thu 10 Dec, ~12:30 AM IST** — Stage 17 (see `02_BUILD_STAGES.md`): fixed the website review findings (commas, plurals, flag names in words, privacy, labels, map legend), realistic demo photos/bills on a 3-week timeline, and the Trust Score reworked for donors and NGOs. Per the team's new rule, only the related tests were run: 102 unit tests and 63/63 end-to-end checks pass. Fixed during testing: the demo bill image was empty. **Online: drop the Atlas `trustledger` database once more so the new demo data loads.**
 - **Wed 9 Dec, ~11:45 PM IST** — Team asked for (1) a ledger a normal person understands and (2) only the demo's needs in the data. The ledger page is now "The public record book": plain-language cards (`app/core/ledger/plain.py`), staff shown by role, filters, hashes under "Technical details", and the Verify result in plain words. Demo data trimmed from 9 needs to 6 and renumbered (TL-0001 to TL-0006, see `02_BUILD_STAGES.md`, last section). Demo script, test guide and Antigravity prompt updated. Re-tested: 108/108 pytest, 63/63 end-to-end. **The online site needs its Atlas database dropped once to load the new 6-need demo data.**
 - **Wed 9 Dec, ~9:45 PM IST** — Internal tests run at the team's request: 108/108 pytest, 63/63 end-to-end checks. Fixed one real bug (the General Fund share alert used the wrong message) and updated 7 out-of-date tests (wording from before the new look, a date-dependent photo stamp, and the new leftover alert). Added `tests/e2e_internal_check.py`, `09_INTERNAL_TEST_REPORT.md` and `10_ANTIGRAVITY_PROMPT.md`.
 - **Wed 9 Dec, ~9:10 PM IST** — Docs check before the team pulls the repo into another tool to run all tests. The manual test guide is now also in the repo as `docs/08_TEST_GUIDE.md`. Current state and next steps rewritten.

@@ -22,7 +22,7 @@ def on_purchase(d):
     if rules.over_estimate(total, d["estimate"]):
         pct = round(100 * (total - d["estimate"]) / d["estimate"])
         raise_flag(d["case_id"], "INVOICE_OVER_ESTIMATE",
-                   f"Invoices total ₹{total}, {pct}% above the approved estimate of ₹{d['estimate']}.", ACTOR)
+                   f"Invoices total ₹{int(total or 0):,}, {pct}% above the approved estimate of ₹{int(d['estimate'] or 0):,}.", ACTOR)
     other = db.purchases.find_one({"invoice_no": d["invoice_no"], "vendor": {"$regex": f"^{_esc(d['vendor'])}$", "$options": "i"},
                                    "case_id": {"$ne": d["case_id"]}}) or \
         db.purchases.find_one({"invoice_no": d["invoice_no"], "case_id": {"$ne": d["case_id"]}})

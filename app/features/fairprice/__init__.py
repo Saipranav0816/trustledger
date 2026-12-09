@@ -34,7 +34,7 @@ def _on_case_created(data):
     r = prices.check([{"name": i["name"], "qty": i["qty"], "unit_cost": i["unit_cost"]} for i in case["items"]])
     if r["over_pct"] is not None and r["over_pct"] >= r["tolerance_pct"]:
         raise_flag(case["id"], "ABOVE_FAIR_PRICE",
-                   f"Food items priced ₹{r['entered_matched']} vs fair ₹{r['fair_matched']} "
+                   f"Food items priced ₹{int(r['entered_matched'] or 0):,} vs fair ₹{int(r['fair_matched'] or 0):,} "
                    f"({r['over_pct']}% above market snapshot {r['as_of']})",
                    actor="system:fairprice", severity="yellow")
 
@@ -49,7 +49,7 @@ def _on_purchase(data):
     over = round(100 * (pur["amount"] - r["fair_matched"]) / r["fair_matched"])
     if over >= r["tolerance_pct"]:
         raise_flag(data["case_id"], "BILL_ABOVE_MARKET",
-                   f"Invoice {pur['invoice_no']} ₹{pur['amount']} vs fair ₹{r['fair_matched']} "
+                   f"Invoice {pur['invoice_no']} ₹{int(pur['amount'] or 0):,} vs fair ₹{int(r['fair_matched'] or 0):,} "
                    f"({over}% above market snapshot {r['as_of']})",
                    actor="system:fairprice", severity="yellow")
 

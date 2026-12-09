@@ -65,6 +65,7 @@ def admin_home(request: Request, user=Depends(require_role("admin")), msg: str =
         "all_cases": cases.list_cases(),
         "labels": cases.STATE_LABEL,
         "open_flags": _open_flag_counts(),
+        "now_hour": __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=5, minutes=30))).hour,
         "flash": msg or err or None, "flash_bad": bool(err),
     })
 
@@ -75,7 +76,7 @@ def approve(case_id: str, cap: int = Form(...), user=Depends(require_role("admin
         c = cases.approve(case_id, cap, user)
     except cases.CaseError as e:
         return go("/admin", err=str(e))
-    return go("/admin", msg=f"Approved {c['code']} with a cap of ₹{c['cap']}.")
+    return go("/admin", msg=f"Approved {c['code']} with a cap of ₹{int(c['cap'] or 0):,}.")
 
 
 @router.post("/admin/cases/{case_id}/reject")

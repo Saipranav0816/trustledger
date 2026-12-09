@@ -41,7 +41,7 @@
       n.dispatchEvent(new Event('change',{bubbles:true}));
     });
     document.getElementById('items').dispatchEvent(new Event('input',{bubbles:true}));
-    msg.textContent='Filled '+d.items.length+' item(s).'+(d.missing.length?' Not heard: '+d.missing.join(', ')+'. Please type these.':'')+' Check everything, add prices, then post.';
+    msg.textContent='Filled '+d.items.length+(d.items.length===1?' item.':' items.')+(d.missing.length?' Not heard: '+d.missing.join(', ')+'. Please type these.':'')+' Check everything, add prices, then post.';
   }
 })();
 </script>

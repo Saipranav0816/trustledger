@@ -19,7 +19,9 @@
       el.textContent = pre + fmt(Math.round(end * e)) + suf; if (p < 1) requestAnimationFrame(step); else el.textContent = t; }
     requestAnimationFrame(step);
   }
-  var nums = document.querySelectorAll('.stat .v, .stat b, .money, [data-count]');
+  // never on payment, receipt or tax pages: an amount being paid must always show the real number
+  var payPage = /^\/(donate|receipt|give|tax|wall)/.test(location.pathname);
+  var nums = payPage ? [] : document.querySelectorAll('.stat .v, .stat b, .money, [data-count]');
   if ('IntersectionObserver' in window) {
     var io2 = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ countUp(e.target); io2.unobserve(e.target); } }); }, {threshold: .5});
     nums.forEach(function(el){ io2.observe(el); });

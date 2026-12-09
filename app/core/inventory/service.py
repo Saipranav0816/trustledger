@@ -41,7 +41,7 @@ def record_purchase(case_code: str, vendor: str, invoice_no: str, amount: int, i
     if amount <= 0:
         raise InventoryError("Invoice amount must be more than ₹0.")
     if case["spent"] + amount > case["raised"]:
-        raise InventoryError(f"Overspend blocked: only ₹{case['raised'] - case['spent']} of donated money is unspent on {case['code']}.")
+        raise InventoryError(f"Overspend blocked: only ₹{int(case['raised'] - case['spent'] or 0):,} of donated money is unspent on {case['code']}.")
     items = [i for i in items if i.get("name") and int(i.get("qty") or 0) > 0]
     if not items:
         raise InventoryError("Add at least one item with a quantity.")

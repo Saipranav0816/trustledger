@@ -43,7 +43,7 @@ def _fund_tasks() -> list[dict]:
     days = get_settings().fund_idle_days
     level = "red" if idle else "amber"
     body = (f"<b>{rupees(bal)}</b> from donors who said “wherever it is needed most” is waiting to be locked to needs."
-            + (f" <b>{len(idle)} gift(s) have waited more than {days} days.</b>" if idle else ""))
+            + (f" <b>{len(idle)} gift{'' if len(idle) == 1 else 's'} {'has' if len(idle) == 1 else 'have'} waited more than {days} days.</b>" if idle else ""))
     return [{"kind": "addon", "title": "Share the General Fund" + (" · waiting too long" if idle else ""),
              "level": level, "since": fund.oldest_waiting() or cases.now(), "body": Markup(body),
              "actions": Markup('<a class="btn btn-sm" href="/admin/fund">Share it out</a>')}]
@@ -63,7 +63,7 @@ def build(user: dict) -> dict:
     for c in cases.list_cases({"state": cases.FUNDING}):
         full = c["raised"] >= (c["cap"] or 0)
         tasks.append({"kind": "buy", "case": c, "checks": [], "level": "green", "since": _since(c),
-                      "title": "Buy items" + (" · fully funded" if full else f" · ₹{c['raised']} of ₹{c['cap']} raised")})
+                      "title": "Buy items" + (" · fully funded" if full else f" · ₹{int(c['raised'] or 0):,} of ₹{int(c['cap'] or 0):,} raised")})
     for c in cases.list_cases({"state": cases.PROOF_SUBMITTED}):
         ch = proofs.checks(c, user)
         tasks.append({"kind": "review", "case": c, "checks": ch, "level": _worst(ch), "since": _since(c),
@@ -75,7 +75,7 @@ def build(user: dict) -> dict:
         c = cases.get(f["case_code"])
         if c:
             tasks.append({"kind": "flag", "case": c, "flag": f, "checks": [], "since": f["at"],
-                          "level": "yellow" if f.get("severity") == "yellow" else "red", "title": f"Flag: {f['rule']}"})
+                          "level": "yellow" if f.get("severity") == "yellow" else "red", "title": "Warning: " + __import__("app.core.web", fromlist=["flag_label"]).flag_label(f["rule"])})
     for c in cases.list_cases({"state": cases.CLOSED, "spot_check.status": "due"}):
         tasks.append({"kind": "spot", "case": c, "checks": [], "level": "amber", "since": c["spot_check"]["picked_at"],
                       "title": "Random spot check: call or visit"})

@@ -29,7 +29,7 @@ def impact(user_id: str) -> dict:
              "lat": round(c["lat"], 2), "lng": round(c["lng"], 2), "state": c["state"]} for c in cases.values()]
     reached = [label for amt, label in MILESTONES if given >= amt]
     if closed:
-        reached.append(f"{len(closed)} need(s) delivered and verified")
+        reached.append(f"{len(closed)} need{'' if len(closed) == 1 else 's'} delivered and verified")
     return {"given": given, "verified": verified, "needs": len(codes), "families": len(closed),
             "villages": villages, "pins": pins, "milestones": reached, "donations": len(gifts_)}
 

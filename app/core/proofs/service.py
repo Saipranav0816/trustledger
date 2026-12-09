@@ -213,7 +213,7 @@ def checks(case: dict, user: dict | None = None) -> list[dict]:
     if st["invoice"]:
         level = "green" if spent <= est else ("amber" if spent <= est * 1.1 else "red")
         out.append({"name": "Invoice vs estimate", "level": level,
-                    "detail": f"spent ₹{spent} of ₹{est} estimate" + ("" if level == "green" else " (over estimate)")})
+                    "detail": f"spent ₹{int(spent or 0):,} of ₹{int(est or 0):,} estimate" + ("" if level == "green" else " (over estimate)")})
     else:
         out.append({"name": "Invoice", "level": "red", "detail": "missing"})
     if st["photo"]:
@@ -287,7 +287,7 @@ def close(code: str, user: dict, batch: bool = False) -> dict:
         raise ProofError("Separation of duties: you cannot verify a need you posted yourself.")
     flags = open_flags(case["id"])
     if flags:
-        raise ProofError(f"Closure blocked: {len(flags)} open red flag(s) — " +
+        raise ProofError(f"Closure blocked: {len(flags)} open red flag{"" if len(flags) == 1 else "s"} — " +
                          "; ".join(f"{f['rule']}: {f['detail']}" for f in flags))
     st = status(case)
     # system-picked random spot check (about 1 in 10): the admin cannot choose or skip it

@@ -93,9 +93,9 @@ def allocate(case_code: str, amount: int, admin: dict) -> list[dict]:
         raise FundError("Enter an amount.")
     left = (case.get("cap") or 0) - case.get("raised", 0)
     if amount > left:
-        raise FundError(f"{case['code']} only needs ₹{left} more.")
+        raise FundError(f"{case['code']} only needs ₹{int(left or 0):,} more.")
     if amount > balance():
-        raise FundError(f"The General Fund only has ₹{balance()}.")
+        raise FundError(f"The General Fund only has ₹{int(balance() or 0):,}.")
     # lock the money on the need first (atomic cap check, same as a direct gift)
     res = db.cases.update_one({"_id": ObjectId(case["id"]), "raised": case["raised"],
                                "state": {"$in": list(cases.OPEN_FOR_DONATIONS)}}, {"$inc": {"raised": amount}})
