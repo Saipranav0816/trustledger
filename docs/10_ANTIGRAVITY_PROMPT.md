@@ -37,7 +37,7 @@ One admin login is enough for the whole workflow. (`admin2@demo.org` exists only
    - Stage 15: money saved and leftover
 4. **Phone view:** repeat the donor journey at phone size (390 px wide). Check the bottom tabs and the "More" menu.
 5. **Tamper demo:** as admin, open Tamper demo, press "Inflate a donation", check that the ledger turns red at the exact entry, press Undo, and check that it is green again.
-6. **Optional rule check:** as `admin@demo.org`, post a need yourself and try to approve it. It must be blocked ("another admin must approve"). Log in as `admin2@demo.org` to approve it.
+6. **Optional rule check:** as `admin@demo.org`, post a need yourself and try to approve it. It must be blocked ("Separation of duties: you cannot approve a need you posted yourself"). Log in as `admin2@demo.org` to approve it.
 7. **Live Wall:** open `/wall` and give ₹100 through its QR flow. The name should pop up within about 2 seconds.
 
 ### What to give me
