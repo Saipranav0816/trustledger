@@ -14,7 +14,8 @@ You are testing **TrustLedger**, a web app for an NGO donation hackathon demo (S
 - `donor@demo.org` (Divya, donor)
 - `coord@demo.org` (Kiran, field coordinator)
 - `admin@demo.org` (Asha, admin)
-- `admin2@demo.org` (second admin)
+
+One admin login is enough for the whole workflow. (`admin2@demo.org` exists only to show the "nobody approves or closes their own need" rule. Use it only for the optional rule check at the end.)
 
 ### What to do
 1. **Start fresh only if I say so.** Data lives in MongoDB Atlas and does not reset on restart.
@@ -26,7 +27,7 @@ You are testing **TrustLedger**, a web app for an NGO donation hackathon demo (S
    5. **General Fund:** as the admin, open the General Fund page and lock money to a need.
    6. **Buy:** as the admin, record the shop bill for **less than the estimate**, so "money saved" appears.
    7. **Deliver:** as the coordinator, collect proof (photo, send the code, read the code from the SMS inbox, enter it).
-   8. **Close:** as the second admin, check and close the need. The leftover should move to the General Fund, and the donor's 🔔 bell should show each step.
+   8. **Close:** as the same admin (`admin@demo.org`), check and close the need. The leftover should move to the General Fund, and the donor's 🔔 bell should show each step.
    9. **Follow it:** as the donor, open the receipt. Check "Follow my rupee", "Watch my rupee travel" (the map), the QR code, the 80G receipt and My Impact.
 3. Run the manual checks in `docs/08_TEST_GUIDE.md`, focusing on:
    - Stage 10: voice, items, fair price, Live Wall, tracker, WhatsApp, 80G
@@ -36,7 +37,8 @@ You are testing **TrustLedger**, a web app for an NGO donation hackathon demo (S
    - Stage 15: money saved and leftover
 4. **Phone view:** repeat the donor journey at phone size (390 px wide). Check the bottom tabs and the "More" menu.
 5. **Tamper demo:** as admin, open Tamper demo, press "Inflate a donation", check that the ledger turns red at the exact entry, press Undo, and check that it is green again.
-6. **Live Wall:** open `/wall` and give ₹100 through its QR flow. The name should pop up within about 2 seconds.
+6. **Optional rule check:** as `admin@demo.org`, post a need yourself and try to approve it. It must be blocked ("another admin must approve"). Log in as `admin2@demo.org` to approve it.
+7. **Live Wall:** open `/wall` and give ₹100 through its QR flow. The name should pop up within about 2 seconds.
 
 ### What to give me
 - A **pass/fail table** for every step and check, with a screenshot for each failure. Say exactly what you clicked, what you expected and what happened.
