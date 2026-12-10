@@ -78,3 +78,46 @@ def test_falls_back_without_search_then_fails_politely(client, monkeypatch, as_r
     monkeypatch.setattr(aiprice, "_call", lambda p, s: {"candidates": [{"content": {"parts": [{"text": "sorry"}]}}]})
     r = client.post("/aiprice/ask", json={"items": [{"name": "Oil", "qty": 1, "unit_cost": 0}]}).json()
     assert r["ok"] is False and "fair-price check" in r["error"]
+
+
+@pytest.mark.features("fairprice,aiprice")
+def test_404_model_falls_back_to_a_listed_model(client, monkeypatch, as_role):
+    from app.config import get_settings
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key"); get_settings.cache_clear()
+    aiprice._working_model.clear()
+    as_role("coordinator")
+    tried = []
+
+    def call_model(model, prompt, search):
+        tried.append(model)
+        if model != "gemini-9-flash-lite":
+            raise urllib.error.HTTPError("u", 404, "not found", {}, io.BytesIO(b""))
+        return _resp(ANSWER)
+    monkeypatch.setattr(aiprice, "_call_model", call_model)
+    monkeypatch.setattr(aiprice, "_list_models", lambda: ["gemini-9-flash-lite", "gemini-9-flash"])
+    r = client.post("/aiprice/ask", json={"items": [{"name": "Rice (kg)", "qty": 5, "unit_cost": 48}]}).json()
+    assert r["ok"] and r["model"] == "gemini-9-flash-lite"
+    assert tried[0] == "gemini-2.5-flash-lite" and tried[-1] == "gemini-9-flash-lite"
+    assert client.get("/aiprice/status").json()["last_working_model"] == "gemini-9-flash-lite"
+
+    aiprice._cache.clear(); aiprice._working_model.clear()
+    monkeypatch.setattr(aiprice, "_call_model", lambda m, p, s: (_ for _ in ()).throw(urllib.error.HTTPError("u", 404, "nf", {}, io.BytesIO(b""))))
+    monkeypatch.setattr(aiprice, "_list_models", lambda: [])
+    r = client.post("/aiprice/ask", json={"items": [{"name": "Dal", "qty": 1, "unit_cost": 0}]}).json()
+    assert r["ok"] is False and "No Gemini model" in r["error"]
+    aiprice._working_model.clear()
+
+
+def test_list_models_ranking(monkeypatch):
+    payload = {"models": [
+        {"name": "models/gemini-3.6-flash", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/gemini-3.5-flash-lite", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/gemini-3.8-flash-tts", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/gemini-3-flash-preview", "supportedGenerationMethods": ["generateContent"]},
+        {"name": "models/text-embedding-004", "supportedGenerationMethods": ["embedContent"]}]}
+
+    class R(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    monkeypatch.setattr(aiprice.urllib.request, "urlopen", lambda req, timeout=0: R(json.dumps(payload).encode()))
+    assert aiprice._list_models() == ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3-flash-preview"]

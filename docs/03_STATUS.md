@@ -60,6 +60,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Thu 10 Dec, ~11 AM IST** — Gemini gave a 404 on the live site because `gemini-2.5-flash-lite` is not available to the team's key. `aiprice` now tries backup models, then asks Google which models the key can use, and remembers the one that answers. `/aiprice/status?check=1` lists them. Feature tests 5/5.
 - **Thu 10 Dec, ~9:30 AM IST** — Team approved the Gemini option. Built the `aiprice` add-on: an "Ask Gemini for a second opinion" button under the fair-price check, using free `gemini-2.5-flash-lite` grounded in Google Search. It falls back to no Search if the model refuses, has polite errors and a 1-hour cache, is labelled as an AI estimate, makes no flags and writes no data, and is hidden without a key. `/health` now shows the live commit. Tests: only this feature (`tests/features/test_aiprice.py` + fair price), 6/6 pass.
 - **Thu 10 Dec, ~8 AM IST** — Added `13_ARCHITECTURE_EXPLAINED.md` (teaching guide: layers, request flow, ledger, plug-ins, security, deploy, cheat sheet).
 - **Thu 10 Dec, ~8 AM IST** — Added `12_LITERATURE_SURVEY.md`: existing systems (crowdfunding, aggregators, NGO Darpan, ERP, blockchain, pay-on-outcome, papers 1–5) vs what TrustLedger does differently, plus a paragraph for the report and the sources.

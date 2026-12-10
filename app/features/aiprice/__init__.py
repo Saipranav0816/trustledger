@@ -23,6 +23,10 @@ from app.core.web import templates
 log = logging.getLogger("trustledger.aiprice")
 router = APIRouter()
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+LIST = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200"
+# tried in order if GEMINI_MODEL is not found (404); then the key's own model list is used
+FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.5-flash-lite",
+                   "gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-2.5-flash"]
 CACHE_SECONDS = 3600
 _cache: dict[str, tuple[float, dict]] = {}
 
@@ -42,13 +46,74 @@ def enabled() -> bool:
     return bool(get_settings().gemini_api_key.strip())
 
 
+_working_model: dict[str, str] = {}   # model that answered last time (found automatically after a 404)
+SKIP = ("tts", "live", "audio", "image", "transcribe", "embedding", "translate", "thinking", "vision", "aqa")
+
+
+def _list_models() -> list[str]:
+    """Models this key may call with generateContent, best-first: flash-lite, then flash, newest first."""
+    req = urllib.request.Request(LIST, headers={"x-goog-api-key": get_settings().gemini_api_key.strip()})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        data = json.loads(r.read().decode())
+    names = []
+    for m in data.get("models", []):
+        name = m.get("name", "").split("/")[-1]
+        if "generateContent" in (m.get("supportedGenerationMethods") or []) and "gemini" in name \
+                and "flash" in name and not any(k in name for k in SKIP):
+            names.append(name)
+
+    def rank(n):
+        ver = [float(x) for x in re.findall(r"gemini-(\d+(?:\.\d+)?)", n)[:1]] or [0.0]
+        return (0 if "preview" not in n and "exp" not in n else 1, 0 if "lite" in n else 1, -ver[0])
+    return sorted(set(names), key=rank)
+
+
+def _models_to_try() -> list[str]:
+    first = _working_model.get("name") or get_settings().gemini_model
+    out = [first]
+    for m in FALLBACK_MODELS:
+        if m not in out:
+            out.append(m)
+    return out
+
+
 def _call(prompt: str, search: bool) -> dict:
+    """Ask Gemini. On 404 (model retired or not on this key) try the next model, then the models the
+    key actually lists. The one that answers is remembered for next time."""
+    tried = []
+    candidates = _models_to_try()
+    listed = False
+    while candidates:
+        model = candidates.pop(0)
+        if model in tried:
+            continue
+        tried.append(model)
+        try:
+            resp = _call_model(model, prompt, search)
+            _working_model["name"] = model
+            resp["_model"] = model
+            return resp
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            log.warning("gemini model %s not found (404)", model)
+            if not candidates and not listed:
+                listed = True
+                try:
+                    candidates = [m for m in _list_models() if m not in tried][:4]
+                except Exception as le:
+                    log.warning("gemini list models failed: %r", le)
+            if not candidates:
+                raise
+
+
+def _call_model(model: str, prompt: str, search: bool) -> dict:
     s = get_settings()
     body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.2}}
     if search:
         body["tools"] = [{"google_search": {}}]
-    req = urllib.request.Request(API.format(model=s.gemini_model), data=json.dumps(body).encode(),
+    req = urllib.request.Request(API.format(model=model), data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json",
                                           "x-goog-api-key": s.gemini_api_key.strip()}, method="POST")
     with urllib.request.urlopen(req, timeout=25) as r:
@@ -104,6 +169,7 @@ def ask(items: list[dict]) -> dict:
     except urllib.error.HTTPError as e:
         log.warning("gemini http %s", e.code)
         msg = {400: "Gemini did not accept the request (check GEMINI_MODEL).",
+               404: "No Gemini model was found for this key (set GEMINI_MODEL in Render, see /aiprice/status).",
                401: "The Gemini key was refused (check GEMINI_API_KEY).",
                403: "The Gemini key was refused (check GEMINI_API_KEY).",
                429: "Gemini's free limit was reached. Try again in a minute."}.get(e.code, f"Gemini error {e.code}.")
@@ -124,7 +190,7 @@ def ask(items: list[dict]) -> dict:
                     "typical": typical, "typed": typed or None, "verdict": verdict,
                     "note": str(it.get("note") or "")[:120]})
     result = {"ok": True, "items": out, "summary": str(data.get("summary") or "")[:200],
-              "grounded": grounded and bool(sources), "sources": sources, "model": s.gemini_model,
+              "grounded": grounded and bool(sources), "sources": sources, "model": resp.get("_model") or s.gemini_model,
               "asked_at": time.strftime("%d %b %Y %H:%M UTC", time.gmtime())}
     _cache[key] = (time.time(), result)
     return result
@@ -136,8 +202,18 @@ def ask_route(payload: dict = Body(...), user=Depends(require_role("coordinator"
 
 
 @router.get("/aiprice/status")
-def status():
-    return {"enabled": enabled(), "model": get_settings().gemini_model}
+def status(check: int = 0):
+    """`/aiprice/status?check=1` also lists the models this key can use (helps pick GEMINI_MODEL)."""
+    out = {"enabled": enabled(), "model": get_settings().gemini_model,
+           "last_working_model": _working_model.get("name")}
+    if check and enabled():
+        try:
+            out["available_flash_models"] = _list_models()
+        except urllib.error.HTTPError as e:
+            out["error"] = f"Google returned {e.code} (check the key)"
+        except Exception as e:
+            out["error"] = f"Could not reach Google: {e.__class__.__name__}"
+    return out
 
 
 def form_slot(request, **_):
