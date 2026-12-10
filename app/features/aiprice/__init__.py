@@ -77,34 +77,66 @@ def _models_to_try() -> list[str]:
     return out
 
 
+class GeminiError(Exception):
+    def __init__(self, code: int, reason: str = ""):
+        super().__init__(f"{code} {reason}")
+        self.code, self.reason = code, reason
+
+
+def _reason(e: urllib.error.HTTPError) -> str:
+    """Google's own error text (e.g. which quota was hit), short and without the key."""
+    try:
+        msg = json.loads(e.read().decode() or "{}").get("error", {}).get("message", "")
+    except Exception:
+        msg = ""
+    return re.sub(r"\s+", " ", msg)[:220]
+
+
+MAX_CALLS = 8
+
+
 def _call(prompt: str, search: bool) -> dict:
-    """Ask Gemini. On 404 (model retired or not on this key) try the next model, then the models the
-    key actually lists. The one that answers is remembered for next time."""
-    tried = []
+    """Ask Gemini, trying until one answers:
+    for each model: with Google Search first (if on), then without it.
+    404 = model not on this key, 429 = no free quota for that model/tool, 400 with Search = tool
+    not allowed: all move on to the next try. Models: GEMINI_MODEL, the last one that worked,
+    backups, then the models the key actually lists. The working model is remembered."""
+    tried, calls, last = [], 0, None
     candidates = _models_to_try()
     listed = False
-    while candidates:
+    while calls < MAX_CALLS:
+        if not candidates and not listed:
+            listed = True
+            try:
+                candidates = [m for m in _list_models() if m not in tried][:4]
+            except Exception as le:
+                log.warning("gemini list models failed: %r", le)
+        if not candidates:
+            break
         model = candidates.pop(0)
         if model in tried:
             continue
         tried.append(model)
-        try:
-            resp = _call_model(model, prompt, search)
-            _working_model["name"] = model
-            resp["_model"] = model
-            return resp
-        except urllib.error.HTTPError as e:
-            if e.code != 404:
-                raise
-            log.warning("gemini model %s not found (404)", model)
-            if not candidates and not listed:
-                listed = True
-                try:
-                    candidates = [m for m in _list_models() if m not in tried][:4]
-                except Exception as le:
-                    log.warning("gemini list models failed: %r", le)
-            if not candidates:
-                raise
+        for use_search in ([True, False] if search else [False]):
+            if calls >= MAX_CALLS:
+                break
+            calls += 1
+            try:
+                resp = _call_model(model, prompt, use_search)
+                _working_model["name"] = model
+                resp["_model"], resp["_grounded"] = model, use_search
+                return resp
+            except urllib.error.HTTPError as e:
+                last = GeminiError(e.code, _reason(e))
+                log.warning("gemini %s search=%s -> %s %s", model, use_search, e.code, last.reason)
+                if e.code in (401, 403):
+                    raise last
+                if e.code == 404:
+                    break          # this model isn't available: next model
+                if e.code in (400, 429):
+                    continue       # try without Search, then the next model
+                raise last
+    raise last or GeminiError(404, "no model answered")
 
 
 def _call_model(model: str, prompt: str, search: bool) -> dict:
@@ -156,23 +188,19 @@ def ask(items: list[dict]) -> dict:
         return hit[1]
     prompt = PROMPT.format(rows="\n".join(f"- {c['name']} | {c['qty']} | {c['unit_cost']}" for c in clean))
     s = get_settings()
-    grounded = s.gemini_search
     try:
-        try:
-            resp = _call(prompt, grounded)
-        except urllib.error.HTTPError as e:
-            if not grounded or e.code in (401, 403, 429):
-                raise
-            grounded = False  # this model/key can't use Search: ask again without it
-            resp = _call(prompt, False)
+        resp = _call(prompt, s.gemini_search)
+        grounded = bool(resp.get("_grounded"))
         data, sources = _parse(resp)
-    except urllib.error.HTTPError as e:
-        log.warning("gemini http %s", e.code)
+    except GeminiError as e:
+        log.warning("gemini gave up: %s %s", e.code, e.reason)
         msg = {400: "Gemini did not accept the request (check GEMINI_MODEL).",
                404: "No Gemini model was found for this key (set GEMINI_MODEL in Render, see /aiprice/status).",
                401: "The Gemini key was refused (check GEMINI_API_KEY).",
                403: "The Gemini key was refused (check GEMINI_API_KEY).",
-               429: "Gemini's free limit was reached. Try again in a minute."}.get(e.code, f"Gemini error {e.code}.")
+               429: "Gemini's free limit was reached for every model tried."}.get(e.code, f"Gemini error {e.code}.")
+        if e.reason:
+            msg += f" Google says: {e.reason}"
         return {"ok": False, "error": msg}
     except Exception as e:  # network, timeout, bad JSON: the form keeps working
         log.warning("gemini failed: %r", e)
@@ -219,7 +247,7 @@ def status(check: int = 0):
 def form_slot(request, **_):
     if not enabled():
         return Markup("")
-    return Markup(templates.get_template("aiprice_box.html").render(model=get_settings().gemini_model))
+    return Markup(templates.get_template("aiprice_box.html").render(model=_working_model.get("name") or get_settings().gemini_model))
 
 
 def register(app):

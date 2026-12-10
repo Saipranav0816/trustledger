@@ -42,7 +42,7 @@ def test_grounded_answer_and_verdict(client, as_role, monkeypatch):
     from app.config import get_settings
     monkeypatch.setenv("GEMINI_API_KEY", "test-key"); get_settings.cache_clear()
     calls = []
-    monkeypatch.setattr(aiprice, "_call", lambda prompt, search: calls.append(search) or _resp(ANSWER))
+    monkeypatch.setattr(aiprice, "_call", lambda prompt, search: calls.append(search) or {**_resp(ANSWER), "_grounded": search})
     as_role("coordinator")
     assert "Ask Gemini for a second opinion" in client.get("/coordinator").text
     r = client.post("/aiprice/ask", json={"items": [{"name": "Rice (kg)", "qty": 5, "unit_cost": 70}]}).json()
@@ -54,30 +54,52 @@ def test_grounded_answer_and_verdict(client, as_role, monkeypatch):
     assert client.post("/aiprice/ask", json={"items": []}).status_code in (401, 403)
 
 
+def _err(code, msg="quota"):
+    body = json.dumps({"error": {"message": msg}}).encode()
+    return urllib.error.HTTPError("u", code, msg, {}, io.BytesIO(body))
+
+
 @pytest.mark.features("fairprice,aiprice")
 def test_falls_back_without_search_then_fails_politely(client, monkeypatch, as_role):
     from app.config import get_settings
     monkeypatch.setenv("GEMINI_API_KEY", "test-key"); get_settings.cache_clear()
+    aiprice._working_model.clear()
     as_role("coordinator")
+    monkeypatch.setattr(aiprice, "_list_models", lambda: [])
+    calls = []
 
-    def no_search(prompt, search):
+    def search_has_no_quota(model, prompt, search):
+        calls.append((model, search))
         if search:
-            raise urllib.error.HTTPError("u", 400, "tools not supported", {}, io.BytesIO(b""))
+            raise _err(429, "Quota exceeded for google_search, limit: 0")
         return _resp(ANSWER, sources=False)
-    monkeypatch.setattr(aiprice, "_call", no_search)
+    monkeypatch.setattr(aiprice, "_call_model", search_has_no_quota)
     r = client.post("/aiprice/ask", json={"items": [{"name": "Rice (kg)", "qty": 5, "unit_cost": 48}]}).json()
     assert r["ok"] and r["grounded"] is False and r["items"][0]["verdict"] == "fair"
+    assert calls == [("gemini-2.5-flash-lite", True), ("gemini-2.5-flash-lite", False)]
 
-    aiprice._cache.clear()
-    def limited(prompt, search):
-        raise urllib.error.HTTPError("u", 429, "quota", {}, io.BytesIO(b""))
-    monkeypatch.setattr(aiprice, "_call", limited)
+    aiprice._cache.clear(); aiprice._working_model.clear(); calls.clear()
+
+    def model_has_no_quota(model, prompt, search):
+        calls.append((model, search))
+        if model == "gemini-2.5-flash-lite":
+            raise _err(429, "limit: 0")
+        return _resp(ANSWER)
+    monkeypatch.setattr(aiprice, "_call_model", model_has_no_quota)
     r = client.post("/aiprice/ask", json={"items": [{"name": "Dal", "qty": 1, "unit_cost": 0}]}).json()
-    assert r["ok"] is False and "free limit" in r["error"]
+    assert r["ok"] and r["model"] == aiprice.FALLBACK_MODELS[0] and r["grounded"]
 
-    monkeypatch.setattr(aiprice, "_call", lambda p, s: {"candidates": [{"content": {"parts": [{"text": "sorry"}]}}]})
+    aiprice._cache.clear(); aiprice._working_model.clear(); calls.clear()
+    monkeypatch.setattr(aiprice, "_call_model", lambda m, p, s: calls.append(1) or (_ for _ in ()).throw(_err(429, "Quota exceeded, limit: 0")))
     r = client.post("/aiprice/ask", json={"items": [{"name": "Oil", "qty": 1, "unit_cost": 0}]}).json()
+    assert r["ok"] is False and "free limit" in r["error"] and "limit: 0" in r["error"]
+    assert len(calls) <= aiprice.MAX_CALLS
+
+    aiprice._cache.clear(); aiprice._working_model.clear()
+    monkeypatch.setattr(aiprice, "_call_model", lambda m, p, s: {"candidates": [{"content": {"parts": [{"text": "sorry"}]}}]})
+    r = client.post("/aiprice/ask", json={"items": [{"name": "Ghee", "qty": 1, "unit_cost": 0}]}).json()
     assert r["ok"] is False and "fair-price check" in r["error"]
+    aiprice._working_model.clear()
 
 
 @pytest.mark.features("fairprice,aiprice")
