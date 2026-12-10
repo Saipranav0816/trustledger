@@ -1,6 +1,6 @@
 # How to check TrustLedger yourself
 
-> Repo copy of the project file `testing/HOW_TO_TEST.md` (kept identical). Automated tests: `python -m pytest -q`. Manual cases below, Stage 1 to Stage 17.
+> Repo copy of the project file `testing/HOW_TO_TEST.md` (kept identical). Automated tests: `python -m pytest -q`. Manual cases below, Stage 1 to Stage 18.
 
 > **Internal tests done 9 Dec, ~9:45 PM IST:** 108/108 automated and 63/63 end-to-end pass (report: docs/09_INTERNAL_TEST_REPORT.md). The "not tested yet" labels below mean "not yet walked by a person in a browser".
 
@@ -525,3 +525,14 @@ The sample ₹3,000 fund gift from Arjun only appears on a fresh database. On Re
 - **R6:** the Signatures page shows no emails. In the Ledger, a GPS point in "Technical details" has only 2 decimals.
 - **R7:** the Dashboard map has a legend (green = closed, white = still open), and the popups say "Raising money" and so on.
 - **R8:** the admin greeting matches the time of day.
+
+## Stage 18: Gemini second opinion on prices (built 10 Dec, feature tests pass)
+
+**Setup:** add `GEMINI_API_KEY` in Render → Environment, then wait for the redeploy.
+
+- **G1:** with no key, open "Post a need" as the coordinator. There is no Gemini button, and `/aiprice/status` shows `"enabled": false`.
+- **G2:** with the key set, the "✨ Ask Gemini for a second opinion" button appears under the fair-price box.
+- **G3:** type "Rice (kg)", qty 25, ₹70 each, then press the button. Within a few seconds you see a price range per kg, "looks high", source links (when checked against Google Search), and "AI estimate… use it as a hint".
+- **G4:** change the price to ₹48 and ask again. It shows "fair".
+- **G5:** post the need. No flag comes from Gemini: only the normal fair-price flag can appear.
+- **G6:** `/health` shows the live commit.

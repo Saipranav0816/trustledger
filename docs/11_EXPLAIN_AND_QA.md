@@ -70,7 +70,7 @@ Tell it as one story. Point at the screen for each step. The demo data already h
 11. *How do you catch a fake delivery photo?* The GPS in the photo's EXIF data must be within 5 km of the beneficiary's village (haversine distance). The photo date must be recent. A perceptual hash (pHash, `imagehash`) catches a photo reused from another case, even if it was resized or recompressed (distance of 5 or less = reuse).
 12. *What if the volunteer just enters the OTP themselves?* The code goes to the **beneficiary's** phone, expires in 10 minutes, and allows 5 tries. Only a hash of it is stored. Duplicate phones across needs are flagged. One case in ten is also randomly picked for a spot check.
 13. *What about families with no phone?* There is a proof ladder: a family member's phone, then a registered village witness's phone, then a signed or thumb-printed paper slip, which gets a "low proof" flag that an admin must review.
-14. *How are prices checked?* Against a fair-price table: a need's price 20% or more above it gets a yellow flag, and so does a bill 20% above market. Today that table is a labelled sample snapshot. It can be refreshed from government price data with `scripts/refresh_prices.py`.
+14. *How are prices checked?* There are two layers. Gemini gives an optional, labelled second opinion grounded in Google Search, but it never blocks or flags anything. The official check is a fair-price table: a need's price 20% or more above it gets a yellow flag, and so does a bill 20% above market. Today that table is a labelled sample snapshot. It can be refreshed from government price data with `scripts/refresh_prices.py`.
 
 **Privacy and law**
 

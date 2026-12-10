@@ -386,3 +386,19 @@ Small core changes, made so add-ons can plug in (no add-on imported by core):
   - each part shows "How the NGO raises it"
   - the proof part is now "Spending proven on time". Money on bought needs that are still waiting for proof after `DELIVERY_DAYS = 14` counts against the NGO.
   - the demo NGO scores about 90/100
+
+## Stage 18 — Gemini second opinion on prices (Thu 10 Dec)
+
+**Why:** the team wanted live prices. The rule-based fair-price snapshot stays the official check, and Gemini adds an optional, clearly labelled second opinion.
+
+- **Add-on:** `app/features/aiprice/` (in `FEATURES` by default).
+  - It uses the `need_form` slot to put a button right under the fair-price box.
+  - `POST /aiprice/ask` (coordinator or admin only) calls `generateContent` on `GEMINI_MODEL` (default `gemini-2.5-flash-lite`, whose free tier includes Google Search grounding), with the `google_search` tool.
+  - If the model refuses the tool, it asks again without Search, and the answer is labelled "from the model's own knowledge".
+- **Answer:** a low / high / typical price per item and unit, a verdict on the price typed (fair / looks high / below range), up to 4 source links, the model name and the time.
+- **Safety:**
+  - The answer is advice only. It never raises flags and never writes to the database.
+  - Errors (bad key, free limit reached, timeout, unreadable answer) show a polite line, and the form still works.
+  - Identical questions are cached for 1 hour.
+  - The button is hidden without `GEMINI_API_KEY`. `/aiprice/status` shows whether it is on.
+- **Also:** `/health` now returns the live `commit` and `branch` (from Render's `RENDER_GIT_COMMIT` / `RENDER_GIT_BRANCH`).

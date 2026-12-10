@@ -1,0 +1,32 @@
+<div class="hidden" id="aiprice-anchor"></div>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const box=document.createElement('div'); box.id='aiprice-box'; box.className='border border-black p-2 text-sm mt-2';
+  box.innerHTML='<div class="flex flex-wrap items-center gap-2"><button type="button" id="ai-ask" class="btn">✨ Ask Gemini for a second opinion</button>'
+    +'<span class="text-xs text-gray-600">AI estimate only ({{ model }}). The fair-price check above is the official one.</span></div>'
+    +'<div id="ai-out" class="text-xs mt-2" aria-live="polite"></div>';
+  const fp=document.getElementById('fairprice-box'), after=document.getElementById('need-form-after-items');
+  if(fp&&fp.parentNode){ fp.parentNode.insertBefore(box, fp.nextSibling); } else { (after||document.getElementById('aiprice-anchor')).appendChild(box); }
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const inr=n=>n==null?'?':'₹'+Number(n).toLocaleString('en-IN');
+  document.getElementById('ai-ask').addEventListener('click', async ()=>{
+    const out=document.getElementById('ai-out'), btn=document.getElementById('ai-ask');
+    const items=[...document.querySelectorAll('#items > div')].map(r=>{const [n,q,c]=r.querySelectorAll('input'); return {name:n.value,qty:q.value,unit_cost:c.value};}).filter(i=>i.name);
+    if(!items.length){ out.textContent='Add at least one item first.'; return; }
+    btn.disabled=true; out.textContent='Asking Gemini… (a few seconds)';
+    try{
+      const r=await fetch('/aiprice/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items})});
+      const d=await r.json();
+      if(!d.ok){ out.textContent=d.error||'No answer.'; return; }
+      const tag={above:'<b class="bad">looks high</b>',below:'<b class="ok">below range</b>',fair:'<b class="ok">fair</b>'};
+      let h='<div class="font-bold">Gemini estimate'+(d.grounded?' (checked against Google Search)':' (from the model\'s own knowledge, not a live search)')+'</div>';
+      h+=d.items.map(x=>`${esc(x.name)}: usually ${inr(x.low)}–${inr(x.high)} ${esc(x.unit)}`+(x.typed?` · you typed ${inr(x.typed)} ${x.verdict?tag[x.verdict]:''}`:'')+(x.note?` <span class="text-gray-600">(${esc(x.note)})</span>`:'')).join('<br>');
+      if(d.summary) h+=`<div class="mt-1">${esc(d.summary)}</div>`;
+      if(d.sources&&d.sources.length) h+='<div class="mt-1 text-gray-600">Sources: '+d.sources.map(s=>`<a class="underline" target="_blank" rel="noopener" href="${esc(s.uri)}">${esc(s.title)}</a>`).join(' · ')+'</div>';
+      h+=`<div class="mt-1 text-gray-600">AI estimate, ${esc(d.asked_at)}. It can be wrong: use it as a hint, not proof.</div>`;
+      out.innerHTML=h;
+    }catch(e){ out.textContent='Could not reach the server. The fair-price check above still works.'; }
+    finally{ btn.disabled=false; }
+  });
+});
+</script>

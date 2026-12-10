@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_app_password: str = ""
     # empty = core only. twofa is left out by default so the demo login stays quick.
-    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice,livewall,tracker,whatsapp,tax80g,savings"
+    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice,aiprice,livewall,tracker,whatsapp,tax80g,savings"
     spot_check_rate: float = 0.1      # share of closed cases picked for a random call/visit check
     auto_approve_max: int = 0         # e.g. 5000: low-risk needs under this are approved by the system (0 = off)
     auto_seed: bool = True
@@ -52,6 +52,11 @@ class Settings(BaseSettings):
     # where uploaded photos/bills are kept: auto = in MongoDB when a real database is used, else the folder
     file_store: str = "auto"   # auto | db | disk
     base_url: str = "http://localhost:8000"
+    # Optional "Ask Gemini for a second opinion" on prices (aiprice add-on). Free Google AI Studio key.
+    # No key = the button is not shown and nothing else changes.
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash-lite"   # free tier incl. Google Search grounding (500/day)
+    gemini_search: bool = True                    # ground the answer in Google Search results
 
     @property
     def feature_list(self) -> list[str]:

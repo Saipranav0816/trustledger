@@ -25,6 +25,8 @@
 
 | 26 | **General Fund idle limit** 3 days (demo-friendly; not mock). One sample ₹3,000 fund gift from Arjun is in the demo data. | `app/config.py` (`fund_idle_days`), `app/core/fund/service.py`, `app/demo.py` | Tune for real use (e.g. 7 or 14 days). | `FUND_IDLE_DAYS=3` |
 
+| 27 | **Gemini "second opinion" on prices** (optional, off until a key is set). A button under the fair-price check asks Gemini (free tier, `gemini-2.5-flash-lite`, grounded in Google Search) for a typical price range per item. It is labelled as an AI estimate, never raises flags, and never changes data. The rule-based fair-price check stays the official one. Answers are cached for 1 hour to save the free quota (about 500 grounded asks a day). | `app/features/aiprice/` | Create a free key at https://aistudio.google.com/apikey and add it in Render → Environment. To skip Search, set `GEMINI_SEARCH=false`. For another model, set `GEMINI_MODEL`. Never commit the key. | `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash-lite`, `GEMINI_SEARCH=true` |
+
 ## Not mock, but needs real values before a public demo
 - `MONGO_URL` (row 1), `JWT_SECRET` (row 5), `BASE_URL` (row 7 and 23), `AUTO_SEED=false` after creating real staff (row 4), real NGO 80G details (row 20).
 

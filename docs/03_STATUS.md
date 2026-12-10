@@ -19,7 +19,7 @@
   3. Rehearse with `05_DEMO_SCRIPT.md`.
   4. Merge the branch into `main`.
   To re-run the internal tests: `python -m pytest -q`, then `python tests/e2e_internal_check.py`.
-- **Open decisions:** Gemini "AI second opinion" on prices (proposed, not approved, not built). The fair-price list is still a labelled sample snapshot: refresh it with `scripts/refresh_prices.py`.
+- **Gemini second opinion on prices:** BUILT 10 Dec (add-on `aiprice`). It shows only after `GEMINI_API_KEY` is added in Render. The fair-price list is still a labelled sample snapshot: refresh it with `scripts/refresh_prices.py`.
 - **Deploy:** Render free + Atlas free, following `07_DEPLOY_GUIDE.md`. Render auto-deploys every push to the branch.
 - **Code location:** GitHub repo https://github.com/Saipranav0816/trustledger, working branch `claude/project-thread-m75ra5` (merge to `main` when the team is happy). The repo is public, so never commit `.env` or keys.
 - **How to run:** see "How to run (as built)" at the top of `02_BUILD_STAGES.md`. Manual test guide: `08_TEST_GUIDE.md` (the same file as the project's `testing/HOW_TO_TEST.md`).
@@ -60,6 +60,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Thu 10 Dec, ~9:30 AM IST** — Team approved the Gemini option. Built the `aiprice` add-on: an "Ask Gemini for a second opinion" button under the fair-price check, using free `gemini-2.5-flash-lite` grounded in Google Search. It falls back to no Search if the model refuses, has polite errors and a 1-hour cache, is labelled as an AI estimate, makes no flags and writes no data, and is hidden without a key. `/health` now shows the live commit. Tests: only this feature (`tests/features/test_aiprice.py` + fair price), 6/6 pass.
 - **Thu 10 Dec, ~8 AM IST** — Added `13_ARCHITECTURE_EXPLAINED.md` (teaching guide: layers, request flow, ledger, plug-ins, security, deploy, cheat sheet).
 - **Thu 10 Dec, ~8 AM IST** — Added `12_LITERATURE_SURVEY.md`: existing systems (crowdfunding, aggregators, NGO Darpan, ERP, blockchain, pay-on-outcome, papers 1–5) vs what TrustLedger does differently, plus a paragraph for the report and the sources.
 - **Thu 10 Dec, ~5:45 AM IST** — Added `11_EXPLAIN_AND_QA.md`: the pitch, the ideal case in 5 steps using the demo needs, what to stress and what to be honest about, a speaker split, and 22 likely technical questions with answers.
