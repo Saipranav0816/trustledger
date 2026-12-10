@@ -102,3 +102,7 @@ This keeps the site awake all day and uses about 744 of the 750 free hours in a 
 - **Start the demo data fresh:** in Atlas, go to **Browse Collections** and drop the `trustledger` database. Then restart the service in Render. The sample needs and demo accounts load again.
 - **Change a setting:** Render → **Environment** → edit → **Save, rebuild and deploy**.
 - **Something broke:** Render → **Events** → pick the last good deploy → **Rollback**.
+
+
+## If pages disagree (in-memory database)
+With `MONGO_URL=mongomock` the data lives inside **one** server process. Keep **one worker**: set Render → Environment → `WEB_CONCURRENCY` = `1`, and Start Command `uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1`. Check `/health` a few times: `worker` and `started` must stay the same. If `started` changes, the site slept or restarted, and the data was reset.

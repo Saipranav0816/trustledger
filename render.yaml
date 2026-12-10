@@ -8,9 +8,11 @@ services:
     branch: claude/project-thread-m75ra5
     autoDeploy: true            # every push to the branch redeploys (about 2-3 min)
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1   # ONE worker: the in-memory DB lives in one process
     healthCheckPath: /health
     envVars:
+      - key: WEB_CONCURRENCY      # one process, so every page sees the same in-memory data
+        value: "1"
       - key: PYTHON_VERSION
         value: "3.12.7"
       - key: JWT_SECRET

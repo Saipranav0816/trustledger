@@ -14,10 +14,21 @@ def home(request: Request):
     return render(request, "home.html", {"featured": open_[:3], "labels": cases.STATE_LABEL})
 
 
+from datetime import datetime as _dt, timezone as _tz
+STARTED = _dt.now(_tz.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
 @router.get("/health")
 def health():
     import os
-    # Render sets RENDER_GIT_COMMIT / RENDER_GIT_BRANCH: lets the team check which code is live
+    from app.config import get_settings
+    from app.db import get_db
+    # Render sets RENDER_GIT_COMMIT / RENDER_GIT_BRANCH: lets the team check which code is live.
+    # worker + started + needs: if these change between refreshes, the in-memory data was reset
+    # (site slept/restarted) or more than one worker is running (each with its own copy).
     return {"ok": True, "commit": (os.getenv("RENDER_GIT_COMMIT") or "local")[:7],
-            "branch": os.getenv("RENDER_GIT_BRANCH") or "local"}
+            "branch": os.getenv("RENDER_GIT_BRANCH") or "local",
+            "database": "in-memory (resets on restart)" if get_settings().mongo_url.startswith("mongomock") else "MongoDB",
+            "worker": os.getpid(), "started": STARTED, "workers_setting": os.getenv("WEB_CONCURRENCY", "1"),
+            "needs": get_db().cases.count_documents({})}
 

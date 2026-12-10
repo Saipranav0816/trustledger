@@ -60,6 +60,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Thu 10 Dec, ~12:15 PM IST** — The team saw new needs missing from admin Today on the live site. The code works (checked by posting as coordinator, then Today shows it). The live site uses the in-memory DB, so a sleep or restart, or more than one worker process, gives a different copy of the data. `/health` now shows `worker` (process id), `started`, `workers_setting` and `needs`. `render.yaml` pins `--workers 1` and `WEB_CONCURRENCY=1`.
 - **Thu 10 Dec, ~11:40 AM IST** — `05_DEMO_SCRIPT.md` rewritten as the final run sheet for the live site (mongomock: restart = fresh data). It has a pre-demo checklist, who sits where, 10 timed steps including Gemini and the tamper demo, and a what-to-do-if table.
 - **Thu 10 Dec, ~11:20 AM IST** — Gemini answered 429 ("free limit") on a brand-new key: that model or its Search tool has no free quota on the key. `aiprice` now tries each model with Search, then without it, then the next model (at most 8 calls), and shows Google's own error text. Feature tests 5/5.
 - **Thu 10 Dec, ~11 AM IST** — Gemini gave a 404 on the live site because `gemini-2.5-flash-lite` is not available to the team's key. `aiprice` now tries backup models, then asks Google which models the key can use, and remembers the one that answers. `/aiprice/status?check=1` lists them. Feature tests 5/5.
