@@ -380,7 +380,7 @@ Small core changes, made so add-ons can plug in (no add-on imported by core):
   - delivery photos are drawn scenes (home, person, boxes) with GPS
   - bills look like shop bills (shop name, bill number, items, total), marked "demo illustration"
   - the seed runs on a timeline of the last 3 weeks, using `_at(days_ago, hour)`, which moves the app clock while seeding. For example, TL-0001 was posted 20 days ago and closed 11 days ago, and TL-0006 was posted yesterday. The ledger still verifies green.
-  - purchases are recorded by the main admin (`admin@demo.in`)
+  - purchases are recorded by the main admin (`admin@demo.org`)
 - **Trust Score (`app/features/trust`):**
   - the page explains why it exists (for donors: which NGO to trust; for NGOs: what to improve)
   - each part shows "How the NGO raises it"
