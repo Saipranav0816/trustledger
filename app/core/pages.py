@@ -16,5 +16,8 @@ def home(request: Request):
 
 @router.get("/health")
 def health():
-    return {"ok": True}
+    import os
+    # Render sets RENDER_GIT_COMMIT / RENDER_GIT_BRANCH: lets the team check which code is live
+    return {"ok": True, "commit": (os.getenv("RENDER_GIT_COMMIT") or "local")[:7],
+            "branch": os.getenv("RENDER_GIT_BRANCH") or "local"}
 

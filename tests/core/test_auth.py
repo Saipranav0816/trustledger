@@ -3,7 +3,7 @@ from tests.conftest import login
 
 def test_home_and_health(client):
     assert client.get("/").status_code == 200
-    assert client.get("/health").json() == {"ok": True}
+    assert client.get("/health").json()["ok"] is True
 
 
 def test_demo_users_can_log_in(client):
