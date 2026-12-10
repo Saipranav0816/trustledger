@@ -1,22 +1,50 @@
-# 05 — DEMO SCRIPT (5 minutes, uses the built-in demo data)
+# 05 — DEMO SCRIPT (about 6 minutes, live site, built-in demo data)
 
-**Online (the plan for 10 Dec):** open the Render address (`https://….onrender.com`) on all 3 laptops 30 minutes early, then follow the demo-morning checklist in `07_DEPLOY_GUIDE.md`. The Live Wall QR then works on any phone with mobile data, so no shared Wi-Fi is needed. Data lives in Atlas and does **not** reset on restart. To start fresh, drop the `trustledger` database in Atlas and restart the service. If you rehearse the live steps (new need, TL-0004 delivery) on the online copy, reset it like this before the real demo.
+Live site: **https://trustledger-vjs2.onrender.com**. All passwords: **`demo1234`**. What to *say* and the judges' questions are in `11_EXPLAIN_AND_QA.md`.
 
-**Local (backup):** `uvicorn app.main:app` (fresh start = fresh demo data). TL-0004 (the need delivered live) is placed at the venue (`DEMO_SITE_LAT/LNG`, default RNSIT Bengaluru); if presenting elsewhere, set those in `.env` before starting, or the live photo is flagged as far away. Open two browser windows: one logged in as admin, one private window for the donor/public. Have a phone ready to scan a QR. For the Live Wall, start the server with `uvicorn app.main:app --host 0.0.0.0` and open the wall on the projector using the laptop's Wi-Fi address (e.g. `http://192.168.1.20:8000/wall`), so judges' phones on the same Wi-Fi can open the QR. Use Chrome for the voice demo.
+## A. Before the demo (start 30 minutes early)
 
-| Time | Who | Click | Say |
-| --- | --- | --- | --- |
-| 0:00 | — | Home page | "Once money reaches an NGO, its trail is lost. TrustLedger makes the software enforce accountability in 5 steps." Point at the 5 boxes, the totals and the Trust Score. |
-| 0:30 | Coordinator `coord@demo.org` | Post a need → 🎤 (English or Kannada) → say: "name Anil Kumar, phone 90000 12345, village Uttarahalli, 25 kg rice and 2 blankets" → the form fills → point at the fair-price box → add a title if empty → "Use my location" → Post | Step 1: "A field worker just says the need, in their own language. The app fills the form and checks prices against the market." (No mic or no Chrome: type the same sentence in the box and press "Fill the form". Don't reuse a seeded phone like 9876543221 or 9900112233: that is flagged as a duplicate, which is the TL-0006 story.) |
-| 1:00 | Admin `admin@demo.org` | Today → the new need is green → Approve | Step 2. Point at TL-0006 in red: "Same beneficiary phone as a need we already funded, caught automatically." |
-| 1:30 | Judges + projector | Projector shows `/wall`. Invite a judge to scan the QR, type their first name, press Give ₹100 → Success | Step 3: "Your ₹100 is locked to one need." Their name, a pin on the village and the new ledger hash pop up on the wall in about 2 seconds. |
-| 1:50 | Judge's phone | On the receipt they just got: QR / "Watch my rupee travel" | "Follow it on a map: you, the NGO, the shop, the village. Every stop has its proof and its hash." (Use a closed need's receipt, e.g. from `donor@demo.org` → My donations → TL-0001, to show all four stops.) |
-| 2:15 | Admin | Today → TL-0004 is bought; Coordinator → Collect proof on TL-0004 → photo → Send code → SMS inbox → enter code | Step 4: "The family, not the volunteer, confirms with a code on their phone. No phone? A village witness, or a paper slip that an admin must check." |
-| 3:00 | Admin | Today → TL-0003 red: "photo 17.8 km from the village" → try Verify & close → blocked. TL-0002 green → Verify & close | Step 5: "Fraud is blocked by the system, clean cases close in one click." |
-| 3:40 | Admin | Tamper demo → "Inflate a donation" → ledger turns red at the exact entry → Undo → green | "A dishonest insider edits the database directly. The chain breaks at that entry. Like a blockchain, without a blockchain." |
-| 4:20 | Public | Dashboard, Trust score, a case page with masked beneficiary | "Anyone can audit. Personal data is masked under the DPDP Act." |
-| 4:30 | Admin | Today → "Share the General Fund" → lock ₹ to the need marked "Closest to fully funded" | "Donors who can't choose give to the General Fund. The admin decides, but every share is locked to a need, on the ledger, and the donor can follow it." (Optional.) |
-| 4:35 | Donor | Receipt → "80G tax receipt"; admin → Tax (80G) → Download CSV | "Donors get their 80G receipt; the NGO gets the yearly statement for the tax portal in one click." (Optional if time is short.) |
-| 4:45 | — | — | "Free, open-source stack any grassroots NGO can run. SDG 16: accountable, transparent institutions." |
+1. **Render → your service → Manual Deploy → Restart service.** The site runs on the in-memory database, so a restart reloads fresh demo data. **Don't restart after you start rehearsing on stage,** because it wipes anything done live.
+2. Open `/health`. It should show `"ok": true` and the latest commit.
+3. **Keep it awake:** keep one tab open and refresh it every few minutes, or use the UptimeRobot ping on `/health`. The free plan sleeps after 15 minutes idle, and **waking it also resets the data**.
+4. Check the fresh data: on `/needs` you should see TL-0004 and TL-0005 open and TL-0001 under closed. As admin, **Today** shows TL-0002 green, TL-0003 red, TL-0004 waiting for delivery and TL-0006 red.
+5. Gemini: open `/aiprice/status`. It should show `"enabled": true`. Press the button once to warm it up.
+6. Have ready a **fresh photo taken today at the venue** with your phone camera (location on). Don't reuse a photo, or it gets flagged as reused.
+7. **Browser location must be allowed** on the coordinator laptop or phone. The delivery for TL-0004 is placed at RNSIT. If you are presenting somewhere else, tell the build thread before the demo.
 
-Backup: if the online site fails live, run it locally on one laptop (in-memory data reloads on start) or play the recorded video.
+## B. Who sits where
+
+| Screen | Login | Tabs to open |
+| --- | --- | --- |
+| **Laptop 1 (projector)** | `admin@demo.org` | Tab 1: **Today** (`/admin`). Tab 2: **Live Wall** (`/wall`). Tab 3: **Ledger** (`/ledger`). |
+| **Laptop 2** | `coord@demo.org` | **Post a need** (`/coordinator`) |
+| **Laptop 3** | `donor@demo.org` | **My donations**, plus the home page |
+| **A judge's phone** | none | scans the QR on the Live Wall |
+
+## C. The run (one family's story in 5 steps)
+
+| # | Time | Screen | Do this | Say this |
+| --- | --- | --- | --- | --- |
+| 0 | 0:00 | Projector: home | Show the 5 step boxes, the totals and the Trust Score card | "When you donate, your money disappears into a pot. TrustLedger locks every rupee to one real family and won't close it without proof." |
+| 1 | 0:30 | Laptop 2 | Post a need → 🎤 → say "*name Anil Kumar, phone 90000 12345, village Uttarahalli, 25 kg rice and 2 blankets*" → the form fills → point at the **fair-price check** → press **✨ Ask Gemini for a second opinion** → "Use my location" → **Post** | "**Step 1, Need.** The field worker just speaks. Prices are checked by our rules, and Gemini gives a second opinion, labelled as an AI estimate." |
+| 2 | 1:15 | Projector: Today | The new need is green → **Approve**. Point at **TL-0006 in red** (same phone as TL-0001) | "**Step 2, Approve.** Duplicates are caught automatically, and nobody can approve their own need." |
+| 3 | 1:45 | Projector: Live Wall | A judge scans the QR, types their first name and presses **Give ₹100** → their name pops up on the wall within 2 seconds | "**Step 3, Donate.** Your ₹100 is locked to TL-0005. It can't be spent on anything else." |
+| 3b | 2:15 | Laptop 3 | My donations → the TL-0001 receipt → **Watch my rupee travel** | "Follow any rupee: donor, NGO, shop, village, with proof at every stop." |
+| 4 | 2:40 | Laptop 2 | **Collect proof** on TL-0004 → upload today's venue photo → **Send code** → open **SMS inbox** (simulated) → type the code | "**Step 4, Deliver.** The *family* confirms with a code on their phone. No phone? A village witness, or a paper slip that an admin must check." |
+| 5 | 3:30 | Projector: Today | Open **TL-0003** (red: photo ~18 km from the home) → try **Verify & close** → it's blocked. Open **TL-0002** (green) → **Verify & close** | "**Step 5, Close.** Fraud is blocked by the system, and clean cases close in one click." |
+| 6 | 4:10 | Projector: Admin → **Tamper demo** | **Inflate a donation in the database** → Ledger tab → **Check nothing was changed** → red "Something was changed at record #…" → back → **Undo all changes** → green again | "A dishonest insider edits the database directly. The record book shows exactly where. It's tamper-evident, with no blockchain needed." |
+| 7 | 4:50 | Projector | **Trust Score** page, then a need page with the masked name | "Donors can see which NGO to trust, and NGOs see how to earn it. Personal data is masked under the DPDP Act." |
+| 8 | 5:20 | (optional) Projector | Today → **Share the General Fund** → lock money to "Closest to fully funded" | "Can't choose a family? Give to the General Fund. Every share is still locked and traceable." |
+| 9 | 5:40 | — | — | "Free, open-source and ₹0 to run. Any small NGO can use it. SDG 16: accountable institutions." |
+
+## D. If something goes wrong
+
+| Problem | Fix |
+| --- | --- |
+| The site takes 30–60 s to load | It was asleep. Keep talking (the problem slide), then refresh. The data was reset, which is fine. |
+| Voice doesn't fill the form | Use Chrome or Edge and allow the microphone. Otherwise just type it: "the form works either way". |
+| Gemini shows an error | Say "it's an optional second opinion", and point at the rule-based fair-price check, which works offline. |
+| The delivery photo is flagged as far away | Browser location was off or the laptop's location is imprecise. Use the phone as the coordinator, or show TL-0003's flag as the fraud example and move on. |
+| A judge's phone can't open the wall | Give from Laptop 3 instead (TL-0005 → Give ₹100). |
+| The ledger stays red after the tamper demo | Press **Undo all changes** on the Tamper demo page. |
+| The site is down | Play the backup video. |
