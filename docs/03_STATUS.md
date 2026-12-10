@@ -60,6 +60,7 @@
 - With the default in-memory DB (`mongomock://`), data resets when the server restarts. Use a real MongoDB for the demo.
 
 ## Log
+- **Thu 10 Dec, ~8 AM IST** — Added `13_ARCHITECTURE_EXPLAINED.md` (teaching guide: layers, request flow, ledger, plug-ins, security, deploy, cheat sheet).
 - **Thu 10 Dec, ~8 AM IST** — Added `12_LITERATURE_SURVEY.md`: existing systems (crowdfunding, aggregators, NGO Darpan, ERP, blockchain, pay-on-outcome, papers 1–5) vs what TrustLedger does differently, plus a paragraph for the report and the sources.
 - **Thu 10 Dec, ~5:45 AM IST** — Added `11_EXPLAIN_AND_QA.md`: the pitch, the ideal case in 5 steps using the demo needs, what to stress and what to be honest about, a speaker split, and 22 likely technical questions with answers.
 - **Thu 10 Dec, ~12:30 AM IST** — Stage 17 (see `02_BUILD_STAGES.md`): fixed the website review findings (commas, plurals, flag names in words, privacy, labels, map legend), realistic demo photos/bills on a 3-week timeline, and the Trust Score reworked for donors and NGOs. Per the team's new rule, only the related tests were run: 102 unit tests and 63/63 end-to-end checks pass. Fixed during testing: the demo bill image was empty. **Online: drop the Atlas `trustledger` database once more so the new demo data loads.**
