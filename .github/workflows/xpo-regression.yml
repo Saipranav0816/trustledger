@@ -1,0 +1,54 @@
+name: XPO regression
+on:
+  push:
+    branches: [xpo-final]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MONGO_URL: mongomock://localhost
+      MONGO_DB: trustledger_test
+      ROUTING: "off"
+      JWT_SECRET: test-only-not-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Full pytest suite
+        run: python -m pytest -q
+      - name: Existing end-to-end suite
+        if: ${{ !cancelled() }}
+        run: python tests/e2e_internal_check.py
+      - name: XPO admin routes and access control
+        if: ${{ !cancelled() }}
+        env:
+          DEMO_DATA: "true"
+          PAYMENT_MODE: demo
+          AUTO_SEED: "true"
+          FILE_STORE: disk
+        run: |
+          python - <<'PY'
+          from fastapi.testclient import TestClient
+          from app.main import create_app
+          from app.db import get_db
+          from app.core.ledger.service import verify
+          routes = ["/admin/smartfund", "/admin/fraudgraph"]
+          with TestClient(create_app()) as c:
+              for route in routes:
+                  assert c.get(route, follow_redirects=False).status_code in (302,303,401,403)
+              for email in ("donor@demo.org", "coord@demo.org", "admin@demo.org"):
+                  c.cookies.clear()
+                  assert c.post("/login", data={"email":email,"password":"demo1234"},follow_redirects=False).status_code==303
+                  for route in routes:
+                      r=c.get(route,follow_redirects=False)
+                      assert r.status_code == (200 if email.startswith("admin") else 403), (email,route,r.status_code)
+                      print(email,route,r.status_code)
+              assert verify()["ok"]
+          PY
