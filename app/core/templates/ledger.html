@@ -19,7 +19,7 @@
     <details class="small muted" style="margin-top:6px"><summary>Technical detail</summary>Chain head (SHA-256): <span class="hash">{{ result.head }}</span></details></div>
   {% else %}
   <div class="card" style="background:var(--bad-soft);border-color:#F2B8B0;margin-bottom:20px">
-    <div style="font:700 22px var(--font-head);color:var(--bad)">✗ Ledger integrity check failed{% if result.broken_at %} at record #{{ result.broken_at }}{% endif %}</div>
+    <div style="font:700 22px var(--font-head);color:var(--bad)">✗ Something was changed or failed a ledger integrity check{% if result.broken_at %} at record #{{ result.broken_at }}{% endif %}</div>
     <div>One or more checks failed. Inspect the technical reasons and affected records below.</div>
     <ul style="margin:8px 0 0 18px;list-style:disc">{% for p in result.problems %}<li>{% if p.seq %}<b>Record #{{ p.seq }}:</b> {% endif %}{{ p.reason }}</li>{% endfor %}</ul></div>
   {% endif %}
