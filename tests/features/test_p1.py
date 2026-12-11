@@ -105,7 +105,8 @@ def test_dashboard_public(client, bought_case):
 @P1
 def test_impact_alerts(as_role, bought_case):
     case = deliver_all(as_role, bought_case["code"])
-    as_role("admin").post(f"/admin/review/{case['code']}/close")
+    r = as_role("admin").post(f"/admin/review/{case['code']}/close", follow_redirects=False)
+    assert "verified and closed" in r.headers["location"].replace("+", " "), r.headers["location"]
     steps = [n["step"] for n in get_db().notifications.find().sort("at", 1)]
     assert steps == ["Donated", "Bought", "Delivered", "Closed", "Leftover"]  # bought ₹1,400 of ₹1,500: ₹100 moves to the General Fund
     c = as_role("donor")

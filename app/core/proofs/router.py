@@ -32,10 +32,10 @@ def deliver_page(request: Request, code: str, user=Depends(require_role(*STAFF))
 
 
 @router.post("/deliver/{code}/photo")
-async def deliver_photo(code: str, photo: UploadFile = File(...), lat: str = Form(""), lng: str = Form(""),
+async def deliver_photo(code: str, photo: UploadFile = File(...), lat: str = Form(""), lng: str = Form(""), capture_source: str = Form("file-or-camera-picker"),
                         user=Depends(require_role(*STAFF))):
     try:
-        proofs.upload_photo(code, await photo.read(), photo.filename, user, _float(lat), _float(lng))
+        proofs.upload_photo(code, await photo.read(8 * 1024 * 1024 + 1), photo.filename, user, _float(lat), _float(lng), capture_source=capture_source)
     except (proofs.ProofError, FileError) as e:
         return go(f"/deliver/{code}", err=str(e))
     return go(f"/deliver/{code}", msg="Delivery photo saved.")
@@ -56,7 +56,7 @@ def deliver_send_otp(code: str, method: str = Form("beneficiary"), witness_id: s
 async def deliver_paper(code: str, slip: UploadFile = File(...), note: str = Form(""),
                         user=Depends(require_role(*STAFF))):
     try:
-        proofs.upload_paper_ack(code, await slip.read(), slip.filename, user, note)
+        proofs.upload_paper_ack(code, await slip.read(8 * 1024 * 1024 + 1), slip.filename, user, note)
     except (proofs.ProofError, FileError) as e:
         return go(f"/deliver/{code}", err=str(e))
     return go(f"/deliver/{code}", msg="Paper slip saved. A yellow LOW_PROOF flag was raised; an admin will call or visit before closing.")

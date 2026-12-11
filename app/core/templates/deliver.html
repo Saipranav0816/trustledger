@@ -16,7 +16,11 @@
 <div class="grid lg:grid-cols-2 gap-6">
   <form method="post" action="/deliver/{{ case.code }}/photo" enctype="multipart/form-data" class="card space-y-3">
     <div class="label">Delivery photo</div>
-    <input class="input" type="file" name="photo" accept="image/*" capture="environment" required>
+    <input class="input" id="delivery-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment" required>
+    <input type="hidden" name="capture_source" id="capture-source" value="file-or-camera-picker">
+    <div class="row" style="flex-wrap:wrap"><button type="button" class="btn-ghost" id="open-camera">Open live camera</button><button type="button" class="btn-ghost" id="take-camera" hidden>Capture</button><button type="button" class="btn-ghost" id="stop-camera" hidden>Stop camera</button></div>
+    <video id="delivery-camera" autoplay playsinline muted hidden style="width:100%;max-height:300px"></video>
+    <p class="small muted" id="camera-status" role="status">Prefer live capture. Device capture method is a reported signal, not tamper-proof attestation.</p>
     <input type="hidden" name="lat" id="lat"><input type="hidden" name="lng" id="lng">
     <p class="text-xs" id="geo">Getting your location… (used only if the photo has no GPS)</p>
     <button class="btn w-full">Upload photo</button>
@@ -61,6 +65,27 @@
 {% block scripts %}
 <script>
 const g=document.getElementById('geo');
+const vid=document.getElementById("delivery-camera"), picker=document.getElementById("delivery-photo");
+if(vid&&picker){
+  let stream=null;
+  const take=document.getElementById("take-camera"), stop=document.getElementById("stop-camera"), hint=document.getElementById("camera-status"), source=document.getElementById("capture-source");
+  function end(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;vid.hidden=take.hidden=stop.hidden=true;}
+  document.getElementById("open-camera").onclick=async()=>{
+    end();
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});vid.srcObject=stream;vid.hidden=take.hidden=stop.hidden=false;hint.textContent="Frame delivery, then capture. Location is requested separately.";}
+    catch(e){hint.textContent="Camera unavailable. Use the phone capture picker instead.";}
+  };
+  stop.onclick=end;
+  picker.addEventListener("change",()=>source.value="file-or-camera-picker");
+  take.onclick=()=>{
+    if(!vid.videoWidth)return;
+    const canvas=document.createElement("canvas"),ratio=Math.min(1,1600/Math.max(vid.videoWidth,vid.videoHeight));
+    canvas.width=Math.round(vid.videoWidth*ratio);canvas.height=Math.round(vid.videoHeight*ratio);
+    canvas.getContext("2d").drawImage(vid,0,0,canvas.width,canvas.height);
+    canvas.toBlob(blob=>{try{const dt=new DataTransfer();dt.items.add(new File([blob],"live-delivery.jpg",{type:"image/jpeg"}));picker.files=dt.files;source.value="in-app-camera-reported";hint.textContent="Camera photo selected. Upload with location.";}catch(e){hint.textContent="Capture unavailable in this browser. Use file/camera picker.";}end();},"image/jpeg",.88);
+  };
+  window.addEventListener("pagehide",end);
+}
 if (g && navigator.geolocation) navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude;lng.value=p.coords.longitude;g.textContent='Browser location ready: '+p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);}, e=>{g.textContent=(e.code===1?'Location is turned off for this site.':'Location could not be found.')+' That is fine if the photo itself has GPS (take it with the phone camera, location on).';});
 </script>
 {% endblock %}

@@ -20,11 +20,31 @@ def save_upload(data: bytes, filename: str) -> dict:
         raise FileError("The file is empty.")
     if len(data) > MAX_BYTES:
         raise FileError("File is larger than 8 MB.")
+    validate_contents(data, ext)
     sha = hashlib.sha256(data).hexdigest()
     name = f"{sha[:32]}{ext}"
     write_file(name, data)
     return {"file": name, "sha256": sha, "original_name": Path(filename).name[:120], "size": len(data),
             "public_file": _public_copy(data, ext, sha)}
+
+def validate_contents(data: bytes, ext: str) -> None:
+    """Type and structural checks before storage. PDF checks are not malware scanning."""
+    if ext == ".pdf":
+        if not data.startswith(b"%PDF-") or b"%%EOF" not in data[-2048:]:
+            raise FileError("Invalid PDF structure.")
+        return
+    import io
+    from PIL import Image
+    expected = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"}
+    try:
+        with Image.open(io.BytesIO(data)) as img:
+            if img.format != expected.get(ext) or img.width * img.height > 16_000_000:
+                raise ValueError("Image format or dimensions")
+            img.verify()
+        with Image.open(io.BytesIO(data)) as img:
+            img.load()
+    except Exception as exc:
+        raise FileError("File content is not a valid image of the stated type.") from exc
 
 
 # ---- storage: local folder, or MongoDB (free cloud hosts wipe their disk on every restart) ----

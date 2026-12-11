@@ -17,7 +17,7 @@ from bson import ObjectId
 from app import events
 from app.config import get_settings
 from app.core.cases import service as cases
-from app.core.files import save_upload
+from app.core.files import save_upload, FileError
 from app.core.ledger import service as ledger
 from app.core.privacy import mask_phone
 from app.core.proofs.exif import read_exif
@@ -72,9 +72,12 @@ def _maybe_submit(case: dict, user: dict) -> None:
 
 
 def upload_photo(code: str, data: bytes, filename: str, user: dict,
-                 browser_lat: float | None = None, browser_lng: float | None = None) -> dict:
+                 browser_lat: float | None = None, browser_lng: float | None = None, *, capture_source: str = "file-or-camera-picker") -> dict:
     case = _case_for_delivery(code)
+    if not (filename or "").lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+        raise FileError("Delivery evidence must be a valid image.")
     f = save_upload(data, filename)
+    capture_source = "in-app-camera-reported" if capture_source == "in-app-camera-reported" else "file-or-camera-picker"
     ex = read_exif(data)
     if ex["lat"] is not None:
         lat, lng, source = ex["lat"], ex["lng"], "photo EXIF"
@@ -84,12 +87,12 @@ def upload_photo(code: str, data: bytes, filename: str, user: dict,
         raise ProofError("No location found. Allow location access in the browser or use a photo with GPS.")
     doc = {"case_code": case["code"], "case_id": case["id"], "kind": "photo", "round": _round(case),
            "file": f["file"], "public_file": f["public_file"], "sha256": f["sha256"], "lat": lat, "lng": lng, "gps_source": source,
-           "taken_at": ex["taken_at"], "by": user["id"], "by_name": user["name"],
+           "taken_at": ex["taken_at"], "capture_source": capture_source, "by": user["id"], "by_name": user["name"],
            "at": datetime.now(timezone.utc).isoformat()}
     doc["_id"] = get_db().proofs.insert_one(doc).inserted_id
     ledger.append("proof.photo_uploaded", col="proofs", ref_id=doc["_id"], case_code=case["code"],
                   facts={"sha256": f["sha256"], "lat": lat, "lng": lng},
-                  extra={"gps_source": source, "taken_at": ex["taken_at"]}, actor=ledger.actor_of(user))
+                  extra={"gps_source": source, "taken_at": ex["taken_at"], "capture_source": capture_source}, actor=ledger.actor_of(user))
     events.emit("proof.photo_uploaded", {
         "case_id": case["id"], "code": case["code"], "proof_id": str(doc["_id"]), "sha256": f["sha256"],
         "file": f["file"], "lat": lat, "lng": lng, "gps_source": source, "taken_at": ex["taken_at"],

@@ -48,10 +48,15 @@ def on_photo(d):
     if km > rules.FAR_KM:
         raise_flag(d["case_id"], "PHOTO_FAR_FROM_SITE",
                    f"Delivery photo was taken {km:.1f} km from the need's location (limit {rules.FAR_KM:.0f} km, GPS from {d['gps_source']}).", ACTOR)
-    if d.get("taken_at") and _exif_to_utc(d["taken_at"]) < datetime.fromisoformat(d["case_created_at"]):
+    if d.get("taken_at") and photo_predates_case(d["taken_at"], d["case_created_at"]):
         raise_flag(d["case_id"], "PHOTO_TOO_OLD",
                    f"Photo was taken on {d['taken_at'][:10]}, before this need was posted ({d['case_created_at'][:10]}).", ACTOR)
     _photo_reuse(d)
+
+
+def photo_predates_case(taken_at: str, created_at: str) -> bool:
+    # EXIF timestamps have second precision. Do not flag the same second.
+    return _exif_to_utc(taken_at) < datetime.fromisoformat(created_at).replace(microsecond=0)
 
 
 def _exif_to_utc(taken_at: str) -> datetime:

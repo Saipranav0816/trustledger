@@ -26,7 +26,7 @@ async def purchase(request: Request, code: str, vendor: str = Form(...), invoice
     form = await request.form()
     items = [{"name": n, "qty": q or 0} for n, q in zip(form.getlist("item_name"), form.getlist("item_qty"))]
     try:
-        inv.record_purchase(code, vendor, invoice_no, amount, items, (await invoice.read(), invoice.filename),
+        inv.record_purchase(code, vendor, invoice_no, amount, items, (await invoice.read(8 * 1024 * 1024 + 1), invoice.filename),
                             user, dispatch=bool(dispatch))
     except (inv.InventoryError, FileError, ValueError) as e:
         return go(f"/admin/purchase/{code}", err=str(e))
@@ -53,7 +53,11 @@ def uploaded_file(request: Request, name: str):
     # Public copies (pub_*) have EXIF stripped. Originals keep exact GPS: staff only.
     from app.core.files import is_public
     user = request.state.user
-    if not is_public(name) and not (user and user["role"] in ("admin", "coordinator")):
+    # Offline intake images have their own owner-scoped endpoint.
+    if name.startswith("intake_"):
+        raise HTTPException(404, "Not found")
+    staff = bool(user and user["role"] in ("admin", "coordinator"))
+    if (not is_public(name) or name.lower().endswith(".pdf")) and not staff:
         raise HTTPException(404, "Not found")
     from app.core.files import read_file
     import mimetypes
@@ -61,4 +65,7 @@ def uploaded_file(request: Request, name: str):
     if data is None:
         raise HTTPException(404, "Not found")
     mt = mimetypes.guess_type(name)[0] or "application/octet-stream"
-    return Response(data, media_type=mt, headers={"Cache-Control": "private, max-age=3600"})
+    headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+    if name.lower().endswith(".pdf"):
+        headers["Content-Disposition"] = 'attachment; filename="evidence.pdf"'
+    return Response(data, media_type=mt, headers=headers)
