@@ -2,7 +2,7 @@
 {% block content %}
 {% call header("Give where it's needed most", "Not sure which family to pick? Give to the General Fund. An admin locks your money to approved needs, and you can follow every share.", "Step 3 · Donate") %}{% endcall %}
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start">
-  <div class="card stack">
+  <div class="card stack ex-payment-card"><h2>Choose an amount</h2><div class="ex-checkout-steps" aria-label="Contribution steps"><span class="active">1 · Amount</span><span>2 · Payment</span><span>3 · Receipt</span></div>
     {% if not gateway %}<p class="bad">Payments are not set up on this server.</p>
     {% elif not user %}<a class="btn btn-lg btn-block" href="/login?next=/give">Log in to give</a>
       <p class="small" style="margin:0;text-align:center">New here? <a href="/register">Create a donor account</a></p>
@@ -10,16 +10,16 @@
     {% else %}
     <form id="give-form" class="stack" style="--g:10px">
       <div><label class="label" for="amt">Your gift (₹)</label>
-      <div class="row" style="gap:8px;margin-bottom:10px">{% for a in [250, 500, 1000, 2500] %}<button type="button" class="btn-ghost btn-sm" onclick="amt.value={{ a }}">{{ a|rupees }}</button>{% endfor %}</div>
+      <div class="row" style="gap:8px;margin-bottom:10px">{% for a in [250, 500, 1000, 2500, 5000, 10000] %}<button type="button" class="btn-ghost btn-sm" onclick="amt.value={{ a }}">{{ a|rupees }}</button>{% endfor %}</div>
       <input class="input" id="amt" name="amount" type="number" inputmode="numeric" min="10" value="500" required></div>
-      <button class="btn btn-lg btn-block">Give to the General Fund</button>
+      <button class="btn btn-lg btn-block">Continue to payment →</button>
       {% if gateway == 'demo' %}<p class="tiny" style="margin:0"><span class="badge b-warn">Demo payment mode · no real money</span></p>{% endif %}
-      <div id="donate-err" class="bad small"></div>
+      <div id="donate-err" class="bad small" role="alert" aria-live="polite"></div>
     </form>
     {% endif %}
   </div>
   <div class="card stack" style="--g:10px">
-    <div class="side-art" style="margin:0">{{ hands_heart() }}</div>
+    <img class="ex-card-art" src="/static/art/giving-landscape.svg" alt="" width="920" height="620">
     <h3 style="margin:0">How the General Fund works</h3>
     <ol class="small" style="margin:0;padding-left:20px;line-height:1.7;list-style:decimal">
       <li>Your money goes into one pool, recorded on the public ledger.</li>
@@ -43,16 +43,17 @@
 function post(url, data){ const f=document.createElement('form'); f.method='post'; f.action=url;
   for (const [k,v] of Object.entries(data)){ const i=document.createElement('input'); i.type='hidden'; i.name=k; i.value=v; f.appendChild(i);} document.body.appendChild(f); f.submit(); }
 document.getElementById('give-form').addEventListener('submit', async (ev)=>{
-  ev.preventDefault(); const err=document.getElementById('donate-err'); err.textContent='';
+  ev.preventDefault(); const err=document.getElementById('donate-err'); err.textContent='';const form=ev.target,button=form.querySelector('button[type="submit"],button:not([type])');if(form.dataset.busy==='1')return;form.dataset.busy='1';if(button)button.disabled=true;const release=()=>{form.dataset.busy='0';if(button)button.disabled=false};try{
   const r = await fetch('/give/order', {method:'POST', body:new FormData(ev.target)});
-  const o = await r.json(); if(!r.ok){ err.textContent=o.error||'Could not start payment'; return; }
+  const o = await r.json(); if(!r.ok){ err.textContent=o.error||'Could not start payment'; release();return; }
   if (o.gateway === 'demo') { location.href = '/donate/demo/' + encodeURIComponent(o.order_id); return; }
   const rzp = new Razorpay({ key:o.key_id, amount:o.amount_paise, currency:'INR', order_id:o.order_id,
     name:'TrustLedger', description:'General Fund', prefill:{name:o.donor_name, email:o.donor_email},
-    notes:{contribution_id:o.contribution_id}, theme:{color:'#B84A1A'}, handler:(resp)=>post('/donate/verify', resp) });
-  rzp.on('payment.failed', (resp)=>{ err.textContent='Payment failed: '+resp.error.description;
+    notes:{contribution_id:o.contribution_id}, modal:{ondismiss:release},theme:{color:'#8B482C'}, handler:(resp)=>post('/donate/verify', resp) });
+  rzp.on('payment.failed', (resp)=>{ release();err.textContent='Payment failed: '+resp.error.description;
     fetch('/donate/failed',{method:'POST', body:new URLSearchParams({order_id:o.order_id, reason:resp.error.description})}); });
   rzp.open();
+  }catch(e){release();err.textContent="Payment could not be started. Check your connection and try again."}
 });
 </script>
 {% endif %}

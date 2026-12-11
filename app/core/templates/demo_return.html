@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Confirming payment{% endblock %}
 {% block content %}
-<div class="card" style="max-width:460px;margin:40px auto;text-align:center"><div style="font-size:36px">🔐</div><h2>Checking the payment signature…</h2><p class="muted small">This takes a second. Your receipt opens next.</p></div>
+<div class="card" style="max-width:460px;margin:40px auto;text-align:center"><div class="ex-spinner" aria-hidden="true"></div><h2>Checking the payment signature…</h2><p class="muted small">The server is checking the signed payment response before opening your receipt.</p></div>
 <form id="ret" method="post" action="/donate/verify">
   {% for k, v in fields.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
   <noscript><button class="btn">Continue</button></noscript>
