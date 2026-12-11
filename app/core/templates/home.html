@@ -4,31 +4,22 @@
 <section class="card hero tl-hero" style="background:linear-gradient(160deg,#FCEBD9 0%,#FFF3E4 45%,#FFF8F0 100%);border:0;padding:clamp(24px,5vw,48px)">
 
   <div>
-  <span class="tl-kicker"><span></span> Giving with purpose · SDG 16</span>
+  <span class="tl-kicker"><span></span> GIVE · TRACK · TRUST</span>
   <h1 style="margin-top:14px;max-width:18ch">A Little Kindness Creates a <em>Bigger Tomorrow</em></h1>
   <p class="muted" style="font-size:18px;max-width:56ch">Support approved needs, track recorded contributions and see the evidence behind the difference you help create.</p>
   <div class="row hero-cta">
     {% if user and user.role == 'admin' %}<a class="btn btn-lg" href="/admin">Open today's tasks</a>
     {% elif user and user.role == 'coordinator' %}<a class="btn btn-lg" href="/coordinator">Post a need</a>
-    {% else %}<a class="btn btn-lg" href="/needs">Find a need to support</a><a class="btn-ghost btn-lg" href="/give">Give where it's needed most</a>{% endif %}
+    {% else %}<a class="btn btn-lg" href="/needs">Donate now</a><a class="btn-ghost btn-lg" href="/give">Give to the General Fund</a>{% endif %}
     <a class="btn-ghost btn-lg" href="#follow-my-rupee">Follow My Rupee →</a>
   </div>
   </div>
-  <svg class="tl-hero-art" viewBox="0 0 520 440" role="img" aria-label="A seedling growing along connected paths of giving">
-<circle cx="260" cy="214" r="174" fill="#e5c7a4"/><circle cx="260" cy="214" r="151" fill="#f6e7d3" stroke="#c49a70"/>
-<path d="M0 350Q130 290 260 355T520 350V440H0Z" fill="#c28c60"/><path d="M0 389Q130 330 260 390T520 380V440H0Z" fill="#9b6041"/>
-<ellipse cx="260" cy="320" rx="103" ry="26" fill="#795039"/>
-<path class="growth" d="M260 320Q244 260 266 207T260 113" fill="none" stroke="#59633c" stroke-width="8" stroke-linecap="round"/>
-<path class="leaf" d="M260 224Q170 226 162 154Q239 148 260 224Z" fill="#76804d"/><path class="leaf" d="M263 186Q275 108 352 112Q349 180 263 186Z" fill="#52613c"/><path class="leaf" d="M257 148Q205 124 219 70Q270 84 257 148Z" fill="#8b925c"/>
-<ellipse class="flow" cx="260" cy="216" rx="222" ry="113" fill="none" stroke="#a16a36" stroke-width="2"/>
-<g fill="#fff8eb" stroke="#b98b5f" stroke-width="2"><circle cx="65" cy="166" r="29"/><circle cx="452" cy="164" r="29"/><circle cx="419" cy="295" r="29"/></g>
-<path d="M53 166Q53 151 65 159Q77 151 77 166L65 179Z" fill="#a65c3c"/><path d="M441 164l8 8 15-17" fill="none" stroke="#59633c" stroke-width="4" stroke-linecap="round"/><path d="M407 295h24m-12-12v24" stroke="#a65c3c" stroke-width="4" stroke-linecap="round"/>
-</svg>
+  <div class="tl-hero-landscape"><img src="/static/art/giving-landscape.svg" alt="Illustration of a sapling, glowing path and village in golden hills" width="920" height="620" fetchpriority="high"><span class="tl-art-caption">Small acts. Lasting change.</span></div>
 </section>
 
 <section class="tl-promise" aria-label="Our accountability principles"><div><span class="tl-kicker">01 / Purpose</span><h3>Give with intention.</h3><p>Funds are tied to approved needs.</p></div><div><span class="tl-kicker">02 / Proof</span><h3>See the difference.</h3><p>Delivery evidence is reviewed before closure.</p></div><div><span class="tl-kicker">03 / Transparency</span><h3>Follow the record.</h3><p>Anyone can inspect the public ledger.</p></div></section>
 {{ slot('home') }}
-{% include "_rupee_journey.html" %}
+
 <section class="tl-journey">
 <div class="tl-section-intro"><div><span class="tl-kicker">The journey of a gift</span><h2>Kindness, made accountable.</h2></div><p>Five steps connect a real need to a verified outcome. No shortcuts, no invisible spending.</p></div>
 <div class="steps">
@@ -43,6 +34,9 @@
 <div class="tl-section-intro"><div><span class="tl-kicker">Make a difference</span><h2>Needs waiting for you</h2></div><a class="btn-plain" href="/needs">Explore all needs →</a></div>
 <div class="grid grid-3">{% for c in featured %}{{ need_card(c, labels) }}{% endfor %}</div>
 {% endif %}
+{% include "_rupee_journey.html" %}
+<section class="tl-impact-banner"><div><span class="tl-kicker">OUR IMPACT</span><h2>Communities that grow stronger.</h2><p>Explore the recorded contributions, spending and verified case outcomes behind the numbers.</p><a class="btn-ghost" href="/dashboard">Explore real impact →</a></div><img src="/static/art/giving-landscape.svg" alt="" width="920" height="620" loading="lazy"></section>
 <section class="tl-home-note card"><span class="tl-kicker">Open by design</span><h2>Trust is built on evidence.</h2><p>Explore approved needs, follow delivery records and independently check the public ledger.</p><div class="row"><a class="btn" href="/ledger?verify=1">Verify the ledger</a><a class="btn-ghost" href="/trust">Explore transparency</a></div></section>
+<section class="tl-contact-banner"><img src="/static/art/brand.svg" width="72" height="72" alt=""><div><h2>Stay connected.</h2><p>Have a question about giving, evidence or partnerships?</p></div><a class="btn" href="/contact">Get in touch →</a></section>
 {% endblock %}
 {% block scripts %}<script src="/static/rupee-journey.js" defer></script>{% endblock %}

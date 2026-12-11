@@ -12,6 +12,8 @@
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="/static/expo.css">
   <link rel="stylesheet" href="/static/design-2026.css">
+  <link rel="stylesheet" href="/static/exhibition.css">
+  <link rel="icon" type="image/svg+xml" href="/static/art/brand.svg">
 </head>
 {% set role = user.role if user else 'public' %}
 {% set links = nav_for(user.role if user else None) %}
@@ -31,7 +33,7 @@
   <a class="tl-skip" href="#main-content">Skip to content</a>
   <header class="topbar">
     <div class="wrap">
-      <a href="/" class="logo"><i></i>TrustLedger</a>
+      <a href="/" class="logo"><img src="/static/art/brand.svg" width="39" height="39" alt=""><span>Trust Ledger<small>GIVE · TRACK · TRUST</small></span></a>
       <nav class="nav" aria-label="Main">
         {% if here == '/' %}<a href="/#follow-my-rupee">Follow My Rupee</a>{% endif %}
         {% for n in links[:5] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ n.label }}</a>{% endfor %}
@@ -59,7 +61,7 @@
       <div class="tl-side-foot">Trust through evidence.<br><small>Every action leaves a trace.</small></div>
     </aside>
     {% endif %}
-    <main class="page" id="main-content" tabindex="-1">
+    <main class="page" data-route="{{ here }}" id="main-content" tabindex="-1">
     {% if flash %}<div class="flash {{ 'is-bad' if flash_bad }}" role="status"><span>{{ '!' if flash_bad else '✓' }}</span><span>{{ flash }}</span></div>{% endif %}
     {% block content %}{% endblock %}
   </main>
@@ -97,6 +99,7 @@
   </script>
   <script src="/static/life.js" defer></script>
   <script src="/static/expo.js" defer></script>
+  <script src="/static/exhibition.js" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
