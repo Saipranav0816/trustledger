@@ -1,12 +1,38 @@
 {% extends "base.html" %}{% block title %}Independent verification{% endblock %}
 {% block content %}
 <h1>Independent ledger verification</h1>
-<p class="muted">A Merkle root commits to a specific prefix of ledger hashes. Retain a published anchor outside TrustLedger to verify inclusion independently.</p>
-<div class="card"><h2>External anchor files</h2>
-{% if anchors %}<table class="audit"><thead><tr><th>Snapshot</th><th>Last sequence</th><th>Live prefix</th></tr></thead><tbody>
-{% for a in anchors %}<tr><td>{{ a.file }}</td><td>{{ a.last_seq }}</td><td>{{ 'Matches' if a.ok else 'Mismatch' }}</td></tr>{% endfor %}
-</tbody></table>{% else %}<p>No anchor files are present in this deployment. External anchoring is not established.</p>{% endif %}
-<p><a class="btn-ghost" href="/api/anchors">Anchor metadata JSON</a> <a class="btn-ghost" href="/api/anchors/local-preview">Local snapshot preview (not external)</a></p>
-<p>For an anchored sequence, download <code>/api/anchors/{filename}/proof/{seq}</code>. Obtain the original anchor separately, then run <code>python verify.py proof.json trusted-anchor.json</code>.</p>
-<p class="small muted">Hash inclusion verifies a recorded commitment, not delivery truth or the identity of its publisher.</p></div>
+<p class="muted">Check whether a ledger record hash belongs to a previously published snapshot. Your browser performs the SHA-256 calculation itself.</p>
+<div class="card">
+  <h2>Live inclusion verification</h2>
+  {% if anchors %}
+  <form id="merkle-form" class="stack">
+    <div><label class="label" for="merkle-anchor">Published snapshot</label>
+    <select id="merkle-anchor" class="input" required>{% for a in anchors if a.last_seq and a.last_seq > 0 %}<option value="{{ a.file }}" data-count="{{ a.last_seq }}">{{ a.file }} · {{ a.last_seq }} records</option>{% endfor %}</select></div>
+    <div><label class="label" for="merkle-seq">Ledger record number</label><input id="merkle-seq" class="input" type="number" min="1" step="1" required value="25"></div>
+    <details><summary>Use your own trusted anchor (optional)</summary><p class="small muted">Choose a JSON anchor retained separately from this website. Otherwise the browser downloads the published copy directly from GitHub.</p><input type="file" id="merkle-file" accept=".json,application/json" class="input"></details>
+    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn" id="merkle-run" type="submit" data-keep="1">Verify inclusion now</button><button type="button" class="btn-ghost" id="merkle-tamper" disabled>Simulate changed hash</button></div>
+  </form>
+  <p class="small muted">The simulation changes a copy of the proof in your browser only. No database writes occur.</p>
+  <div id="merkle-result" role="status" aria-live="polite" class="card" style="margin-top:16px;overflow-wrap:anywhere" hidden>
+    <h3 id="merkle-status"></h3><p id="merkle-message"></p>
+    <ol id="merkle-steps" style="padding-left:22px;list-style:decimal"></ol>
+    <details id="merkle-detail" hidden><summary>Technical evidence</summary>
+      <p class="small">Leaf hash: <code id="merkle-leaf"></code></p>
+      <p class="small">Calculated root: <code id="merkle-computed"></code></p>
+      <p class="small">Trusted root: <code id="merkle-root"></code></p>
+      <p class="small">Source: <span id="merkle-source"></span></p>
+      <div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn-ghost btn-sm" id="merkle-save-proof">Download proof JSON</button><button type="button" class="btn-ghost btn-sm" id="merkle-save-anchor">Download anchor JSON</button><a id="merkle-github" class="btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" hidden>Open GitHub anchor</a></div>
+    </details>
+  </div>
+  <noscript>JavaScript is required for browser verification. Use the standalone Python verifier below instead.</noscript>
+  {% else %}<p>No anchor files are present. Publish an anchor before verifying inclusion.</p>{% endif %}
+</div>
+<div class="card"><h2>Anchor snapshots</h2>
+{% if anchors %}<table class="audit"><thead><tr><th>Snapshot</th><th>Last sequence</th><th>Server prefix check</th></tr></thead><tbody>
+{% for a in anchors %}<tr><td style="overflow-wrap:anywhere">{{ a.file }}</td><td>{{ a.last_seq }}</td><td>{{ 'Matches' if a.ok else 'Mismatch' }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p>No anchor files are present in this deployment.</p>{% endif %}
+<p><a class="btn-ghost" href="/api/anchors">Anchor metadata JSON</a> <a class="btn-ghost" href="/api/anchors/local-preview">Local preview (not external)</a> <a class="btn-ghost" href="/ledger?verify=1">Full ledger integrity check</a></p>
+<p class="small muted">The server prefix check is separate from the browser inclusion check. Inclusion proves membership of a hash, not the truth of a delivery. A GitHub anchor is not an immutable blockchain.</p>
+<details><summary>Verify outside TrustLedger</summary><p>Download the proof and a separately trusted anchor, then run <code>python verify.py proof.json trusted-anchor.json</code> using <a href="https://github.com/Saipranav0816/trustledger/blob/expo-final/verify.py" target="_blank" rel="noopener noreferrer">the standalone verifier</a>. Retain the anchor or its Git commit independently; the website and repository may be controlled by the same operator.</p></details></div>
 {% endblock %}
+{% block scripts %}<script src="/static/merkle-verifier.js" defer></script>{% endblock %}
