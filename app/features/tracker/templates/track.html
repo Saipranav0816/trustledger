@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Rupee tracker {{ don.contribution_id }}{% endblock %}
 {% block content %}
 <div class="eyebrow">Rupee tracker · {{ don.contribution_id }}</div><h1 class="text-3xl font-black">Watch your {{ don.amount|rupees }} travel</h1>
-<p class="lead">For <a href="/case/{{ case.code }}">{{ case.code }} · {{ case.title }}</a>. The ₹ coin follows the road from the NGO to the shop to the village. Every stop is a step on the public, hash-chained ledger; grey stops have not happened yet.</p>
+<p class="lead">For <a href="/case/{{ case.code }}">{{ case.code }} · {{ case.title }}</a>. The token illustrates recorded milestones along an approximate route. It is not a GPS trace of the actual funds or goods. Pending stops are not established by the current records.</p>
 {% include "track_map.html" %}
 <p class="mt-3 flex gap-3"><a class="btn" href="/trail/{{ don.contribution_id }}">Full step-by-step trail</a><a class="btn-ghost" href="/ledger?verify=1">Verify the ledger</a></p>
 {% endblock %}

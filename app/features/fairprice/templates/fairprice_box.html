@@ -1,17 +1,21 @@
 <div class="hidden" id="fairprice-anchor"></div>
 <script>
-document.addEventListener('DOMContentLoaded', function(){
-  const box=document.createElement('div'); box.id='fairprice-box'; box.className='border border-black p-2 text-sm';
-  box.innerHTML='<b>Fair-price check</b> <span class="text-xs">(market prices {{ snap.as_of }}, works offline)</span><div id="fp-out" class="text-xs mt-1">Add food items with quantity and price to see the fair cost.</div>';
-  const after=document.getElementById('need-form-after-items'); (after||document.getElementById('fairprice-anchor')).appendChild(box);
-  let tm=null; document.getElementById('items').addEventListener('input', ()=>{ clearTimeout(tm); tm=setTimeout(run, 400); });
-  async function run(){
-    const items=[...document.querySelectorAll('#items > div')].map(r=>{const [n,q,c]=r.querySelectorAll('input'); return {name:n.value,qty:q.value,unit_cost:c.value};}).filter(i=>i.name);
-    const r=await fetch('/fairprice/estimate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items})}); if(!r.ok) return;
-    const d=await r.json(), out=document.getElementById('fp-out'); const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
-    let h=d.rows.map(x=> x.matched ? `${x.name}: fair ${inr(x.fair_unit)} each`+(x.over_pct!==null? ` · you entered ${inr(x.entered_unit)} (<b class="${x.over_pct>=d.tolerance_pct?'bad':'ok'}">${x.over_pct>0?'+':''}${x.over_pct}%</b>)`:'') : `${x.name}: no market price (not checked)`).join('<br>');
-    if(d.fair_matched) h+=`<div class="mt-1">Predicted fair cost of food items: <b>${inr(d.fair_matched)}</b>`+(d.over_pct!==null?` · entered ${inr(d.entered_matched)} · <b class="${d.over_pct>=d.tolerance_pct?'bad':'ok'}">${d.over_pct>=d.tolerance_pct?'⚠ '+d.over_pct+'% above market: an admin will be asked to check':'within fair range'}</b>`:'')+'</div>';
-    out.innerHTML=h||'Add food items to see the fair cost.';
-  }
+document.addEventListener('DOMContentLoaded',function(){
+ const items=document.getElementById('items');if(!items)return;
+ const box=document.createElement('section');box.id='fairprice-box';box.className='ex-price-panel';
+ const heading=document.createElement('h3');heading.textContent='Reference price comparison';
+ const date=document.createElement('p');date.className='small muted';date.textContent='Market snapshot: '+{{ snap.as_of|tojson }};
+ const out=document.createElement('div');out.id='fp-out';out.setAttribute('aria-live','polite');out.textContent='Add food items with quantity and price to compare.';
+ box.append(heading,date,out);(document.getElementById('need-form-after-items')||document.getElementById('fairprice-anchor')).appendChild(box);
+ let timer=null,requestNumber=0;const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+ function line(label,value,cls=''){const row=document.createElement('div');row.className='ex-price-row';const name=document.createElement('b');name.textContent=label;const detail=document.createElement('span');detail.className=cls;detail.textContent=value;row.append(name,detail);out.append(row)}
+ items.addEventListener('input',()=>{clearTimeout(timer);requestNumber++;timer=setTimeout(run,400)});
+ async function run(){const current=++requestNumber;const rows=[...items.querySelectorAll(':scope > div')].map(r=>{const[n,q,c]=r.querySelectorAll('input');return{name:n.value,qty:q.value,unit_cost:c.value}}).filter(i=>i.name);
+ if(!rows.length){out.textContent='Add food items to see the fair cost.';return}
+ out.textContent='Comparing reference prices…';
+ try{const r=await fetch('/fairprice/estimate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:rows})});if(!r.ok)throw Error('Unavailable');const d=await r.json();if(current!==requestNumber)return;out.replaceChildren();
+ for(const x of d.rows){line(x.name,x.matched?'Reference '+inr(x.fair_unit)+' each'+(x.over_pct!==null?' · entered '+inr(x.entered_unit)+' ('+(x.over_pct>0?'+':'')+x.over_pct+'%)':''):'No market price — not checked',x.matched&&x.over_pct!==null&&x.over_pct>=d.tolerance_pct?'bad':'');}
+ if(d.fair_matched)line('Estimated fair cost of matched items',inr(d.fair_matched)+(d.over_pct!==null?' · entered '+inr(d.entered_matched)+' · '+(d.over_pct>=d.tolerance_pct?'Above reference threshold — review required':'Within reference range'):''),d.over_pct!==null&&d.over_pct>=d.tolerance_pct?'bad':'');
+ }catch(e){if(current===requestNumber)out.textContent='Reference price comparison unavailable. No check is assumed.'}}
 });
 </script>

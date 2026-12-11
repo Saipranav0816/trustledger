@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Live Wall · TrustLedger</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/static/tailwind.css"><link rel="stylesheet" href="/static/theme.css"><link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/tailwind.css"><link rel="icon" href="/static/art/brand.svg"><link rel="stylesheet" href="/static/theme.css"><link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
 <style>
- body{height:100vh;overflow:hidden}
+ body{height:100vh;overflow:hidden;background:#241811;color:#fff3e1}.wall .card{background:#3c2920;border:1px solid #79563d;border-radius:18px;color:#fff3e1}.wall .accent{color:#f1c78b}.wall .logo{display:flex;gap:9px;align-items:center;font:600 28px Georgia,serif}.wall-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}.wall-tools button,.wall-tools a{background:#483126;color:#fff3e1;border:1px solid #8e6b4b;border-radius:20px;padding:8px 12px}.wall #feed{overflow:auto;min-height:0}.wall #wall-status{color:#e5c397}.wall .hash{overflow-wrap:anywhere;white-space:normal}.wall .money{font-variant-numeric:tabular-nums}@media(prefers-reduced-motion:reduce){.ring,.pop{animation:none!important}}
  #map{height:100%;border-radius:20px;overflow:hidden;background:#2A2019}
  #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.8) sepia(.35) saturate(.8)}
  @keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(3.2);opacity:0}}
@@ -15,7 +15,7 @@
 <body class="wall">
 <div class="tl-wall-grid" style="height:100vh;display:grid;grid-template-columns:minmax(260px,22%) 1fr minmax(320px,28%);gap:24px;padding:24px">
   <div class="stack" style="display:flex;flex-direction:column;gap:16px;min-height:0">
-    <div class="logo" style="color:var(--cream)"><i></i>TrustLedger</div>
+    <div class="logo"><img src="/static/art/brand.svg" alt="" width="42" height="42">Trust Ledger</div><div class="wall-tools"><a href="/">Home</a><button id="wall-fullscreen" type="button">Full screen</button><span id="wall-status" role="status">Connecting to live records…</span></div>
     <div class="accent" style="font:700 22px/1.25 var(--font-head)">Scan · give {{ amount|rupees }} · watch it appear</div>
     <div style="background:#fff;border-radius:20px;padding:14px"><img src="data:image/png;base64,{{ qr }}" style="width:100%;display:block" alt="QR code to give"></div>
     <div class="hash" style="align-self:flex-start">{{ url }}</div>
@@ -28,8 +28,8 @@
   <div style="min-height:0"><div id="map"></div></div>
   <div style="display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden">
     <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">
-      <div class="card" style="padding:12px"><div class="tiny">Gifts · 24 h</div><div id="cnt" class="money accent" style="font-size:36px">0</div></div>
-      <div class="card" style="padding:12px"><div class="tiny">Given · 24 h (incl. General Fund)</div><div id="sum" class="money accent" style="font-size:26px;line-height:43px">₹0</div></div>
+      <div class="card" style="padding:12px"><div class="tiny">Gifts · 24 h</div><div id="cnt" class="money accent" style="font-size:36px">—</div></div>
+      <div class="card" style="padding:12px"><div class="tiny">Given · 24 h (incl. General Fund)</div><div id="sum" class="money accent" style="font-size:26px;line-height:43px">—</div></div>
       <div class="card" style="padding:12px"><div class="tiny">Ledger</div><div id="led" class="money accent" style="font-size:36px">0</div></div>
     </div>
     <div class="tiny">Latest gifts · each with its ledger hash</div>
@@ -40,22 +40,23 @@
 <script>
 const map=L.map('map',{zoomControl:false}).setView([13.0,77.6],8);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
-const inr=n=>'₹'+Number(n).toLocaleString('en-IN'); const seen=new Set(); let first=true;
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN'); const seen=new Set(); let first=true;let busy=false;const wallStatus=document.getElementById('wall-status');document.getElementById('wall-fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){wallStatus.textContent='Fullscreen unavailable'}});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function card(d,fresh){ const el=document.createElement('div'); el.className='card'+(fresh?' pop':'');
   el.innerHTML=`<div class="row" style="justify-content:space-between"><b style="font:700 28px var(--font-head)">${esc(d.name)}</b><b class="money accent" style="font-size:28px">${inr(d.amount)}</b></div>
   <div class="small" style="opacity:.85">${esc(d.case_code)} · ${esc(d.case_title)} · ${esc(d.village)}</div>
   <div style="margin-top:6px"><span class="hash">ledger #${d.seq} · ${esc(d.hash.slice(0,24))}…</span></div>`; return el; }
 function pin(d,fresh){ L.circleMarker([d.lat,d.lng],{radius:9,color:'#1E1712',weight:2,fillColor:'#F4A23A',fillOpacity:1}).addTo(map).bindTooltip(esc(d.village));
-  if(fresh){ const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:'<div class="ring"></div>',iconSize:[22,22]})}).addTo(map);
+  if(fresh&&!matchMedia('(prefers-reduced-motion: reduce)').matches){ const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',html:'<div class="ring"></div>',iconSize:[22,22]})}).addTo(map);
     setTimeout(()=>map.removeLayer(m),4500); map.flyTo([d.lat,d.lng],9,{duration:1.2}); } }
-async function tick(){
-  try{ const r=await fetch('/wall/feed',{cache:'no-store'}); const j=await r.json(); const f=document.getElementById('feed');
+async function tick(){if(busy)return;busy=true;
+  try{ const r=await fetch('/wall/feed',{cache:'no-store'});if(!r.ok)throw Error('Feed unavailable'); const j=await r.json(); const f=document.getElementById('feed');
     j.items.slice().reverse().forEach(d=>{ if(seen.has(d.cid)) return; seen.add(d.cid); const fresh=!first;
       f.prepend(card(d,fresh)); pin(d,fresh); while(f.children.length>6) f.lastChild.remove(); });
     first=false; cnt.textContent=j.count_24h; sum.textContent=inr(j.sum_24h); led.textContent=j.ledger_size;
     if(j.need){ need.textContent=j.need.code+' · '+j.need.title; bar.style.width=Math.min(100,100*j.need.raised/j.need.cap)+'%'; needtxt.textContent=inr(j.need.raised)+' of '+inr(j.need.cap)+' raised'; }
-  }catch(e){}
+    else{need.textContent='No open needs in feed';bar.style.width='0';needtxt.textContent=''}wallStatus.textContent='Updated '+new Date().toLocaleTimeString('en-IN');
+  }catch(e){wallStatus.textContent='Feed unavailable · last displayed records retained'}finally{busy=false}
 }
 tick(); setInterval(tick,2000);
 </script>
