@@ -117,3 +117,17 @@ footer.site::before{content:"";position:absolute;left:0;right:0;top:0;height:14p
 
 /* review fixes: codes never wrap */
 .hash,td.hash{white-space:nowrap}
+
+/* Exhibition overrides loaded after the shared theme. */
+body{background-image:none}body::before,body::after{display:none}
+.topbar{position:sticky}.tabbar{position:fixed}
+.tl-skip{position:absolute;left:12px;top:-100px;z-index:100;background:#fffaf1;padding:12px}.tl-skip:focus{top:8px}
+.hero.tl-hero h1{color:var(--ink);background:none}
+footer.site{background:#38251d;color:#f3e2cc}footer.site::before{display:none}
+.ph{background:#f0dfca;border-color:var(--line)}.ph::after{animation:none;opacity:.12}
+.logo i,.need-card::before,.progress>span::after{animation:none}.btn::after{display:none}
+.hash,td.hash{white-space:normal;overflow-wrap:anywhere}
+.tl-home-note{margin-top:32px;padding:clamp(24px,5vw,56px)}
+body.tl-workspace{background-image:none}
+@media(min-width:900px){body.tl-workspace{background-color:#3c2920}}
+@media(prefers-reduced-motion:reduce){.tl-hero-art *{animation:none!important}}
