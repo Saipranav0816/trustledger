@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Emergency response{% endblock %}{% block content %}
+<h1>Emergency Response Centre</h1><p class="muted">Simulated TrustLedger desk. Official records are fictional; review does not establish real disaster authenticity. No bank transfer takes place. General Fund available: {{ balance|rupees }}.</p>
+{% if not enabled %}<div class="card">Simulation disabled. Requires DEMO_TOOLS and PAYMENT_MODE=demo.</div>{% else %}
+<div class="card"><h2>Report an emergency</h2><form method="post" enctype="multipart/form-data" class="stack">
+<label>Approved relief case <select required name="case_code">{% for c in cases %}<option value="{{ c.code }}">{{ c.code }} · {{ c.title }} · {{ c.left|rupees }} gap</option>{% endfor %}</select></label>
+<label>Simulated official reference <select name="reference">{% for k,r in records.items() %}<option value="{{ k }}">{{ k }} · {{ r.type }} · {{ r.district }} · {{ r.severity }}</option>{% endfor %}</select></label>
+<label>Disaster type <input name="disaster" required placeholder="Flood"></label><label>District (match record) <input name="district" required placeholder="Demo district North"></label>
+<label>Affected families <input name="families" type="number" min="1" required></label><label>Requested rupees <input name="amount" type="number" min="1" required></label>
+<label>Ground assessment <textarea name="description" minlength="10" maxlength="1000" required></textarea></label><label>Photo evidence <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required></label>
+<button class="btn">Submit for independent review</button></form></div>
+{% endif %}
+<h2>Emergency queue</h2><div class="stack">{% for e in alerts %}<div class="card stack">
+<b>{{ e.case_code }} · {{ e.disaster }} · {{ e.state }}</b><p>{{ e.district }} · {{ e.families }} families · {{ e.requested|rupees }} requested</p><div class="small">SIMULATED record {{ e.reference }} · Image SHA-256 {{ e.image_hash }}</div><p>{{ e.description }}</p>
+<a href="/admin/emergency/{{ e.case_code }}/image" target="_blank" rel="noopener">Review private photo</a>
+{% if e.review_note %}<p>Review: {{ e.review_note }}</p>{% endif %}
+{% if enabled and e.created_by != user.id and e.state=='PENDING' %}<form method="post" action="/admin/emergency/{{ e.case_code }}/review" class="stack"><label>Evidence review note <textarea required minlength="10" maxlength="1000" name="note"></textarea></label><div class="row"><button name="decision" value="approve" class="btn">Verify simulation</button><button name="decision" value="reject" class="btn-ghost">Reject</button></div></form>{% endif %}
+{% if enabled and e.created_by != user.id and e.state=='VERIFIED_SIMULATION' %}<form method="post" action="/admin/emergency/{{ e.case_code }}/release"><button class="btn">Authorize eligible General Fund allocation</button></form>{% endif %}
+{% if e.released is defined %}<p>Allocated: {{ e.released|rupees }} · <a href="/case/{{ e.case_code }}">Continue normal delivery workflow</a></p>{% endif %}
+{% if e.state=='RECONCILE_REQUIRED' or e.state=='RELEASING' %}<p>Do not retry. Review financial records and ledger first.</p>{% endif %}
+</div>{% else %}<p>No emergency alerts.</p>{% endfor %}</div>{% endblock %}
