@@ -23,10 +23,13 @@
     <div><h2 id="tl-real-journey-title">Follow this contribution</h2><p class="small muted">Each stage is determined from recorded events for this case. Some milestones belong to the need as a whole, not exclusively to your contribution.</p></div>
     <span class="tl-real-status {{ 'is-complete' if review_done else 'is-pending' }}">{{ 'Case closed after review' if review_done else 'Outcome not yet closed' }}</span>
   </div>
-  <div class="tl-real-flow" role="list" aria-label="Recorded stages and pending milestones">
+  <div class="ex-real-cinema" data-real-cinema>
+<div class="ex-real-art"><svg viewBox="0 0 600 360" aria-hidden="true">{% for i in range(8) %}<use data-real-shot="{{ i }}" class="ex-real-shot{{ ' active' if i==0 else '' }}" href="/static/art/journey-scenes.svg#scene-{{ i }}" width="600" height="360"/>{% endfor %}</svg><span class="ex-real-token" data-real-token aria-hidden="true">₹</span></div>
+<div class="ex-real-copy" aria-live="polite"><span class="eyebrow" data-real-index>01 / 08 · Actual record</span><h3 data-real-title>{{ stages[0][0] }}</h3><p data-real-caption>{{ stages[0][1] }}</p><p data-real-state class="ex-real-state">{{ 'Recorded' if stages[0][2] else 'Pending / not established' }}</p><p class="small muted">Select a stage to inspect its recorded status. The artwork is illustrative, not delivery evidence.</p><div class="row"><button type="button" class="btn-ghost" data-real-prev>← Previous</button><button type="button" class="btn" data-real-next>Next stage →</button></div></div></div>
+<div class="tl-real-flow" role="list" aria-label="Recorded stages and pending milestones">
   {% for name,description,done in stages %}
     <div role="listitem" class="tl-real-step {{ 'complete' if done else 'pending' }}" data-actual-stage="{{ loop.index }}" data-status="{{ 'recorded' if done else 'pending' }}">
-      <div class="tl-real-marker" aria-hidden="true">{{ '✓' if done else loop.index }}</div>
+      <button class="tl-real-marker" type="button" data-real-select="{{ loop.index0 }}" aria-label="Inspect {{ name }}" {% if loop.first %}aria-current="step"{% endif %}>{{ '✓' if done else loop.index }}</button>
       <div><span class="tl-real-stage-title">{{ name }}</span><span class="tl-real-stage-caption">{{ description }}</span>
       <span class="tl-real-stage-state">{{ 'Recorded' if done else 'Pending / not established' }}</span></div>
     </div>
