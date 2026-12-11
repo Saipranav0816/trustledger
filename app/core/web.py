@@ -152,7 +152,8 @@ def render(request, name: str, ctx: dict | None = None, status_code: int = 200):
         and settings.auto_seed
         and settings.payment_mode == "demo"
     )
-    ctx.setdefault("demo_enabled", demo_enabled or demo_login)
+    ctx.setdefault("demo_enabled", demo_enabled)
+    ctx.setdefault("demo_login_enabled", demo_login)
     ctx["request"] = request
     ctx["slot"] = lambda slot_name, **kw: _slot(request, slot_name, **kw)
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
