@@ -1,8 +1,8 @@
-<div class="card mt-6 max-w-xl">
+<div class="card mt-6 max-w-xl ex-thanks-card">
   <div class="label mb-1">Optional · thank-you from the family</div>
   {% if t %}<p>Saved: “{{ t.message }}”</p>{% else %}
   <form method="post" action="/deliver/{{ case.code }}/thanks" class="space-y-2">
-    <textarea class="input" name="message" rows="2" maxlength="300" placeholder="In their words, e.g. 'Thank you, my children can go to school now'" required></textarea>
+    <textarea class="input" name="message" aria-label="Family thank-you message" rows="3" maxlength="300" placeholder="In their words, e.g. 'Thank you, my children can go to school now'" required></textarea>
     <label class="flex gap-2 text-sm"><input type="checkbox" name="consent" value="1"> The family agreed to share this message with the donors</label>
     <button class="btn">Save thank-you</button>
   </form>{% endif %}
