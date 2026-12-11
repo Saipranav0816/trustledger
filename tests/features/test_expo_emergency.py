@@ -22,3 +22,25 @@ def test_emergency_dual_control(approved_case):
     with pytest.raises(ValueError): release(a,code)
     with pytest.raises(ValueError): release(b,code) # empty pool
     assert db.emergencies.find_one({"_id":code})["state"]=="VERIFIED_SIMULATION"
+
+
+@pytest.mark.features("emergency")
+def test_emergency_presentation_page(as_role, approved_case, monkeypatch):
+    monkeypatch.setattr(get_settings(), "payment_mode", "demo")
+    c=as_role("admin")
+    r=c.get("/admin/emergency")
+    assert r.status_code==200
+    assert "Relief protocol" in r.text and "General Fund available" in r.text
+    assert "Simulation only." in r.text and 'id="ed-reference"' in r.text
+    assert c.get("/static/emergency-desk.css").status_code==200
+    assert c.get("/static/emergency-desk.js").status_code==200
+    code=approved_case["code"]
+    r=c.post("/admin/emergency",data={"case_code":code,"reference":"SIM-FLOOD-001","disaster":"Flood","district":"Demo district North","families":12,"amount":500,"description":"Synthetic relief assessment"},files={"photo":("relief.jpg",jpeg_with_gps(12.9,77.5),"image/jpeg")},follow_redirects=False)
+    assert r.status_code==303
+    r=c.get("/admin/emergency")
+    assert "Waiting for a different administrator" in r.text
+    assert "Verify simulation</button>" not in r.text
+    c=as_role("admin2")
+    assert "Verify simulation</button>" in c.get("/admin/emergency").text
+    c=as_role("donor")
+    assert c.get("/admin/emergency").status_code==403
