@@ -3,11 +3,11 @@
 {% block content %}
 <a class="btn-plain" href="/needs" style="margin-left:-14px">← All needs</a>
 <div class="row" style="margin-top:8px"><span class="hash">{{ case.code }}</span>{{ state_pill(case.state, labels) }}{% if case.cap %}<span class="badge b-ok">Approved · cap {{ case.cap|rupees }}</span>{% endif %}</div>
-<h1 style="margin-top:10px">{{ case.title }}</h1>
-{% if case.description %}<p class="muted" style="font-size:17px;max-width:65ch">{{ case.description }}</p>{% endif %}
+<div class="ex-case-hero"><div><span class="eyebrow">A documented need</span><h1 style="margin-top:10px">{{ case.title }}</h1>
+{% if case.description %}<p class="muted" style="font-size:17px;max-width:65ch">{{ case.description }}</p>{% endif %}</div><img src="/static/art/giving-landscape.svg" alt="" width="920" height="620"></div>
 {% set NEXT = {'PENDING':'Waiting for an admin to check and approve this need.',
   'APPROVED':'Open for donations. Be the first to give.', 'FUNDING':'Open for donations. Every rupee is locked to this need.',
-  'ALLOCATED':'Fully or partly funded. The items are bought; delivery and proof come next.',
+  'ALLOCATED':'Funds allocated. Procurement, delivery and proof must be checked separately.',
   'PROOF_SUBMITTED':'Delivered. An admin is checking the bill, photo and the family\'s confirmation.',
   'CLOSED':'Delivered and verified. Every rupee is accounted for below.', 'REJECTED':'This need was not approved.'} %}
 <div class="next-step"><span style="font-size:20px">{{ '✅' if case.state == 'CLOSED' else '👉' }}</span><div><b>Where it stands:</b> {{ NEXT.get(case.state, '') }}</div></div>
@@ -19,7 +19,7 @@
       <div class="small muted">{% set staff = user and user.role in ('admin','coordinator') %}Phone {{ case.beneficiary.phone|mask_phone }} · location {{ ('%.5f' if staff else '%.2f')|format(case.lat) }}, {{ ('%.5f' if staff else '%.2f')|format(case.lng) }}{% if not staff %} (rounded to ~1 km for privacy){% endif %}<br>Posted by {{ case.created_by_name }} · {{ case.created_at|ist }}</div>
     </div>
     <div class="card">
-      <div class="eyebrow">What the money buys</div>
+      <div class="eyebrow">Cost breakdown</div><h2 class="ex-subtitle">What your contribution supports</h2>
       <div style="margin-top:8px">
       {% for i in case['items'] %}<div class="row" style="justify-content:space-between;padding:10px 0;border-top:{{ '0' if loop.first else '1px solid var(--line)' }}"><span><b>{{ i.name }}</b> <span class="muted small">· {{ i.qty }} × {{ i.unit_cost|rupees }}</span></span><b>{{ (i.qty * i.unit_cost)|rupees }}</b></div>{% endfor %}
       <div class="row" style="justify-content:space-between;padding:12px 0 0;border-top:2px solid var(--line)"><span class="muted">Estimate</span><span class="money" style="font-size:20px">{{ case.estimate|rupees }}</span></div>
@@ -27,7 +27,7 @@
     </div>
     {% if purchases or photos or otps %}
     <div class="card">
-      <div class="eyebrow">Proof: where the money went</div>
+      <div class="eyebrow">Evidence archive</div><h2 class="ex-subtitle">Where the money went</h2>
       <div class="stack" style="margin-top:10px">
         {% for p in purchases %}<div class="row" style="justify-content:space-between"><div>🧾 <b>Bill {{ p.invoice_no }}</b> <span class="muted small">· {{ p.vendor }} · {{ p.amount|rupees }}</span></div><a class="hash" href="/uploads/{{ p.invoice_public }}" title="File fingerprint (SHA-256)">{{ p.invoice_sha256[:16] }}…</a></div>{% endfor %}
         {% for ph in photos %}<div class="row" style="justify-content:space-between"><div>📷 <b>Delivery photo</b> <span class="muted small">· {{ ph.at|ist }} · GPS from {{ ph.gps_source }}</span></div><a class="hash" href="/uploads/{{ ph.public_file }}">{{ ph.sha256[:16] }}…</a></div>{% endfor %}
@@ -48,7 +48,7 @@
   <aside class="stack" id="case-side">
     {% if open %}
     <div class="card" id="donate" style="border:2px solid var(--primary-soft)">
-      <div class="eyebrow">Step 3 · Give to this need</div>
+      <div class="eyebrow">Make a contribution</div><div class="ex-checkout-steps" aria-label="Contribution steps"><span class="active">1 · Amount</span><span>2 · Payment</span><span>3 · Receipt</span></div>
       {% if case.cap %}<div class="money" style="font-size:30px;margin-top:6px">{{ case.raised|rupees }} <span class="muted" style="font-size:17px;font-weight:500">raised of {{ case.cap|rupees }}</span></div>
       {% set pct = (100 * case.raised / case.cap)|round|int %}<div class="progress" style="margin:10px 0 6px"><span style="width:{{ [pct,100]|min }}%"></span></div>{% endif %}
       {% if remaining > 0 %}<div class="small muted" style="margin-bottom:14px">{{ donors }} donation{{ 's' if donors != 1 }} so far · <b style="color:var(--ink)">{{ remaining|rupees }}</b> still needed</div>{% endif %}
@@ -67,12 +67,12 @@
           <div><label class="label" for="amt">Your gift (₹)</label>
           <div class="row" style="gap:8px;margin-bottom:10px">{% for a in [500, 1000, 2000] if a < remaining %}<button type="button" class="btn-ghost btn-sm" onclick="amt.value={{ a }}">{{ a|rupees }}</button>{% endfor %}
             <button type="button" class="btn-ghost btn-sm" onclick="amt.value={{ remaining }}">All {{ remaining|rupees }}</button></div>
-          <input class="input" id="amt" name="amount" type="number" inputmode="numeric" min="10" value="{{ [500, remaining]|min }}" required></div>
-          <button class="btn btn-lg btn-block">Give now</button>
+          <input class="input" id="amt" name="amount" type="number" inputmode="numeric" min="10" max="{{ remaining }}" value="{{ [500, remaining]|min }}" required></div>
+          <button class="btn btn-lg btn-block">Continue to payment →</button>
           <p class="tiny muted" style="margin:0">🔒 Locked to {{ case.code }} only. You get a receipt with a QR to follow every rupee.</p>
           {% if gateway == 'demo' %}<p class="tiny" style="margin:0"><span class="badge b-warn">Demo payment mode · no real money</span></p>{% endif %}
-          <div id="donate-err" class="bad small"></div>
-          {% if gateway == 'razorpay' %}<p class="tiny muted">Test card 4384 7968 2770 3274 (Visa) or 5312 6865 5677 9641 (Mastercard), any future date, any CVV, then press Success. No real money moves.</p>{% endif %}
+          <div id="donate-err" class="bad small" role="alert" aria-live="polite"></div>
+          {% if gateway == 'razorpay' %}<p class="tiny muted">Payment is handled by the configured Razorpay checkout. Check the gateway mode before completing a payment.</p>{% endif %}
         </form>
       {% endif %}
     </div>
@@ -90,18 +90,19 @@
 function post(url, data){ const f=document.createElement('form'); f.method='post'; f.action=url;
   for (const [k,v] of Object.entries(data)){ const i=document.createElement('input'); i.type='hidden'; i.name=k; i.value=v; f.appendChild(i);} document.body.appendChild(f); f.submit(); }
 document.getElementById('donate-form').addEventListener('submit', async (ev)=>{
-  ev.preventDefault(); const err=document.getElementById('donate-err'); err.textContent='';
+  ev.preventDefault(); const err=document.getElementById('donate-err'); err.textContent='';const form=ev.target,button=form.querySelector('button[type="submit"],button:not([type])');if(form.dataset.busy==='1')return;form.dataset.busy='1';if(button)button.disabled=true;const release=()=>{form.dataset.busy='0';if(button)button.disabled=false};try{
   const r = await fetch('/donate/{{ case.code }}/order', {method:'POST', body:new FormData(ev.target)});
-  const o = await r.json(); if(!r.ok){ err.textContent=o.error||'Could not start payment'; return; }
+  const o = await r.json(); if(!r.ok){ err.textContent=o.error||'Could not start payment'; release();return; }
   if (o.gateway === 'demo') { location.href = '/donate/demo/' + encodeURIComponent(o.order_id); return; }
   const rzp = new Razorpay({ key:o.key_id, amount:o.amount_paise, currency:'INR', order_id:o.order_id,
     name:'TrustLedger', description:o.case_code+' · '+o.case_title,
     prefill:{name:o.donor_name, email:o.donor_email}, notes:{contribution_id:o.contribution_id},
-    theme:{color:'#B84A1A'},
+    modal:{ondismiss:release},theme:{color:'#8B482C'},
     handler:(resp)=>post('/donate/verify', resp) });
-  rzp.on('payment.failed', (resp)=>{ err.textContent='Payment failed: '+resp.error.description;
+  rzp.on('payment.failed', (resp)=>{ release();err.textContent='Payment failed: '+resp.error.description;
     fetch('/donate/failed',{method:'POST', body:new URLSearchParams({order_id:o.order_id, reason:resp.error.description})}); });
   rzp.open();
+  }catch(e){release();err.textContent="Payment could not be started. Check your connection and try again."}
 });
 </script>
 {% endif %}

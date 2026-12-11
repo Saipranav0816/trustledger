@@ -2,7 +2,7 @@
 {% block title %}Post a need{% endblock %}
 {% block content %}
 {% call header("Post a need", "Say or type what a family needs. An admin approves it, then donors can fund it. You can track every need you posted on the right.", "Field coordinator · Step 1") %}{% endcall %}
-{% if deliver %}
+<section class="ex-metrics" aria-label="Recorded overview"><div class="stat"><span class="k">My needs</span><strong class="v">{{ mine|length }}</strong><span class="small muted">Submitted by your account</span></div><div class="stat"><span class="k">Ready for evidence</span><strong class="v">{{ deliver|length }}</strong><span class="small muted">Delivery work queue</span></div><div class="stat"><span class="k">Closed needs</span><strong class="v">{{ mine|selectattr('state','equalto','CLOSED')|list|length }}</strong><span class="small muted">Reviewed and closed</span></div></section><div class="ex-ops-intro"><div><span class="eyebrow">Field operations</span><h2>From community need to proof.</h2><p>Capture the requirement, submit for approval and return to collect evidence when ready.</p></div><img src="/static/art/brand.svg" alt="" width="82" height="82"></div>{% if deliver %}
 <div class="card" style="margin-bottom:24px;border:2px solid var(--primary-soft)">
   <div class="row" style="justify-content:space-between"><div><div class="eyebrow">Step 4 · Ready to deliver</div><h3 style="margin:4px 0 0">{{ deliver|length }} need{{ 's' if deliver|length != 1 }} bought and waiting for delivery proof</h3></div></div>
   <div class="stack" style="margin-top:12px">
@@ -13,7 +13,7 @@
 </div>
 {% endif %}
 <div class="grid" id="coord-grid" style="gap:24px;align-items:start">
-<form method="post" action="/needs/new" class="card space-y-3" id="need-form">
+<form method="post" action="/needs/new" class="card space-y-3 ex-field-form" id="need-form"><h2>Create a need</h2><p class="small muted">01 · Requirement &nbsp; / &nbsp; 02 · Beneficiary &nbsp; / &nbsp; 03 · Items & location</p>
   {% if error %}<p class="bad font-semibold">{{ error }}</p>{% endif %}
   {{ slot('need_form', user=user) }}
   <div><div class="label">What is needed</div><input class="input" name="title" aria-label="What is needed" required minlength="4" value="{{ form.title }}" placeholder="School kit for 2 children"></div>
@@ -41,7 +41,7 @@
   <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
     <div><div class="label">Latitude</div><input class="input" name="lat" id="lat" required value="{{ form.lat }}"></div>
     <div><div class="label">Longitude</div><input class="input" name="lng" id="lng" required value="{{ form.lng }}"></div>
-    <button type="button" class="btn-ghost col-span-2 sm:col-span-1" onclick="locate()">📍 Use my location</button>
+    <button type="button" class="btn-ghost col-span-2 sm:col-span-1" onclick="locate()">Use device location</button>
   </div>
   <button class="btn btn-lg btn-block">Post need for approval</button>
 </form>

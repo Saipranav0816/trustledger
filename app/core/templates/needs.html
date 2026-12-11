@@ -1,16 +1,19 @@
 {% extends "base.html" %}{% from "_state.html" import state_pill, need_card, header %}{% from "_art.html" import empty_basket %}
 {% block title %}Needs{% endblock %}
 {% block content %}
-{% call header("Needs you can support", "Each need was posted by a field coordinator and approved by an admin. Your money is locked to the one you choose.", "Step 3 · Donate") %}<a class="btn-ghost" href="/give">💛 Can't choose? Give where it's needed most</a>{% endcall %}
-<div class="grid grid-3">
+{% call header("Needs you can support", "Each need was posted by a field coordinator and approved by an admin. Your money is locked to the one you choose.", "Step 3 · Donate") %}<a class="btn-ghost" href="/give">Can't choose? Give where it's needed most</a>{% endcall %}
+<div class="tl-cause-filter" data-cause-filter><label for="cause-search">Find a need</label><input class="input" id="cause-search" type="search" placeholder="Search title or village" autocomplete="off"><div class="tl-filter-tabs" aria-label="Filter causes">{% for k,l in [("all","All"),("education","Education"),("health","Healthcare"),("water","Water"),("food","Food"),("livelihood","Livelihoods"),("other","Other")] %}<button type="button" class="btn-ghost btn-sm" data-category-filter="{{ k }}" aria-pressed="{{ "true" if loop.first else "false" }}">{{ l }}</button>{% endfor %}</div><p id="cause-count" class="small muted" role="status"></p></div><div class="grid grid-3" id="cause-grid">
   {% for c in open_cases %}{{ need_card(c, labels) }}
   {% else %}<div class="card" style="grid-column:1/-1;text-align:center"><div class="empty-art">{{ empty_basket() }}</div><h3>No open needs right now</h3><p class="muted">New needs appear here as soon as an admin approves them.</p><a class="btn-ghost" href="/dashboard">See what was already delivered</a></div>{% endfor %}
 </div>
 {% if done %}
 <div class="section-title"><h2>Funded, in delivery or closed</h2></div>
-<table class="audit">
+<div class="tl-needs-archive-table"><table class="audit">
   <tr><th>Code</th><th>Need</th><th>Raised</th><th>Spent</th><th>State</th></tr>
   {% for c in done %}<tr><td><a class="hash" href="/case/{{ c.code }}">{{ c.code }}</a></td><td><a href="/case/{{ c.code }}" style="color:inherit;text-decoration:none;font-weight:600">{{ c.title }}</a><div class="small muted">{{ c.beneficiary.village }}</div></td><td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td><td>{{ state_pill(c.state, labels) }}</td></tr>{% endfor %}
-</table>
+</table></div>
+<div class="tl-needs-archive-grid">{% for c in done %}
+<a class="tl-needs-history-card" href="/case/{{ c.code }}"><div class="row" style="justify-content:space-between;gap:10px"><span class="hash">{{ c.code }}</span>{{ state_pill(c.state, labels) }}</div><strong>{{ c.title }}</strong><span class="small muted">{{ c.beneficiary.village }}</span><div class="tl-needs-history-amounts"><span><small>Raised</small><b>{{ c.raised|rupees }}</b></span><span><small>Spent</small><b>{{ c.spent|rupees }}</b></span></div><span class="tl-needs-history-action">View evidence and history →</span></a>
+{% endfor %}</div>
 {% endif %}
 {% endblock %}

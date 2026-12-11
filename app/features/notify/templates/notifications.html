@@ -1,10 +1,10 @@
 {% extends "base.html" %}{% block title %}Impact alerts{% endblock %}
 {% block content %}
 <div class="eyebrow">Donor alerts</div><h1 class="text-3xl font-black">Your impact journey</h1><p class="lead">Each step of the needs you gave to, the moment it happens: donated, bought, delivered, verified.</p>
-<div class="space-y-2">
+<div class="section-title"><h2>Recorded activity <span class="pill">{{ rows|length }}</span></h2></div><div class="space-y-2 ex-notification-list">
 {% for n in rows %}
-  <div class="card {{ '' if n.read else 'border-4' }}"><div class="flex justify-between"><b>{{ n.step }} · <span class="hash">{{ n.case_code }}</span></b><span class="text-xs">{{ n.at|ist }}</span></div>
-    <div>{{ n.message }}</div>
+  <div class="card ex-notification {{ 'is-read' if n.read else 'is-unread' }}"><div class="flex justify-between"><b>{{ n.step }} · <span class="hash">{{ n.case_code }}</span></b><span class="text-xs">{{ n.at|ist }}</span></div>
+    <div class="ex-notification-message">{{ n.message }}</div>
     <div class="text-xs mt-1"><a class="underline" href="/case/{{ n.case_code }}">See the need</a>{% if n.ledger_seq %} · ledger entry #{{ n.ledger_seq }}{% endif %}{% if n.emailed %} · emailed{% endif %}</div></div>
 {% else %}<p>No alerts yet. Donate to a need and you'll hear about every step.</p>{% endfor %}
 </div>

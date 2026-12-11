@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ {'about':'About','how':'How it works','faq':'Frequently asked questions'}.get(section,'Information') }}{% endblock %}
+{% block content %}
+<div class="tl-info">
+{% if section == 'about' %}
+<span class="eyebrow">Our purpose</span><h1>A kinder tomorrow needs accountable giving.</h1>
+<p class="lead">TrustLedger connects donors, coordinators and reviewers around a recorded journey: approved needs, contributions, procurement, delivery evidence and independent review.</p>
+<div class="tl-info-grid"><article class="card"><h2>Giving with purpose</h2><p>Choose an eligible need or support the General Fund. Pooled gifts are allocated later to approved needs, with individual shares recorded.</p></article><article class="card"><h2>Evidence with context</h2><p>Invoices, delivery proof, review outcomes and unresolved concerns inform case status. A receipt or ledger entry alone cannot guarantee an outcome.</p></article><article class="card"><h2>Trust through checks</h2><p>Ledger verification checks recorded integrity and reconciliation. It is distinct from proving real-world delivery, and independent external anchors need a trusted reference.</p></article></div>
+{% elif section == 'how' %}
+<span class="eyebrow">The accountability process</span><h1>Your contribution, from intention to evidence.</h1>
+<p class="lead">Follow the stages below. Actual transactions can have pending allocations, incomplete deliveries or unresolved review.</p>
+<div class="tl-info-grid">{% for heading,body in [('Record a need','A coordinator submits a documented requirement.'),('Review and approve','An authorized reviewer decides eligibility and cap, with separation of duties.'),('Contribute','Donors select an eligible need or the General Fund; a successful payment is recorded.'),('Allocate and procure','Approved allocations and documented purchases establish the financial trail.'),('Deliver and review','Evidence is submitted, mandatory checks are reviewed and unresolved flags must be addressed.'),('Check the public ledger','The public record and available integrity checks can be inspected separately from real-world verification.')] %}<article class="card"><span class="eyebrow">Step {{ loop.index }}</span><h2>{{ heading }}</h2><p>{{ body }}</p></article>{% endfor %}</div>
+<p><a class="btn" href="/#follow-my-rupee">Experience Follow My Rupee →</a></p>
+{% else %}
+<span class="eyebrow">Questions and answers</span><h1>Answers built around evidence.</h1>
+<p class="lead">What can the platform verify, and what remains dependent on review?</p>
+<div class="tl-faq">
+<details><summary>Can I track a particular donation?</summary><p>Signed-in donors can open My Donations and follow recorded events and allocations. Pooled General Fund contributions may be allocated across needs.</p></details>
+<details><summary>Does a verified ledger prove delivery?</summary><p>No. The ledger can check chain integrity and recorded facts. Real-world delivery also requires relevant evidence and independent review.</p></details>
+<details><summary>Does every contribution reach one need immediately?</summary><p>No. Direct contributions and pooled General Fund gifts have different allocation paths. Pending or partial allocations are shown as such.</p></details>
+<details><summary>Can I raise concerns about a need?</summary><p>Open a need page and use its public concern form where available. Contact support privately for account or platform matters.</p></details>
+<details><summary>Are these transactions real?</summary><p>Exhibition deployments may use seeded demonstration records and simulated payments. Demo operations must not be treated as real money transfers.</p></details>
+</div>
+{% endif %}
+<div class="tl-info-actions"><a class="btn" href="/needs">Explore approved needs</a><a class="btn-ghost" href="/ledger?verify=1">Verify the ledger</a><a class="btn-ghost" href="/contact">Contact support</a></div>
+</div>
+{% endblock %}

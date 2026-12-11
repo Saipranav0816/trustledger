@@ -1,8 +1,4 @@
 {% extends "base.html" %}{% block title %}{{ code }}{% endblock %}
 {% block content %}
-<div class="card max-w-lg">
-  <div class="text-5xl font-black">{{ code }}</div>
-  <p class="mt-2">{{ detail }}</p>
-  <a class="btn mt-4" href="/">Go home</a>
-</div>
+<section class="card ex-error-page"><img src="/static/art/brand.svg" width="68" height="68" alt=""><div class="eyebrow">Trust Ledger · {{ code }}</div><h1>{{ 'Page not found' if code == 404 else ('Access restricted' if code == 403 else 'Unable to complete this request') }}</h1><p>{{ detail }}</p><div class="row"><a class="btn" href="/">Go home</a><a class="btn-ghost" href="/contact">Contact support</a></div></section>
 {% endblock %}

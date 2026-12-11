@@ -1,20 +1,20 @@
 {% extends "base.html" %}{% block title %}My impact{% endblock %}
 {% block head %}<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">{% endblock %}
 {% block content %}
-<div class="eyebrow">Donor</div><h1 class="text-3xl font-black">My impact</h1><p class="lead">What your gifts have done so far, with a card you can share.</p>
-<div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+<section class="ex-band"><div><span class="eyebrow">YOUR GIVING</span><h2>Every gift leaves a footprint.</h2><p>Explore recorded contributions and outcomes, with an impact card you can share.</p><a class="btn" href="/my-donations">My contributions →</a></div><img src="/static/art/giving-landscape.svg" alt="" width="920" height="620"></section>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 tl-metrics">
   {% for k, v in [("Given", im.given|rupees), ("Proven delivered", im.verified|rupees), ("Families helped", im.families), ("Villages", im.villages|length)] %}
-  <div class="border border-black p-3"><div class="label">{{ k }}</div><div class="text-3xl font-black">{{ v }}</div></div>
+  <div class="stat"><div class="k">{{ k }}</div><div class="v">{{ v }}</div></div>
   {% endfor %}
 </div>
-<div class="grid lg:grid-cols-3 gap-6 mt-6">
+<section class="card ex-chart-card"><h2>Recorded delivery share</h2><div class="ex-bar-list"><div><span>Proven delivered</span><div class="ex-meter"><span style="width:{{ [100,100*im.verified/im.given]|min if im.given else 0 }}%"></span></div><strong>{{ im.verified|rupees }}</strong></div></div><p class="small muted">Based on the existing impact calculation; pending evidence is not counted as proven delivery.</p></section><div class="grid lg:grid-cols-3 gap-6 mt-6">
   <div class="lg:col-span-2"><div id="map" class="border-2 border-black" style="height: 360px"></div>
     <p class="text-xs mt-1">Villages: {{ im.villages|join(', ') or '—' }} (pins rounded to ~1 km)</p></div>
   <div class="space-y-3">
     <div class="card"><div class="label mb-1">Milestones</div>
       <ul class="text-sm">{% for m in im.milestones %}<li>✓ {{ m }}</li>{% else %}<li>Make your first donation to start.</li>{% endfor %}</ul></div>
     <div class="card"><div class="label mb-1">Share your impact</div>
-      <a href="/my-impact/card.png" target="_blank"><img src="/my-impact/card.png" class="border border-black w-full"></a>
+      <a href="/my-impact/card.png" target="_blank"><img src="/my-impact/card.png" class="border border-black w-full" alt="Your recorded impact summary"></a>
       <a class="btn mt-2 inline-block" href="/my-impact/card.png" download="my-impact.png">Download card</a></div>
   </div>
 </div>

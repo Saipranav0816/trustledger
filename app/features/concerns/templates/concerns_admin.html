@@ -1,11 +1,11 @@
 {% extends "base.html" %}{% block title %}Concerns{% endblock %}
 {% block content %}
 <div class="eyebrow">Admin</div><h1 class="text-3xl font-black">Public questions</h1><p class="lead">Anyone can ask about a need. Answer here; the question and your answer are both public and on the ledger.</p>
-<table class="audit">
+<div class="ex-metrics"><div class="stat"><span class="k">Open concerns</span><strong class="v">{{ rows|selectattr('status','equalto','open')|list|length }}</strong><span class="small muted">Awaiting public answer</span></div><div class="stat"><span class="k">Answered</span><strong class="v">{{ rows|selectattr('status','equalto','answered')|list|length }}</strong><span class="small muted">Already published</span></div></div><div class="ex-table-tools" data-table-search><label for="concern-q">Search public questions</label><input class="input" id="concern-q" type="search" placeholder="Case code or concern"><p class="small muted" role="status"></p></div><table class="audit" data-search-table>
   <tr><th>Need</th><th>Concern</th><th>Raised</th><th>Answer (public)</th></tr>
   {% for c in rows %}
   <tr><td class="hash"><a class="underline" href="/case/{{ c.case_code }}">{{ c.case_code }}</a></td><td><b>{{ c.by_name }}:</b> {{ c.text }}</td><td>{{ c.at|ist }}</td>
-    <td>{% if c.status == 'open' %}<form method="post" action="/admin/concerns/{{ c._id }}/answer" class="space-y-1"><textarea class="input" name="answer" rows="2" required minlength="10"></textarea><button class="btn">Publish answer</button></form>
+    <td>{% if c.status == 'open' %}<form method="post" action="/admin/concerns/{{ c._id }}/answer" class="space-y-1"><textarea class="input" name="answer" aria-label="Public answer for {{ c.case_code }}" rows="3" required minlength="10"></textarea><button class="btn">Publish answer</button></form>
         {% else %}{{ c.answer }}<div class="text-xs">{{ c.answered_by }} · {{ c.answered_at|ist }}</div>{% endif %}</td></tr>
   {% else %}<tr><td colspan="4">No concerns raised.</td></tr>{% endfor %}
 </table>

@@ -3,8 +3,8 @@
 {% block content %}
 <div class="eyebrow">Admin · Step 4</div><h1 class="text-3xl font-black">Record the purchase for <span class="hash">{{ case.code }}</span></h1>
 <p class="mb-4">{{ case.title }} · {{ state_pill(case.state, labels) }} · raised {{ case.raised|rupees }}, spent {{ case.spent|rupees }}, <b>unspent {{ (case.raised - case.spent)|rupees }}</b> · estimate {{ case.estimate|rupees }}</p>
-<div class="grid lg:grid-cols-2 gap-6">
-<form method="post" enctype="multipart/form-data" class="card space-y-3">
+<div class="ex-metrics"><div class="stat"><span class="k">Approved estimate</span><strong class="v">{{ case.estimate|rupees }}</strong><span class="small muted">Recorded need estimate</span></div><div class="stat"><span class="k">Raised</span><strong class="v">{{ case.raised|rupees }}</strong><span class="small muted">Recorded donations</span></div><div class="stat"><span class="k">Spent</span><strong class="v">{{ case.spent|rupees }}</strong><span class="small muted">Recorded procurement</span></div><div class="stat"><span class="k">Available</span><strong class="v">{{ (case.raised-case.spent)|rupees }}</strong><span class="small muted">Remaining on this case</span></div></div><div class="grid lg:grid-cols-2 gap-6">
+<form method="post" enctype="multipart/form-data" class="card space-y-3 ex-field-form"><h2>Purchase details</h2><p class="small muted">Attach the invoice and confirm items before saving the record.</p>
   <div class="grid grid-cols-2 gap-2">
     <div><div class="label">Vendor</div><input class="input" name="vendor" aria-label="Vendor" required></div>
     <div><div class="label">Invoice number</div><input class="input" name="invoice_no" aria-label="Invoice number" required></div>
@@ -16,7 +16,7 @@
     {% endfor %}
     <div class="grid grid-cols-4 gap-1"><input class="input col-span-3" name="item_name" aria-label="Other item" placeholder="Other item"><input class="input" name="item_qty" aria-label="Quantity of other item" type="number" min="0"></div>
   </div>
-  <div><div class="label">Invoice file (photo or PDF)</div><input class="input" name="invoice" aria-label="Invoice file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required></div>
+  <div><div class="label">Invoice file (photo or PDF)</div><input class="input ex-file-input" name="invoice" aria-label="Invoice file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required></div>
   <label class="flex gap-2 text-sm"><input type="checkbox" name="dispatch" value="1" checked> Stock in and dispatch all items to this case now</label>
   <button class="btn w-full">Save purchase (written to ledger)</button>
 </form>

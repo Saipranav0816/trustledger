@@ -5,25 +5,27 @@
     <div class="eyebrow">Welcome back</div>
     <h1 style="margin-top:8px">Every rupee, accounted for.</h1>
     <p class="muted">Donors follow their money to the family it helped. Field coordinators and admins run the five steps: Need, Approve, Donate, Deliver, Close.</p>
-    <div class="side-art">{{ hands_heart() }}</div>
+    <img class="ex-auth-art" src="/static/art/giving-landscape.svg" width="920" height="620" alt="">
   </div>
-  <div class="card">
-    <h2>Log in</h2>
+  <div class="card ex-auth-form">
+    <img src="/static/art/brand.svg" width="48" height="48" alt=""><h2>Log in</h2><p class="small muted">Access your existing Trust Ledger account.</p>
     {% if error %}<div class="flash is-bad"><span>!</span><span>{{ error }}</span></div>{% endif %}
     <form method="post" action="/login" class="stack">
       <input type="hidden" name="next" value="{{ next }}">
       <div><label class="label" for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" required autofocus></div>
-      <div><label class="label" for="pw">Password</label><input class="input" id="pw" name="password" type="password" autocomplete="current-password" required></div>
+      <div><label class="label" for="pw">Password</label><div class="ex-password"><input class="input" id="pw" name="password" type="password" autocomplete="current-password" required><button class="btn-ghost btn-sm" type="button" data-password-toggle="pw" aria-pressed="false">Show</button></div></div>
       <button class="btn btn-lg btn-block">Log in</button>
     </form>
     <p class="small" style="margin:14px 0 0;text-align:center">New donor? <a href="/register">Create an account</a></p>
-    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
-      <div class="label">Demo accounts · tap one to fill it in (password demo1234)</div>
-      <div class="row" style="gap:8px;margin-top:6px">
-        {% for e, r in [('admin@demo.org','Admin'),('admin2@demo.org','Admin 2'),('coord@demo.org','Coordinator'),('donor@demo.org','Donor')] %}
-        <button type="button" class="btn-ghost btn-sm" data-keep="1" onclick="email.value='{{ e }}';pw.value='demo1234';pw.focus()">{{ r }}</button>{% endfor %}
+    {% if demo_login_enabled or demo_enabled %}<section aria-labelledby="demo-login-heading" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+      <h3 id="demo-login-heading" style="font-size:1rem;margin:0 0 4px">Quick demo login</h3>
+      <p class="small muted" style="margin:0 0 10px">Choose a role to fill the sample credentials, then select Log in.</p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        {% for e, r in [('admin@demo.org','Primary Admin'),('admin2@demo.org','Secondary Admin'),('coord@demo.org','Coordinator'),('donor@demo.org','Donor')] %}
+        <button type="button" class="btn-ghost btn-sm" data-keep="1" data-demo-email="{{ e }}" onclick="document.getElementById('email').value=this.dataset.demoEmail;document.getElementById('pw').value='demo1234';document.getElementById('pw').focus()">{{ r }}</button>{% endfor %}
       </div>
-    </div>
+    </section>
+    {% endif %}
   </div>
 </div>
 <style>@media(min-width:800px){ #auth-grid{grid-template-columns:1fr 1fr}} @media(max-width:799px){ #auth-grid>.card:first-child{display:none!important}}</style>

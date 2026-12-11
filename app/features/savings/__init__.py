@@ -64,18 +64,20 @@ def _box(s: dict, case: dict) -> Markup:
     if s["vs_plan"] > 0:
         pct = round(100 * s["vs_plan"] / s["estimate"]) if s["estimate"] else 0
         lines.append(f'<div class="saved-big">{rupees(s["vs_plan"])} <small>saved ({pct}% under plan)</small></div>'
-                     f'<div class="small muted">Planned {rupees(s["estimate"])} · bills came to {rupees(s["spent"])}</div>')
+                     f'<div class="small muted">Planned {rupees(s["estimate"])} · bills came to {rupees(s["spent"])}</div>'
+                     f'<div class="ex-meter" aria-label="Recorded cost as share of plan"><span style="width:{min(100,max(0,100-pct))}%"></span></div>'
+                     '<div class="small muted">Recorded spending relative to estimate, not a forecast of final savings.</div>')
     if s["vs_market"]:
-        lines.append(f'<div class="small" style="margin-top:6px">🛒 {rupees(s["vs_market"])} below the fair market price '
+        lines.append(f'<div class="small" style="margin-top:6px">{rupees(s["vs_market"])} below the fair market price '
                      f'({rupees(s["fair"])}) for these items</div>')
     if s["moved"] > 0:
-        lines.append(f'<div class="small" style="margin-top:6px">♻️ The leftover {rupees(s["moved"])} moved to the '
+        lines.append(f'<div class="small" style="margin-top:6px">The leftover {rupees(s["moved"])} moved to the '
                      f'<a href="/receipt/{escape(s["moved_gift"] or "")}">General Fund</a> when this need closed, '
                      f'so it can help the next family.</div>')
     if s["unspent"] > 0:
         lines.append(f'<div class="small muted" style="margin-top:6px">{rupees(s["unspent"])} of donated money is not spent yet. '
                      f'It stays locked to this need until it closes, then any leftover moves to the General Fund.</div>')
-    return Markup('<div class="card saved-card"><div class="eyebrow">💚 Money saved by smart buying</div>'
+    return Markup('<div class="card saved-card"><div class="eyebrow">Money saved by smart buying</div>'
                   + "".join(lines) + "</div>")
 
 
@@ -99,7 +101,7 @@ def home_slot(request, **_):
     if t["saved"] <= 0:
         return ""
     return Markup(f'<div class="card saved-card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">'
-                  f'<div style="font-size:34px">💚</div><div><div class="eyebrow">Saved by smart buying</div>'
+                  f'<img src="/static/art/brand.svg" width="46" height="46" alt=""><div><div class="eyebrow">Saved by smart buying</div>'
                   f'<div class="saved-big">{escape(rupees(t["saved"]))}</div>'
                   f'<div class="small muted">Bills came in under plan on {t["needs"]} need{"" if t["needs"] == 1 else "s"}. Every bill is on the public ledger.</div></div></div>')
 

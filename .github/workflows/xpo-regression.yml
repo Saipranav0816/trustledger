@@ -1,7 +1,7 @@
 name: XPO regression
 on:
   push:
-    branches: [expo-final, expo-frontend-redesign]
+    branches: [expo-final, expo-frontend-redesign, expo-frontend-rebuild, expo-frontend-design-20261212]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,12 @@ jobs:
           node-version: "22"
       - name: Browser Merkle algorithm parity
         run: node --test tests/merkle-browser.test.cjs
+      - name: Frontend JavaScript syntax
+        run: |
+          node --check app/static/expo.js
+          node --check app/static/rupee-journey.js
+          node --check app/static/life.js
+          node --check app/static/field/sw.js
       - name: Full pytest suite
         run: python -m pytest -q
       - name: Existing end-to-end suite
@@ -57,3 +63,49 @@ jobs:
                       print(email,route,r.status_code)
               assert verify()["ok"]
           PY
+
+
+  frontend_browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MONGO_URL: mongomock://localhost
+      MONGO_DB: trustledger_browser
+      ROUTING: "off"
+      JWT_SECRET: test-only-not-production
+      DEMO_DATA: "true"
+      DEMO_TOOLS: "true"
+      AUTO_SEED: "true"
+      PAYMENT_MODE: demo
+      FILE_STORE: disk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install application and browser dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install 'playwright>=1.55,<2'
+          python -m playwright install --with-deps chromium
+      - name: Start isolated demo server
+        run: |
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/trustledger-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/trustledger-server.log
+          exit 1
+      - name: Browser interaction and visual smoke
+        run: python scripts/frontend_visual_smoke.py
+      - name: Upload desktop/mobile screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trustledger-frontend-screenshots
+          path: frontend-screenshots/
+          if-no-files-found: ignore
+      - name: Server diagnostics on failure
+        if: failure()
+        run: cat /tmp/trustledger-server.log || true

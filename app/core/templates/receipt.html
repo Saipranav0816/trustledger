@@ -1,9 +1,9 @@
 {% extends "base.html" %}{% block title %}Receipt {{ don.contribution_id }}{% endblock %}
 {% block content %}
-<div class="no-print" style="max-width:720px;margin:0 auto 16px;text-align:center"><div style="font-size:40px">🙏</div><h1 style="font-size:30px;margin:4px 0">Thank you{% if user and user.id == don.donor_id %}, {{ user.name.split(' ')[0] }}{% endif %}!</h1>
+<div class="no-print" style="max-width:720px;margin:0 auto 16px;text-align:center"><img src="/static/art/brand.svg" width="68" height="68" alt=""><h1 style="font-size:30px;margin:4px 0">Thank you{% if user and user.id == don.donor_id %}, {{ user.name.split(' ')[0] }}{% endif %}!</h1>
 {% if don.kind == 'general' %}<p class="muted">Your gift is in the General Fund. The NGO locks it to approved needs, and every share appears below and on your trail.</p>
-{% else %}<p class="muted">Your gift is locked to {{ don.case_code }}. Scan the QR or press “Watch my rupee travel” to follow it.</p>{% endif %}</div>
-<div class="max-w-2xl mx-auto border-2 border-black p-6">
+{% else %}<p class="muted">Your gift is locked to {{ don.case_code }}. Open the recorded journey to follow it.</p>{% endif %}</div>
+<div class="card ex-receipt max-w-2xl mx-auto p-6"><div class="ex-receipt-brand"><img src="/static/art/brand.svg" width="42" height="42" alt=""><div><b>Trust Ledger</b><small>CONTRIBUTION RECORD</small></div></div><div class="ex-checkout-steps no-print"><span>1 · Amount</span><span>2 · Payment</span><span class="active">3 · Receipt</span></div>
   <div class="flex justify-between items-start">
     <div><div class="label">Donation receipt · {{ 'DEMO PAYMENT (no real money)' if don.gateway == 'demo' else 'Razorpay test mode' }}</div>
       <div class="text-3xl font-black mt-1">{{ don.amount|rupees }}</div></div>

@@ -3,9 +3,9 @@
 <div class="eyebrow">Shared item list</div><h1 class="text-3xl font-black">Village items</h1>
 <p class="mb-4">One shared list of items with a reference price. Coordinators can propose a new one; an admin approves it once, then everyone can use it.</p>
 {% if msg %}<p class="ok font-semibold mb-2">{{ msg }}</p>{% endif %}{% if error %}<p class="bad font-semibold mb-2">{{ error }}</p>{% endif %}
-<div class="grid lg:grid-cols-3 gap-6">
+<div class="ex-metrics"><div class="stat"><span class="k">Reference items</span><strong class="v">{{ items|length }}</strong><span class="small muted">Shared approved catalogue</span></div><div class="stat"><span class="k">Pending proposals</span><strong class="v">{{ pending|length }}</strong><span class="small muted">Awaiting administrator action</span></div></div><div class="grid lg:grid-cols-3 gap-6">
 <div class="lg:col-span-2">
-  <table class="audit">
+  <div class="ex-table-tools" data-table-search><label for="catalog-q">Search approved items</label><input class="input" id="catalog-q" type="search" placeholder="Item or alias"><p class="small muted" role="status"></p></div><table class="audit" data-search-table>
     <tr><th>Item</th><th>Unit</th><th>Reference price</th><th>Also called</th><th>Added by</th></tr>
     {% for i in items %}<tr><td class="font-semibold">{{ i.name }}</td><td>{{ i.unit }}</td><td>{{ i.ref_price|rupees }}</td><td class="text-xs">{{ i.aliases|join(', ') }}</td><td class="text-xs">{{ i.proposed_by_name }}</td></tr>{% endfor %}
   </table>

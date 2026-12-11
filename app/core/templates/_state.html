@@ -5,15 +5,15 @@
 {% macro progress(case) -%}
 {% set cap = case.cap or 0 %}{% set pct = (100 * case.raised / cap) | round | int if cap else 0 %}
 <div class="progress" role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ [pct,100]|min }}%{{ ';background:var(--ok)' if case.state == 'CLOSED' }}"></span></div>
-<div class="small" style="margin-top:6px"><b>{{ case.raised|rupees }}</b> <span class="muted">of {{ cap|rupees }}{% if case.spent %} · {{ case.spent|rupees }} spent{% elif cap and case.raised < cap %} · {{ (cap - case.raised)|rupees }} to go{% endif %}</span></div>
+<div class="small tl-funding-caption" style="margin-top:6px"><b>{{ case.raised|rupees }}</b> <span class="muted">of {{ cap|rupees }}{% if case.spent %} · {{ case.spent|rupees }} spent{% elif cap and case.raised < cap %} · {{ (cap - case.raised)|rupees }} to go{% endif %}</span>{% if cap %}<strong>{{ pct }}%</strong>{% endif %}</div>
 {%- endmacro %}
 {% macro need_card(c, labels, cta='Give to this need') -%}
 {% set t = (c.title ~ ' ' ~ (c['items']|map(attribute='name')|join(' '))).lower() %}
-{% set ns = namespace(ic='🤲') %}{% for k, e in [('school','📚'),('book','📚'),('rice','🍚'),('ration','🍚'),('food','🍚'),('dal','🍚'),('blanket','🛏️'),('medic','💊'),('wheelchair','🦽'),('solar','💡'),('lamp','💡'),('sewing','🧵'),('water','💧'),('cloth','👕'),('uniform','👕')] %}{% if ns.ic == '🤲' and k in t %}{% set ns.ic = e %}{% endif %}{% endfor %}
-<div class="card need-card" style="display:flex;flex-direction:column;gap:10px">
-  <div class="row" style="justify-content:space-between;align-items:center"><span class="ic" aria-hidden="true">{{ ns.ic }}</span><span style="text-align:right"><span class="hash">{{ c.code }}</span><br>{{ state_pill(c.state, labels) }}</span></div>
+{% set ns = namespace(kind='other') %}{% for k,e in [('school','education'),('book','education'),('uniform','education'),('medic','health'),('wheelchair','health'),('health','health'),('water','water'),('rice','food'),('ration','food'),('food','food'),('dal','food'),('sewing','livelihood'),('solar','livelihood'),('lamp','livelihood')] %}{% if ns.kind == 'other' and k in t %}{% set ns.kind = e %}{% endif %}{% endfor %}
+<div class="card need-card tl-cause-card" data-category="{{ ns.kind }}" style="display:flex;flex-direction:column;gap:10px">
+  <div class="row" style="justify-content:space-between;align-items:center"><span class="ic tl-cause-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">{% if ns.kind == "education" %}<path d="m4 18 20-10 20 10-20 10zM12 23v12q12 8 24 0V23M44 18v15"/>{% elif ns.kind == "health" %}<path d="M24 40 8 24C-2 11 15 3 24 15 33 3 50 11 40 24Z"/><path d="M8 25h9l5-9 6 15 5-6h7"/>{% elif ns.kind == "water" %}<path d="M24 5C20 15 9 24 9 32a15 15 0 0 0 30 0C39 24 28 15 24 5Z"/><path d="M16 32q0 7 7 8"/>{% elif ns.kind == "food" %}<path d="M5 26h38Q40 43 24 43T5 26ZM12 19q-5-8 2-13M24 19q-5-8 2-13M36 19q-5-8 2-13"/>{% else %}<path d="M24 43V20M24 30Q5 30 5 9 24 9 24 30ZM24 23Q24 3 44 5 43 23 24 23Z"/>{% endif %}</svg></span><span style="text-align:right"><span class="hash">{{ c.code }}</span><br>{{ state_pill(c.state, labels) }}</span></div>
   <a href="/case/{{ c.code }}" style="text-decoration:none;color:inherit"><h3 style="margin:0">{{ c.title }}</h3></a>
-  <div class="small muted">📍 {{ c.beneficiary.village }} · for {{ c.beneficiary.name|mask_name }}</div>
+  <div class="small muted">{{ c.beneficiary.village }} · for {{ c.beneficiary.name|mask_name }}</div>
   {{ progress(c) }}
   <a class="btn btn-block" style="margin-top:auto" href="/case/{{ c.code }}">{{ cta }}</a>
 </div>

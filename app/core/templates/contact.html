@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Contact{% endblock %}
+{% block content %}
+<div class="tl-contact">
+<div><span class="eyebrow">Get in touch</span><h1>We're here to help.</h1><p class="lead">Questions about giving, evidence, partnership or platform access? Send a private request to the TrustLedger administration team.</p><div class="card"><h3>What happens next?</h3><p>Messages are stored privately in the administration inbox. No email confirmation is sent automatically; response times are not guaranteed.</p><p class="small muted">Please do not share passwords, account secrets, bank details or sensitive beneficiary information.</p><a href="/faq">Read frequently asked questions →</a></div></div>
+<div class="card">
+{% if sent %}<div role="status" class="flash"><span>✓</span><span>Your message was saved in the administration inbox. No email was sent.</span></div>{% endif %}
+{% if error %}<div role="alert" class="flash is-bad"><span>!</span><span>{{ error }}</span></div>{% endif %}
+<form method="post" action="/contact" class="stack">
+<div><label for="contact-name" class="label">Your name</label><input id="contact-name" class="input" name="name" maxlength="80" autocomplete="name" value="{{ (values or {}).get('name','') }}" required></div>
+<div><label for="contact-email" class="label">Email address</label><input id="contact-email" class="input" name="email" type="email" maxlength="255" autocomplete="email" value="{{ (values or {}).get('email','') }}" required></div>
+<div><label for="contact-subject" class="label">Subject</label><select id="contact-subject" class="input" name="subject" required><option value="" disabled {% if not (values or {}).get('subject') %}selected{% endif %}>Choose a subject</option>{% for s in subjects %}<option value="{{ s }}" {% if (values or {}).get('subject') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+<div class="tl-honeypot" aria-hidden="true"><label for="contact-website">Leave this empty</label><input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<div><label for="contact-message" class="label">Your message</label><textarea id="contact-message" class="input" name="message" minlength="10" maxlength="2000" rows="6" required>{{ (values or {}).get('message','') }}</textarea><p class="small muted">10–2000 characters. Stored for administration follow-up.</p></div>
+<button class="btn btn-lg btn-block" type="submit">Send message →</button>
+</form></div></div>
+{% endblock %}

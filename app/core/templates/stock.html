@@ -1,12 +1,12 @@
 {% extends "base.html" %}{% block title %}Stock{% endblock %}
 {% block content %}
 <div class="eyebrow">Admin · Step 4</div><h1 class="text-3xl font-black">Stock register</h1><p class="lead">Every batch bought with donated money, what went out and what is left. Stock can never go below zero.</p>
-<table class="audit">
+<div class="ex-metrics"><div class="stat"><span class="k">Recorded batches</span><strong class="v">{{ batches|length }}</strong><span class="small muted">Items purchased for needs</span></div><div class="stat"><span class="k">Batches with available stock</span><strong class="v">{{ batches|selectattr('balance','gt',0)|list|length }}</strong><span class="small muted">Eligible for dispatch subject to server checks</span></div></div><div class="ex-table-tools" data-table-search><label for="stock-q">Find a stock batch</label><input class="input" id="stock-q" type="search" placeholder="Batch, item or need"><p class="small muted" role="status"></p></div><table class="audit" data-search-table>
   <tr><th>Batch</th><th>Item</th><th>For need</th><th>In</th><th>Out</th><th>Balance</th><th>Dispatch</th></tr>
   {% for b in batches %}
   <tr><td class="hash">{{ b.batch_id }}</td><td>{{ b.item }}</td><td class="hash"><a class="underline" href="/case/{{ b.case_code }}">{{ b.case_code }}</a></td>
-      <td>{{ b.qty_in }}</td><td>{{ b.qty_out }}</td><td><b>{{ b.balance }}</b></td>
-      <td>{% if b.balance > 0 %}<form method="post" action="/admin/stock/{{ b.batch_id }}/out" class="flex gap-1"><input class="input w-20" type="number" name="qty" min="1" value="{{ b.balance }}"><button class="btn">Out</button></form>{% else %}—{% endif %}</td></tr>
+      <td>{{ b.qty_in }}</td><td>{{ b.qty_out }}</td><td><b>{{ b.balance }}</b><div class="ex-meter"><span style="width:{{ 100*b.balance/b.qty_in if b.qty_in else 0 }}%"></span></div></td>
+      <td>{% if b.balance > 0 %}<form method="post" action="/admin/stock/{{ b.batch_id }}/out" class="flex gap-1"><input class="input w-20" type="number" name="qty" min="1" max="{{ b.balance }}" aria-label="Quantity to dispatch from {{ b.batch_id }}" value="{{ b.balance }}"><button class="btn">Dispatch</button></form>{% else %}—{% endif %}</td></tr>
   {% else %}<tr><td colspan="7">No stock yet.</td></tr>{% endfor %}
 </table>
 {% endblock %}

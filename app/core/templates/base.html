@@ -5,15 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f0e3">
   <title>{% block title %}TrustLedger{% endblock %} · TrustLedger</title>
+  <meta name="description" content="Explore approved needs, track recorded contributions and inspect the evidence and ledger checks behind every TrustLedger journey.">
   <link rel="stylesheet" href="/static/tailwind.css">
   <link rel="stylesheet" href="/static/theme.css">
   <link rel="stylesheet" href="/static/life.css">
   {% block head %}{% endblock %}
+  <link rel="stylesheet" href="/static/expo.css">
+  <link rel="stylesheet" href="/static/design-2026.css">
+  <link rel="stylesheet" href="/static/exhibition.css">
+  <link rel="icon" type="image/svg+xml" href="/static/art/brand.svg">
 </head>
 {% set role = user.role if user else 'public' %}
 {% set links = nav_for(user.role if user else None) %}
 {% set here = request.url.path %}
-{% set PRI = {'admin':['/admin','/admin/fund','/needs','/admin/stock','/catalog','/ledger','/coordinator','/admin/tax','/wall','/admin/flags','/admin/concerns'],
+{% set PRI = {'admin':['/admin','/admin/ai-auditor','/admin/emergency','/admin/risk','/admin/fund','/needs','/admin/stock','/catalog','/ledger','/coordinator','/admin/tax','/wall','/admin/flags','/admin/concerns'],
    'coordinator':['/coordinator','/catalog','/needs','/sms-inbox','/ledger'],
    'donor':['/needs','/give','/my-donations','/my-impact','/dashboard','/ledger','/trust'], 'public':['/needs','/dashboard','/ledger','/trust']} %}
 {% set ns = namespace(o=[]) %}{% for h in PRI.get(role, []) %}{% for n in links if n.href == h %}{% set ns.o = ns.o + [n] %}{% endfor %}{% endfor %}
@@ -24,14 +29,15 @@
 {% set TABS = {'public':['/','/needs','/dashboard','/ledger'],'donor':['/','/needs','/my-donations','/my-impact'],
    'coordinator':['/coordinator','/catalog','/needs','/ledger'],'admin':['/admin','/needs','/admin/stock','/ledger']} %}
 {% set SHORT = {'/':'Home','/my-donations':'My gifts','/coordinator':'Post need','/sms-inbox':'SMS inbox','/admin':'Today','/my-impact':'Impact'} %}
-<body class="has-tabs {{ 'tl-workspace' if user and here != '/' else '' }}">
+<body class="has-tabs {{ 'tl-workspace' if user and here != '/' else 'tl-public' }}">
   <a class="tl-skip" href="#main-content">Skip to content</a>
   <header class="topbar">
     <div class="wrap">
-      <a href="/" class="logo"><i></i>TrustLedger</a>
+      <a href="/" class="logo"><img src="/static/art/brand.svg" width="39" height="39" alt=""><span>Trust Ledger<small>GIVE · TRACK · TRUST</small></span></a>
       <nav class="nav" aria-label="Main">
+        {% if here == '/' %}<a href="/#follow-my-rupee">Follow My Rupee</a>{% endif %}
         {% for n in links[:5] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ n.label }}</a>{% endfor %}
-        {% if links|length > 5 %}<details><summary>More ▾</summary><div class="menu">{% for n in links[5:] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ ICON.get(n.href,'•') }} {{ n.label }}</a>{% endfor %}</div></details>{% endif %}
+        {% if links|length > 5 %}<details><summary>More ▾</summary><div class="menu">{% for n in links[5:] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ n.label }}</a>{% endfor %}</div></details>{% endif %}
       </nav>
       <div class="who" style="margin-left:auto">
         {{ slot('nav_right') }}
@@ -46,34 +52,41 @@
       </div>
     </div>
   </header>
-  <main class="page" id="main-content">
+  <div class="tl-layout">
+    {% if user and here != '/' %}
+    <aside class="tl-sidebar" aria-label="Workspace navigation">
+      <div class="tl-side-label">{{ role|capitalize }} workspace</div>
+      <nav aria-label="All workspace pages"><a href="/" {% if here == '/' %}aria-current="page"{% endif %}>Home</a>
+      {% for n in links if n.href != '/' %}<a href="{{ n.href }}" {% if here == n.href %}aria-current="page"{% endif %}><span class="tl-nav-marker" aria-hidden="true"></span>{{ n.label }}</a>{% endfor %}</nav>
+      <div class="tl-side-foot">Trust through evidence.<br><small>Every action leaves a trace.</small></div>
+    </aside>
+    {% endif %}
+    <main class="page" data-route="{{ here }}" id="main-content" tabindex="-1">
     {% if flash %}<div class="flash {{ 'is-bad' if flash_bad }}" role="status"><span>{{ '!' if flash_bad else '✓' }}</span><span>{{ flash }}</span></div>{% endif %}
     {% block content %}{% endblock %}
   </main>
+  </div>
   <footer class="site">
-    <div class="tl-footer"><div><strong>TrustLedger</strong><p>Every rupee has a purpose. Every action leaves a trace.</p><small>SDG 16 · Transparent and accountable giving</small></div><nav aria-label="Footer"><a href="/needs">Explore needs</a><a href="/dashboard">Impact</a><a href="/trust">Trust &amp; transparency</a><a href="/ledger?verify=1">Verify the ledger</a></nav></div>
+    <div class="tl-footer"><div><strong>Trust Ledger</strong><p>Every rupee has a purpose. Every action leaves a trace.</p><small>SDG 16 · Transparent and accountable giving</small></div><nav aria-label="Footer"><a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/#follow-my-rupee">Follow My Rupee</a><a href="/needs">Explore needs</a><a href="/dashboard">Impact</a><a href="/trust">Trust &amp; transparency</a><a href="/ledger?verify=1">Verify the ledger</a></nav></div>
   </footer>
 
   {# Phone: bottom tabs for this role + a "More" sheet with everything else #}
   {% set tabhrefs = TABS[role] if role in TABS else TABS['public'] %}
   <nav class="tabbar" aria-label="Quick menu">
     {% for h in tabhrefs %}{% set n = (links|selectattr('href','equalto',h)|first) %}
-      {% if n or h == '/' %}<a class="{{ 'on' if here == h }}" href="{{ h }}"><span class="ic">{{ ICON.get(h,'•') }}</span>{{ SHORT.get(h, n.label if n else 'Home') }}</a>{% endif %}
+      {% if n or h == '/' %}<a class="{{ 'on' if here == h }}" href="{{ h }}"><span class="ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if h == '/' %}<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>{% elif h == '/needs' %}<path d="M12 20V9M12 14C7 14 5 11 5 6c5 0 7 3 7 8Zm0-4c0-5 3-7 7-7 0 4-2 7-7 7Z"/><path d="M5 21h14"/>{% elif h == '/dashboard' %}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>{% elif h == '/ledger' %}<path d="m8 4 5 5-5 5-5-5zM16 10l5 5-5 5-5-5z"/><path d="M12 10h4M10 14l2 2"/>{% else %}<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>{% endif %}</svg></span>{{ SHORT.get(h, n.label if n else 'Home') }}</a>{% endif %}
     {% endfor %}
-    {% if user %}<button type="button" onclick="document.getElementById('more').classList.add('open')"><span class="ic" style="font-size:20px">☰</span>More</button>
-    {% else %}<a href="/login"><span class="ic">👤</span>Log in</a>{% endif %}
+    <button type="button" id="tl-menu-toggle" aria-controls="more" aria-expanded="false"><span class="ic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>More</button>
   </nav>
-  {% if user %}
-  <div id="more" class="more-sheet" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="sheet">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>{{ user.name }} <span class="pill">{{ user.role }}</span></b>
-        <button class="btn-plain" onclick="document.getElementById('more').classList.remove('open')" aria-label="Close">✕</button></div>
-      <a href="/">🏠 Home</a>
-      {% for n in links if n.href not in tabhrefs %}<a href="{{ n.href }}">{{ ICON.get(n.href,'•') }} {{ n.label }}</a>{% endfor %}
-      <a href="/logout">↩ Log out</a>
+  <div id="more" class="more-sheet" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Navigation">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>{{ user.name if user else 'Explore TrustLedger' }} {% if user %}<span class="pill">{{ user.role }}</span>{% endif %}</b>
+        <button class="btn-plain" id="tl-menu-close" type="button" aria-label="Close">✕</button></div>
+      <a href="/">Home</a><a href="/#follow-my-rupee">Follow My Rupee</a>
+      {% for n in links if n.href not in tabhrefs %}<a href="{{ n.href }}">{{ n.label }}</a>{% endfor %}
+      {% if user %}<a href="/logout">Log out</a>{% else %}<a href="/login">Log in</a><a href="/register">Join as donor</a>{% endif %}
     </div>
   </div>
-  {% endif %}
   <script>
   // Phones: tables turn into small cards. Copy each column title onto its cells.
   document.querySelectorAll('table.audit').forEach(t=>{
@@ -85,6 +98,8 @@
   document.addEventListener('submit', e=>{ const b=e.submitter; if(!e.defaultPrevented && b && !b.dataset.keep){ setTimeout(()=>{ b.disabled=true; b.dataset.label=b.textContent; b.textContent='Working…'; },0); setTimeout(()=>{ if(b.dataset.label){ b.disabled=false; b.textContent=b.dataset.label; } },8000); } });
   </script>
   <script src="/static/life.js" defer></script>
+  <script src="/static/expo.js" defer></script>
+  <script src="/static/exhibition.js" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

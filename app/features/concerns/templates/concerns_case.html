@@ -1,8 +1,8 @@
 {% if rows %}
-<div class="card"><div class="eyebrow">Public questions ({{ rows|length }})</div>
+<div class="card ex-concerns"><div class="eyebrow">Public questions ({{ rows|length }})</div>
 {% for c in rows %}
-<div style="padding:12px 0;border-top:{{ '0' if loop.first else '1px solid var(--line)' }}"><div class="small muted"><b style="color:var(--ink)">{{ c.by_name }}</b> asked · {{ c.at|ist }}</div><div style="margin-top:2px">{{ c.text }}</div>
-  {% if c.answer %}<div style="margin-top:8px;padding:10px 12px;background:var(--ok-soft);border-radius:10px" class="small"><b>Answer from {{ c.answered_by }}</b> · {{ c.answered_at|ist }}<br>{{ c.answer }}</div>
+<div style="padding:12px 0;border-top:{{ '0' if loop.first else '1px solid var(--line)' }}"><div class="small muted"><b class="ex-public-name">{{ c.by_name }}</b> asked · {{ c.at|ist }}</div><div style="margin-top:2px">{{ c.text }}</div>
+  {% if c.answer %}<div class="small ex-public-answer"><b>Answer from {{ c.answered_by }}</b> · {{ c.answered_at|ist }}<br>{{ c.answer }}</div>
   {% else %}<span class="badge b-warn" style="margin-top:6px">Waiting for an admin answer</span>{% endif %}</div>
 {% endfor %}</div>
 {% endif %}

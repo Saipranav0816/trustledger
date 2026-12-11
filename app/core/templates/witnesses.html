@@ -2,17 +2,17 @@
 {% block content %}
 <div class="eyebrow">Admin</div><h1 class="text-3xl font-black">Village witnesses</h1>
 <p class="mb-4">Trusted local people who can confirm a delivery when the beneficiary has no phone. Register 1–2 per village. The code then goes to the witness, never to the coordinator.</p>
-<div class="grid lg:grid-cols-3 gap-6">
+<div class="ex-metrics"><div class="stat"><span class="k">Registered witnesses</span><strong class="v">{{ rows|length }}</strong><span class="small muted">Existing village witness records</span></div><div class="stat"><span class="k">Active</span><strong class="v">{{ rows|selectattr('active')|list|length }}</strong><span class="small muted">Available for the existing confirmation workflow</span></div></div><div class="grid lg:grid-cols-3 gap-6">
 <form method="post" class="card space-y-2">
-  <div class="label">Add a witness</div>
-  <input class="input" name="name" placeholder="Full name" required>
-  <input class="input" name="phone" placeholder="10-digit mobile" required>
-  <select class="input" name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
-  <input class="input" name="village" placeholder="Village (same spelling as on needs)" required>
+  <h2>Register a witness</h2><p class="small muted">Only register a person with their permission.</p>
+  <label class="label" for="w-name">Full name</label><input class="input" name="name" id="w-name" placeholder="Full name" required>
+  <label class="label" for="w-phone">Mobile</label><input class="input" name="phone" id="w-phone" type="tel" placeholder="10-digit mobile" required>
+  <label class="label" for="w-role">Role</label><select class="input" name="role" id="w-role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
+  <label class="label" for="w-village">Village</label><input class="input" id="w-village" name="village" placeholder="Village (same spelling as on needs)" required>
   <button class="btn w-full">Add witness</button>
 </form>
 <div class="lg:col-span-2">
-<table class="audit">
+<div class="ex-table-tools" data-table-search><label for="wit-q">Search registered witnesses</label><input class="input" id="wit-q" type="search" placeholder="Name or village"><p class="small muted" role="status"></p></div><table class="audit" data-search-table>
   <tr><th>Village</th><th>Name</th><th>Role</th><th>Phone</th><th>Status</th><th></th></tr>
   {% for x in rows %}
   <tr><td>{{ x.village }}</td><td>{{ x.name }}</td><td>{{ x.role }}</td><td class="hash">{{ x.phone|mask_phone }}</td>
