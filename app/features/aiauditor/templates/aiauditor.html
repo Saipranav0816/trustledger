@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}AI auditor{% endblock %}{% block content %}
+<h1>Evidence-backed AI auditor</h1><p class="muted">Administrator only. Retrieves policy and runs allowlisted read-only tools. It cannot authorize a decision or move funds. If Gemini is configured, your question and minimized evidence are sent to Gemini; do not include personal data or secrets.</p>
+<form class="card stack" method="post"><label>Case scope <select name="case_code"><option value="">Organization overview</option>{% for c in cases|sort %}<option {{ 'selected' if selected==c }}>{{ c }}</option>{% endfor %}</select></label>
+<label>Investigation question <textarea required name="question" maxlength="600" rows="3" placeholder="Why is this case held for review?">{{ question or '' }}</textarea></label><button class="btn">Investigate</button></form>
+{% if result %}<div class="card stack"><h2>{{ result.mode }}</h2><p style="white-space:pre-wrap">{{ result.answer }}</p><p class="small muted">Model-generated text is advisory. Verify it against the tool outputs.</p>
+<h3>Retrieved policy</h3>{% for p in result.policies %}<div><b>{{ p.id }} · {{ p.title }}</b><p class="small">{{ p.text }}</p></div>{% endfor %}
+<h3>Deterministic tool evidence</h3>{% for e in result.evidence %}<div><b>{{ e.tool }}</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ e.result|tojson(indent=2) }}</pre></div>{% endfor %}</div>{% endif %}{% endblock %}

@@ -17,3 +17,6 @@ Branch: expo-final, based on xpo-final 37dc7e480c546d873bc91bbdbc3e7e669f1890eb.
 - Public NGO Trust Index compares application records with four fictional generated case datasets using benchmark-v1; original /trust unchanged. Confidence is a separate heuristic, and fictional/unverified profiles are never ranked as verified or offered for donations. Scoring policy uses 40/20/20/20 operational factors, normalizes flag/concern burden by case count, and shows integrity separately. Not certification, not multi-tenancy.
 - Admin risk review combines exact graph leads and open flag types with deduplication and explicit scope limits; not an ML probability or an accusation.
 - Tests added; verification pending.
+
+## Batch 4: AI auditor
+- Admin-only /admin/ai-auditor, local lexical retrieval of six curated policies, Gemini function calling (maximum three model turns, four calls per turn, four allowed read-only tools, fixed case scope). Actual tool results shown separately. No financial write tool. Fallback is explicitly deterministic, not agentic AI. API key/model availability and live behavior remain unverified; question and minimized evidence go to Gemini if configured. Do not enter personal data. Tests use a fake model response; no API calls during tests.

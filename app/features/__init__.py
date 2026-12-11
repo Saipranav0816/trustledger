@@ -7,7 +7,7 @@ import logging
 log = logging.getLogger("trustledger.features")
 
 KNOWN = ["redflags", "qr", "dashboard", "notify", "myimpact", "concerns", "trust",
-         "signatures", "thanks", "twofa", "voice", "catalog", "fairprice", "livewall", "tracker", "whatsapp", "tax80g", "smartfund", "fraudgraph", "ngoindex", "risk"]
+         "signatures", "thanks", "twofa", "voice", "catalog", "fairprice", "livewall", "tracker", "whatsapp", "tax80g", "smartfund", "fraudgraph", "ngoindex", "risk", "aiauditor"]
 
 loaded: list[str] = []
 
