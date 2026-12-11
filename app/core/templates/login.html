@@ -17,13 +17,14 @@
       <button class="btn btn-lg btn-block">Log in</button>
     </form>
     <p class="small" style="margin:14px 0 0;text-align:center">New donor? <a href="/register">Create an account</a></p>
-    {% if demo_enabled %}<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
-      <div class="label">Demo accounts · tap one to fill it in (password demo1234)</div>
-      <div class="row" style="gap:8px;margin-top:6px">
-        {% for e, r in [('admin@demo.org','Admin'),('admin2@demo.org','Admin 2'),('coord@demo.org','Coordinator'),('donor@demo.org','Donor')] %}
-        <button type="button" class="btn-ghost btn-sm" data-keep="1" onclick="email.value='{{ e }}';pw.value='demo1234';pw.focus()">{{ r }}</button>{% endfor %}
+    {% if demo_login_enabled or demo_enabled %}<section aria-labelledby="demo-login-heading" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+      <h3 id="demo-login-heading" style="font-size:1rem;margin:0 0 4px">Quick demo login</h3>
+      <p class="small muted" style="margin:0 0 10px">Choose a role to fill the sample credentials, then select Log in.</p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        {% for e, r in [('admin@demo.org','Primary Admin'),('admin2@demo.org','Secondary Admin'),('coord@demo.org','Coordinator'),('donor@demo.org','Donor')] %}
+        <button type="button" class="btn-ghost btn-sm" data-keep="1" data-demo-email="{{ e }}" onclick="document.getElementById('email').value=this.dataset.demoEmail;document.getElementById('pw').value='demo1234';document.getElementById('pw').focus()">{{ r }}</button>{% endfor %}
       </div>
-    </div>
+    </section>
     {% endif %}
   </div>
 </div>
