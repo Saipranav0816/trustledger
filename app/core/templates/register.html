@@ -1,14 +1,14 @@
 {% extends "base.html" %}{% block title %}Sign up{% endblock %}
 {% block content %}
-<div class="card" style="max-width:480px;margin:0 auto">
+<div class="card ex-auth-form" style="max-width:540px;margin:0 auto"><img class="ex-card-art" src="/static/art/giving-landscape.svg" alt="" width="920" height="620">
   <div class="eyebrow">Join as a donor</div>
   <h1 style="margin-top:8px;font-size:30px">Create your donor account</h1>
-  <p class="muted small">Takes 20 seconds. Staff accounts (coordinators, admins) are created by the NGO.</p>
+  <p class="muted small">Staff accounts (coordinators, admins) are created by the NGO.</p>
   {% if error %}<div class="flash is-bad"><span>!</span><span>{{ error }}</span></div>{% endif %}
   <form method="post" action="/register" class="stack">
     <div><label class="label" for="n">Full name</label><input class="input" id="n" name="name" autocomplete="name" required></div>
     <div><label class="label" for="e">Email</label><input class="input" id="e" name="email" type="email" autocomplete="email" required></div>
-    <div><label class="label" for="p">Password</label><input class="input" id="p" name="password" type="password" minlength="6" autocomplete="new-password" required><div class="help">At least 6 characters.</div></div>
+    <div><label class="label" for="p">Password</label><div class="ex-password"><input class="input" id="p" name="password" type="password" minlength="6" autocomplete="new-password" required><button class="btn-ghost btn-sm" type="button" data-password-toggle="p" aria-pressed="false">Show</button></div><div class="help">At least 6 characters.</div></div>
     <button class="btn btn-lg btn-block">Create account</button>
   </form>
   <p class="small" style="margin:14px 0 0;text-align:center">Already have one? <a href="/login">Log in</a></p>

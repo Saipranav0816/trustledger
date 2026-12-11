@@ -1,10 +1,10 @@
 {% extends "base.html" %}{% block title %}SMS inbox (simulated){% endblock %}
 {% block content %}
-<div class="border-4 border-black p-3 mb-4 font-bold">SIMULATED SMS INBOX · demo only. A real deployment sends these through an SMS gateway to the beneficiary's own phone. No paid SMS is used here.</div>
-<table class="audit">
+<div class="eyebrow">FIELD OPERATIONS / SIMULATION</div><h1>Simulated SMS inbox</h1><div class="ex-tamper-notice p-3 mb-4 font-bold">SIMULATED SMS INBOX · demo only. A real deployment sends these through an SMS gateway to the beneficiary's own phone. No paid SMS is used here.</div>
+<div class="row" style="margin:12px 0"><button type="button" class="btn-ghost btn-sm" onclick="location.reload()">Refresh messages</button><label class="small"><input id="sms-auto" type="checkbox" checked> Auto-refresh every 5 seconds</label><span class="small muted">{{ rows|length }} displayed records</span></div><table class="audit">
   <tr><th>To</th><th>Need</th><th>Message</th><th>Sent</th></tr>
   {% for m in rows %}<tr><td class="hash">{{ m.to|mask_phone }}</td><td class="hash">{{ m.case_code }}</td><td>{{ m.text }}</td><td>{{ m.at|ist }}</td></tr>
   {% else %}<tr><td colspan="4">No messages yet.</td></tr>{% endfor %}
 </table>
-<script>setTimeout(()=>location.reload(), 5000)</script>
+<script>(()=>{const control=document.getElementById('sms-auto');try{if(sessionStorage.getItem('tl-sms-auto')==='off')control.checked=false;control.addEventListener('change',()=>sessionStorage.setItem('tl-sms-auto',control.checked?'on':'off'))}catch(e){}setInterval(()=>{if(control.checked&&!document.hidden)location.reload()},5000)})();</script>
 {% endblock %}

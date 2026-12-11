@@ -5,15 +5,15 @@
     <div class="eyebrow">Welcome back</div>
     <h1 style="margin-top:8px">Every rupee, accounted for.</h1>
     <p class="muted">Donors follow their money to the family it helped. Field coordinators and admins run the five steps: Need, Approve, Donate, Deliver, Close.</p>
-    <div class="side-art">{{ hands_heart() }}</div>
+    <img class="ex-auth-art" src="/static/art/giving-landscape.svg" width="920" height="620" alt="">
   </div>
-  <div class="card">
-    <h2>Log in</h2>
+  <div class="card ex-auth-form">
+    <img src="/static/art/brand.svg" width="48" height="48" alt=""><h2>Log in</h2><p class="small muted">Access your existing Trust Ledger account.</p>
     {% if error %}<div class="flash is-bad"><span>!</span><span>{{ error }}</span></div>{% endif %}
     <form method="post" action="/login" class="stack">
       <input type="hidden" name="next" value="{{ next }}">
       <div><label class="label" for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" required autofocus></div>
-      <div><label class="label" for="pw">Password</label><input class="input" id="pw" name="password" type="password" autocomplete="current-password" required></div>
+      <div><label class="label" for="pw">Password</label><div class="ex-password"><input class="input" id="pw" name="password" type="password" autocomplete="current-password" required><button class="btn-ghost btn-sm" type="button" data-password-toggle="pw" aria-pressed="false">Show</button></div></div>
       <button class="btn btn-lg btn-block">Log in</button>
     </form>
     <p class="small" style="margin:14px 0 0;text-align:center">New donor? <a href="/register">Create an account</a></p>

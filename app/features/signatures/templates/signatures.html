@@ -2,8 +2,8 @@
 {% block content %}
 <div class="eyebrow">Open to everyone</div><h1 class="text-3xl font-black">Staff signatures</h1>
 <p class="mb-3">Every approval, purchase, proof and closure is signed with the key of the person who did it. Anyone can check a signature with the public key below.</p>
-<div class="border-2 p-2 mb-4 {{ 'ok' if not v.bad else 'bad' }}">{{ v.ok|plural("valid signature") }}{% if v.bad %} · INVALID or MISSING on {{ v.bad|join(', ') }}{% endif %}</div>
-<h2 class="font-black">Public keys</h2>
+<div class="card ex-signature-result {{ 'ok' if not v.bad else 'bad' }}">{{ v.ok|plural("valid signature") }}{% if v.bad %} · INVALID or MISSING on {{ v.bad|join(', ') }}{% endif %}</div>
+<div class="ex-chain"><div><span>01</span><b>Staff action</b><small>Recorded event</small></div><i>→</i><div><span>02</span><b>Digital signature</b><small>Signed data</small></div><i>→</i><div><span>03</span><b>Public key</b><small>Verification</small></div></div><h2 class="font-black">Public keys</h2>
 <table class="audit text-xs mb-4"><tr><th>Person</th><th>Public key</th></tr>
 {% for k in keys %}<tr><td>{{ k.name }}</td><td class="hash">{{ k.public_key }}</td></tr>{% endfor %}</table>
 <h2 class="font-black">Latest signed entries</h2>
