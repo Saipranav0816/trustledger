@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% block title %}Independent verification{% endblock %}
 {% block content %}
-<h1>Independent ledger verification</h1>
+<div class="eyebrow">TRANSPARENCY / EXTERNAL ANCHOR</div><h1>Independent ledger verification</h1>
 <p class="muted">Check whether a ledger record hash belongs to a previously published snapshot. Your browser performs the SHA-256 calculation itself.</p>
-<div class="card">
+<section class="ex-chain" aria-label="Merkle inclusion workflow"><div><span>01</span><b>Leaf hash</b><small>Record selected</small></div><i>→</i><div><span>02</span><b>Sibling hashes</b><small>Proof path</small></div><i>→</i><div><span>03</span><b>Calculate root</b><small>Browser SHA-256</small></div><i>→</i><div><span>04</span><b>Compare root</b><small>Separately trusted anchor</small></div></section><div class="card ex-merkle-panel">
   <h2>Live inclusion verification</h2>
   {% if anchors %}
   <form id="merkle-form" class="stack">
@@ -15,7 +15,7 @@
   <p class="small muted">The simulation changes a copy of the proof in your browser only. No database writes occur.</p>
   <div id="merkle-result" role="status" aria-live="polite" class="card" style="margin-top:16px;overflow-wrap:anywhere" hidden>
     <h3 id="merkle-status"></h3><p id="merkle-message"></p>
-    <ol id="merkle-steps" style="padding-left:22px;list-style:decimal"></ol>
+    <div id="merkle-visual" class="ex-merkle-visual" hidden></div><ol id="merkle-steps" style="padding-left:22px;list-style:decimal"></ol>
     <details id="merkle-detail" hidden><summary>Technical evidence</summary>
       <p class="small">Leaf hash: <code id="merkle-leaf"></code></p>
       <p class="small">Calculated root: <code id="merkle-computed"></code></p>

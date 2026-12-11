@@ -4,19 +4,19 @@
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start">
   <div class="card" style="text-align:center">
     {% if t.score is none %}<div style="font:700 26px var(--font-head)">{{ t.note }}</div>{% else %}
-    <div class="money" style="font-size:72px;color:{{ 'var(--ok-text)' if t.score >= 75 else ('var(--warn-text)' if t.score >= 50 else 'var(--bad)') }}">{{ t.score }}<span class="muted" style="font-size:28px">/100</span></div>
+    <div class="ex-score-ring" style="--score:{{ t.score }}%"><div class="money" style="font-size:64px;color:{{ 'var(--ok-text)' if t.score >= 75 else ('var(--warn-text)' if t.score >= 50 else 'var(--bad)') }}">{{ t.score }}<span class="muted" style="font-size:24px">/100</span></div></div>
     <div class="small muted">{{ 'Strong: proof on time, warnings handled' if t.score >= 75 else ('Fair: some proof late or warnings open' if t.score >= 50 else 'Weak: proof missing or warnings ignored') }}</div>{% endif %}
   </div>
   <div class="card stack" style="--g:8px">
     <b>Why this score exists</b>
-    <div class="small">💛 <b>For donors:</b> compare NGOs at a glance and give where money is proven to reach families.</div>
-    <div class="small">💪 <b>For NGOs:</b> every part below says exactly how to earn points back. The only way up is to deliver faster, prove every rupee and answer people.</div>
+    <div class="small"><b>For donors:</b> compare NGOs at a glance and give where money is proven to reach families.</div>
+    <div class="small"><b>For NGOs:</b> every part below says exactly how to earn points back. The only way up is to deliver faster, prove every rupee and answer people.</div>
   </div>
 </div>
 <div class="section-title"><h2>How the score is made</h2></div>
 <table class="audit">
   <tr><th>Part</th><th>Points</th><th>Right now</th><th>How the NGO raises it</th></tr>
-  {% for p in t.parts %}<tr><td><b>{{ p.name }}</b></td><td><b>{{ p.got }}</b> / {{ p.max }}</td><td>{{ p.detail }}</td><td class="small">{{ p.how }}</td></tr>{% endfor %}
+  {% for p in t.parts %}<tr><td><b>{{ p.name }}</b></td><td><b>{{ p.got }}</b> / {{ p.max }}<div class="ex-meter"><span style="width:{{ 100*p.got/p.max if p.max else 0 }}%"></span></div></td><td>{{ p.detail }}</td><td class="small">{{ p.how }}</td></tr>{% endfor %}
 </table>
 <p class="small muted" style="margin-top:10px">Parts with no data yet are left out and the rest are scaled to 100. Every number here comes from the public record book (<a href="/ledger">Ledger</a>).</p>
 {% endblock %}

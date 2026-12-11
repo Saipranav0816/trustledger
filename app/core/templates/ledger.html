@@ -1,12 +1,12 @@
 {% extends "base.html" %}{% from "_state.html" import header %}{% block title %}Ledger{% endblock %}
 {% block content %}
-{% call header("The public record book", "Recorded events are linked through a SHA-256 hash chain. Verification checks recorded integrity and facts, not whether real-world delivery occurred.", "Open to everyone") %}
+{% call header("Transparency Ledger", "Recorded events are linked through a SHA-256 hash chain. Verification checks recorded integrity and facts, not whether real-world delivery occurred.", "Open to everyone") %}
 <a class="btn" href="/ledger?verify=1">Verify recorded ledger integrity</a>{% endcall %}
 
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px">
-  <div class="card" style="padding:16px"><div style="font-size:24px">📒</div><b>Like a sealed notebook</b><div class="small muted">Each line is stamped with a code made from the line before it. Change one rupee anywhere and every stamp after it stops matching.</div></div>
-  <div class="card" style="padding:16px"><div style="font-size:24px">🔍</div><b>Check it yourself</b><div class="small muted">Press the button above. The app re-checks every line and compares it with the live records. A successful check supports chain integrity; it does not establish real-world legitimacy.</div></div>
-  <div class="card" style="padding:16px"><div style="font-size:24px">🙈</div><b>Private details hidden</b><div class="small muted">Names and phone numbers of families are masked. Staff are shown by role, not by name.</div></div>
+<section class="ex-chain" aria-label="How ledger linking works"><div><span>01</span><b>Record event</b><small>Recorded facts</small></div><i>→</i><div><span>02</span><b>SHA-256 hash</b><small>Links to prior record</small></div><i>→</i><div><span>03</span><b>Compare chain</b><small>Independent checks</small></div><i>→</i><div><span>04</span><b>Review result</b><small>Not proof of delivery</small></div></section><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px">
+  <div class="card" style="padding:16px"><b>Like a sealed notebook</b><div class="small muted">Each line is stamped with a code made from the line before it. Change one rupee anywhere and every stamp after it stops matching.</div></div>
+  <div class="card" style="padding:16px"><b>Check it yourself</b><div class="small muted">Press the button above. The app re-checks every line and compares it with the live records. A successful check supports chain integrity; it does not establish real-world legitimacy.</div></div>
+  <div class="card" style="padding:16px"><b>Private details hidden</b><div class="small muted">Names and phone numbers of families are masked. Staff are shown by role, not by name.</div></div>
 </div>
 
 <p><a class="btn-ghost" href="/anchors">Independent Merkle verification →</a></p>
@@ -25,17 +25,17 @@
   {% endif %}
 {% endif %}
 
-<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px" id="lg-filter">
-  {% for k, label in [('all','All'),('money','💛 Money'),('proof','📷 Proof'),('step','✅ Steps'),('alert','🚩 Warnings'),('public','❓ Questions')] %}
-  <button type="button" class="btn-ghost btn-sm{{ ' on' if k == 'all' }}" data-k="{{ k }}">{{ label }}</button>{% endfor %}
+<div class="section-title"><h2>Recorded events</h2></div><div class="ex-table-tools"><label for="ledger-query">Search this page of records</label><input class="input" type="search" id="ledger-query" placeholder="Case code, sequence or event"><p id="ledger-count" role="status" class="small muted"></p></div><div class="row tl-filter-tabs" style="gap:8px;flex-wrap:wrap;margin-bottom:12px" id="lg-filter">
+  {% for k, label in [('all','All'),('money','Money'),('proof','Proof'),('step','Steps'),('alert','Warnings'),('public','Questions')] %}
+  <button type="button" class="btn-ghost btn-sm{{ ' on' if k == 'all' }}" data-k="{{ k }}" aria-pressed="{{ 'true' if k == 'all' else 'false' }}">{{ label }}</button>{% endfor %}
 </div>
 
-<div class="stack" style="--g:10px">
+<div class="stack ex-ledger-timeline" style="--g:10px">
 {% for e in rows %}{% set p = e.plain %}
 {% set bad = result and not result.ok and result.problems|selectattr('seq','equalto',e.seq)|list %}
 <div class="card lg-row" data-k="{{ p.kind }}" style="padding:14px 18px;{{ 'border-color:var(--bad);background:var(--bad-soft)' if bad }}">
   <div style="display:flex;gap:14px;align-items:flex-start">
-    <div style="font-size:26px;line-height:1;flex:none;width:36px;text-align:center">{{ p.icon }}</div>
+    <div class="ex-ledger-seq" aria-hidden="true">{{ e.seq }}</div>
     <div style="flex:1;min-width:0">
       <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
         <b>{{ p.title }}{% if bad %} <span class="badge b-bad">changed!</span>{% endif %}</b>
@@ -56,10 +56,7 @@
 {% endblock %}
 {% block scripts %}
 <script>
-document.querySelectorAll('#lg-filter button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('#lg-filter button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('.lg-row').forEach(r=>{ r.style.display=(b.dataset.k==='all'||r.dataset.k===b.dataset.k)?'':'none'; });
-}));
+(()=>{const buttons=[...document.querySelectorAll('#lg-filter button')],rows=[...document.querySelectorAll('.lg-row')],input=document.getElementById('ledger-query'),count=document.getElementById('ledger-count');let kind='all';function apply(){let n=0;const q=input.value.trim().toLowerCase();rows.forEach(r=>{r.hidden=!(kind==='all'||r.dataset.k===kind)||!r.textContent.toLowerCase().includes(q);if(!r.hidden)n++});count.textContent=n+' matching records on this page'}buttons.forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.k;buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});apply()}));input.addEventListener('input',apply);apply()})();
 </script>
 <style>#lg-filter .on{background:var(--primary-soft);color:var(--primary-dark);border-color:var(--primary)}</style>
 {% endblock %}
