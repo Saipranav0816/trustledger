@@ -1,16 +1,15 @@
-{% extends "base.html" %}{% from "_state.html" import need_card %}{% from "_art.html" import hero_scene, kolam %}{% block title %}Home<section class="card tl-home-note"><h2>Trust is built on evidence.</h2><p>Explore approved needs, follow the delivery trail and independently check the public ledger.</p><div class="row"><a class="btn" href="/ledger?verify=1">Verify the ledger</a><a class="btn-ghost" href="/trust">Explore transparency</a></div></section>
-{% endblock %}
+{% extends "base.html" %}{% from "_state.html" import need_card %}{% from "_art.html" import hero_scene, kolam %}{% block title %}Home{% endblock %}
 {% block content %}
 <section class="card hero tl-hero" style="background:linear-gradient(160deg,#FCEBD9 0%,#FFF3E4 45%,#FFF8F0 100%);border:0;padding:clamp(24px,5vw,48px)">
 
   <div>
-  <span class="badge b-info">SDG 16 · Every rupee, accounted for</span>
-  <h1 style="margin-top:14px;max-width:18ch">A little kindness creates a bigger tomorrow.</h1>
-  <p class="muted" style="font-size:18px;max-width:56ch">Your money is locked to one approved need. Nothing closes without proof, and every step is written to a public ledger that anyone can check.</p>
+  <span class="tl-kicker"><span></span> Giving with purpose · SDG 16</span>
+  <h1 style="margin-top:14px;max-width:18ch">Goodness grows when we give.</h1>
+  <p class="muted" style="font-size:18px;max-width:56ch">Small acts of kindness deserve lasting accountability. Follow a contribution from an approved need to verified delivery, with a public record at every step.</p>
   <div class="row hero-cta">
     {% if user and user.role == 'admin' %}<a class="btn btn-lg" href="/admin">Open today's tasks</a>
     {% elif user and user.role == 'coordinator' %}<a class="btn btn-lg" href="/coordinator">Post a need</a>
-    {% else %}<a class="btn btn-lg" href="/needs">Find a need to support</a><a class="btn-ghost btn-lg" href="/give">💛 Give where it's needed most</a>{% endif %}
+    {% else %}<a class="btn btn-lg" href="/needs">Find a need to support</a><a class="btn-ghost btn-lg" href="/give">Give where it's needed most</a>{% endif %}
     <a class="btn-ghost btn-lg" href="/ledger?verify=1">Check the ledger</a>
   </div>
   </div>
@@ -26,17 +25,20 @@
 </svg>
 </section>
 
-<div class="section-title"><h2>How it works, in five steps</h2></div>
+<section class="tl-promise" aria-label="Our accountability principles"><div><span class="tl-kicker">01 / Purpose</span><h3>Give with intention.</h3><p>Funds are tied to approved needs.</p></div><div><span class="tl-kicker">02 / Proof</span><h3>See the difference.</h3><p>Delivery evidence is reviewed before closure.</p></div><div><span class="tl-kicker">03 / Transparency</span><h3>Follow the record.</h3><p>Anyone can inspect the public ledger.</p></div></section>
+<section class="tl-journey">
+<div class="tl-section-intro"><div><span class="tl-kicker">The journey of a gift</span><h2>Kindness, made accountable.</h2></div><p>Five steps connect a real need to a verified outcome. No shortcuts, no invisible spending.</p></div>
 <div class="steps">
   {% for n, t, d in [("1","Need","A field worker posts what a family needs, even by voice."),("2","Approve","An admin checks it and sets a spending cap."),("3","Donate","Your money is locked to that one need."),("4","Deliver","Bill, geo-tagged photo and the family's own code."),("5","Close","Verified, and open for anyone to check.")] %}
   <div class="step"><span class="n">{{ n }}</span><div><b>{{ t }}</b><div class="small muted">{{ d }}</div></div></div>
   {% endfor %}
 </div>
-
+</section>
 {{ slot('home') }}
 
 {% if featured %}
-<div class="section-title"><h2>Needs waiting for you</h2><a class="btn-plain" href="/needs">See all →</a></div>
+<div class="tl-section-intro"><div><span class="tl-kicker">Make a difference</span><h2>Needs waiting for you</h2></div><a class="btn-plain" href="/needs">Explore all needs →</a></div>
 <div class="grid grid-3">{% for c in featured %}{{ need_card(c, labels) }}{% endfor %}</div>
 {% endif %}
+<section class="tl-home-note card"><span class="tl-kicker">Open by design</span><h2>Trust is built on evidence.</h2><p>Explore approved needs, follow delivery records and independently check the public ledger.</p><div class="row"><a class="btn" href="/ledger?verify=1">Verify the ledger</a><a class="btn-ghost" href="/trust">Explore transparency</a></div></section>
 {% endblock %}

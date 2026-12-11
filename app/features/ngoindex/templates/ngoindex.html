@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}NGO Trust Index{% endblock %}
 {% block content %}
-<h1>NGO Trust Index</h1><p class="muted">Compare operational evidence using one transparent scoring policy. Only the existing demo NGO uses application records; the other organizations are fictional. No certification or multi-tenant donation service is implied.</p>
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+<div class="eyebrow">Public evidence benchmark</div><h1>NGO Trust Index</h1><p class="muted">Compare operational evidence using one transparent scoring policy. Only the existing demo NGO uses application records; the other organizations are fictional. No certification or multi-tenant donation service is implied.</p>
+<div class="grid tl-index-grid">
 {% for p in profiles %}<section class="card stack" style="--g:8px">
 <div class="small muted">{{ 'SIMULATED ORGANIZATION' if p.simulated else 'CURRENT APPLICATION DATASET' }}</div><h2>{{ p.name }}</h2>
 <div class="money" style="font-size:44px">{{ p.score if p.score is not none else 'Unrated' }}{% if p.score is not none %}<span class="small">/100</span>{% endif %}</div>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Risk review{% endblock %}{% block content %}
-<h1>Explainable fraud risk</h1><p class="muted">Investigation priority, not probability or a finding of fraud. The scan covers at most 100 non-rejected cases and 500 records per evidence collection. A zero score does not establish safety.</p>
+<div class="eyebrow">Administrator · evidence review</div><h1>Explainable fraud risk</h1><p class="muted">Investigation priority, not probability or a finding of fraud. The scan covers at most 100 non-rejected cases and 500 records per evidence collection. A zero score does not establish safety.</p>
 <div class="stack">{% for r in rows %}<div class="card"><div class="row" style="justify-content:space-between"><a href="/case/{{ r.code }}"><b>{{ r.code }}</b></a><b>{{ r.score }}/100 · {{ r.level }}</b></div>
 {% for p in r.parts %}<div class="small">{{ p.signal }}: +{{ p.points }} — {{ p.evidence|join(', ') }}</div>{% endfor %}</div>{% else %}<div class="card">No cases in the scan.</div>{% endfor %}</div>
 <p><a class="btn-ghost" href="/admin/fraudgraph">Explore underlying relationships</a></p>{% endblock %}

@@ -10,9 +10,10 @@
  .ring{width:24px;height:24px;border:3px solid var(--saffron);border-radius:50%;animation:ring 1.4s ease-out 3}
  .leaflet-control-attribution{background:rgba(30,23,18,.7)!important;color:#c9b49c!important} .leaflet-control-attribution a{color:#F4A23A!important}
  .wall .tiny{letter-spacing:.08em;text-transform:uppercase;opacity:.8;font-weight:700}
+@media(max-width:1050px){body.wall{height:auto;overflow:auto}.tl-wall-grid{height:auto!important;grid-template-columns:1fr 1fr!important;gap:16px!important}.tl-wall-grid>div:nth-child(2){min-height:380px}.tl-wall-grid>div:last-child{grid-column:1/-1;overflow:visible!important}.tl-wall-grid img{max-width:220px}} @media(max-width:620px){.tl-wall-grid{grid-template-columns:1fr!important;padding:16px!important}.tl-wall-grid .money{font-size:22px!important}.tl-wall-grid>div:nth-child(2){min-height:300px}}
 </style></head>
 <body class="wall">
-<div style="height:100vh;display:grid;grid-template-columns:minmax(260px,22%) 1fr minmax(320px,28%);gap:24px;padding:24px">
+<div class="tl-wall-grid" style="height:100vh;display:grid;grid-template-columns:minmax(260px,22%) 1fr minmax(320px,28%);gap:24px;padding:24px">
   <div class="stack" style="display:flex;flex-direction:column;gap:16px;min-height:0">
     <div class="logo" style="color:var(--cream)"><i></i>TrustLedger</div>
     <div class="accent" style="font:700 22px/1.25 var(--font-head)">Scan · give {{ amount|rupees }} · watch it appear</div>

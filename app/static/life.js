@@ -21,7 +21,8 @@
   }
   // never on payment, receipt or tax pages: an amount being paid must always show the real number
   var payPage = /^\/(donate|receipt|give|tax|wall)/.test(location.pathname);
-  var nums = payPage ? [] : document.querySelectorAll('.stat .v, .stat b, .money, [data-count]');
+  // Only animate explicitly designated non-authoritative decorative counts.
+  var nums = payPage ? [] : document.querySelectorAll('[data-count-decorative]');
   if ('IntersectionObserver' in window) {
     var io2 = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ countUp(e.target); io2.unobserve(e.target); } }); }, {threshold: .5});
     nums.forEach(function(el){ io2.observe(el); });

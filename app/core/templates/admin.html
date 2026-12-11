@@ -8,6 +8,7 @@
   <form method="post" action="/admin/close-all-clean" onsubmit="return confirm('Close all {{ inbox.clean_close }} all-green need{{ 's' if inbox.clean_close != 1 }}? Each close is written to the ledger.')">
     <button class="btn btn-ok">✓ Close all clean ({{ inbox.clean_close }})</button></form>{% endif %}</div></div>
 <div class="row small" style="margin-bottom:16px"><span class="badge b-ok"><span class="dot"></span>all checks passed</span><span class="badge b-warn"><span class="dot"></span>look before acting</span><span class="badge b-flag"><span class="dot"></span>weak proof: call or visit</span><span class="badge b-bad"><span class="dot"></span>blocked until fixed</span></div>
+<div class="tl-quicklinks" aria-label="Investigation tools">{% for n in links if n.href in ['/admin/ai-auditor','/admin/emergency','/admin/risk','/admin/fraudgraph','/admin/fund'] %}<a href="{{ n.href }}"><span>{{ n.label }}</span><span aria-hidden="true">↗</span></a>{% endfor %}</div>
 {{ slot('admin_top', user=user) }}
 <form id="bulk-approve" method="post" action="/admin/approve-clean"></form>
 <div class="stack" style="--x:0">
