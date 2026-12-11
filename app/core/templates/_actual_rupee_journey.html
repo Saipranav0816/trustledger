@@ -1,0 +1,37 @@
+
+{% set ev = steps|map(attribute='event')|list %}
+{% set donation_done = 'donation.paid' in ev %}
+{% set need_done = 'case.created' in ev %}
+{% set approval_done = 'case.approved' in ev %}
+{% set purchase_done = 'purchase.recorded' in ev %}
+{% set evidence_done = ('proof.photo_uploaded' in ev or 'proof.paper_ack_uploaded' in ev or 'proof.otp_verified' in ev) %}
+{% set review_done = 'case.closed' in ev and case.state == 'CLOSED' %}
+{% set ledger_done = verify.ok and steps|length > 0 %}
+{% set stages = [
+  ('Contribution','Donation payment recorded', donation_done),
+  ('Need','Documented case exists', need_done),
+  ('Approval & allocation','Approval recorded for this need', approval_done),
+  ('Procurement','Invoice and purchase recorded', purchase_done),
+  ('Delivery & evidence','At least one evidence event recorded', evidence_done),
+  ('Independent review','Reviewed and formally closed', review_done),
+  ('Ledger integrity','Current ledger check passed', ledger_done),
+  ('Impact','Case closed after required review', review_done)
+] %}
+<section class="tl-real-journey card" aria-labelledby="tl-real-journey-title">
+  <div class="eyebrow">Actual records · Contribution {{ don.contribution_id }}</div>
+  <div class="tl-real-head">
+    <div><h2 id="tl-real-journey-title">Follow this contribution</h2><p class="small muted">Each stage is determined from recorded events for this case. Some milestones belong to the need as a whole, not exclusively to your contribution.</p></div>
+    <span class="tl-real-status {{ 'is-complete' if review_done else 'is-pending' }}">{{ 'Case closed after review' if review_done else 'Outcome not yet closed' }}</span>
+  </div>
+  <div class="tl-real-flow" role="list" aria-label="Recorded stages and pending milestones">
+  {% for name,description,done in stages %}
+    <div role="listitem" class="tl-real-step {{ 'complete' if done else 'pending' }}" data-actual-stage="{{ loop.index }}" data-status="{{ 'recorded' if done else 'pending' }}">
+      <div class="tl-real-marker" aria-hidden="true">{{ '✓' if done else loop.index }}</div>
+      <div><span class="tl-real-stage-title">{{ name }}</span><span class="tl-real-stage-caption">{{ description }}</span>
+      <span class="tl-real-stage-state">{{ 'Recorded' if done else 'Pending / not established' }}</span></div>
+    </div>
+  {% endfor %}
+  </div>
+  <p class="tl-real-disclaimer small">A checked ledger does not prove a purchase, delivery or beneficiary outcome. Approval may predate this donation, and ledger entries are checked throughout the lifecycle rather than as a final chronological step.</p>
+  <div class="row"><a href="/track/{{ don.contribution_id }}" class="btn-ghost">View recorded map →</a><a href="/ledger?verify=1" class="btn-ghost">Verify ledger integrity →</a></div>
+</section>

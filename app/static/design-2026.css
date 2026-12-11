@@ -93,3 +93,27 @@ h3{font-family:var(--font-body)}
 .tl-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .tl-contact textarea{resize:vertical}
 @media(max-width:840px){.tl-contact{grid-template-columns:1fr}.tl-contact>div:first-child .card{margin-bottom:0}}
+
+
+/* Real contribution status (only server-backed events, never simulated outcomes). */
+.tl-real-journey{margin:28px 0;padding:clamp(20px,3vw,34px);background:#fff9ef!important;color:#38251d!important}
+.tl-real-journey h2{font:500 clamp(28px,3vw,40px)/1.14 Georgia,serif;color:#38251d!important;margin:7px 0 8px}
+.tl-real-head{display:flex;gap:18px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.tl-real-head p{max-width:68ch}
+.tl-real-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:28px 0 22px}
+.tl-real-step{min-width:0;display:flex;align-items:flex-start;gap:12px;border:1px solid #decbb5;border-radius:12px;padding:16px 12px;background:#f8f0e3;color:#38251d}
+.tl-real-marker{display:grid;place-items:center;border:1px solid #b3a18b;color:#856d55;background:#fff9ef;border-radius:50%;width:29px;height:29px;flex:0 0 29px;font-size:13px;font-weight:700}
+.tl-real-step.complete .tl-real-marker{background:#59633c;color:white;border-color:#59633c}
+.tl-real-step.pending{border-style:dashed;opacity:.77}
+.tl-real-stage-title,.tl-real-stage-caption,.tl-real-stage-state{display:block;overflow-wrap:anywhere}
+.tl-real-stage-title{font:600 14px Inter,system-ui,sans-serif;line-height:1.4}
+.tl-real-stage-caption{color:#735c4c;font-size:12px;margin:3px 0 8px;line-height:1.45}
+.tl-real-stage-state{font-size:11px;font-weight:700;color:#59633c}
+.tl-real-step.pending .tl-real-stage-state{color:#735c4c}
+.tl-real-status{border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;white-space:normal}
+.tl-real-status.is-complete{background:#e5ead7;color:#415027}
+.tl-real-status.is-pending{background:#eee0cd;color:#684b2d}
+.tl-real-disclaimer{background:#efe0cd;border-left:3px solid #8b482c;padding:12px 14px;margin-bottom:16px;color:#604b3b!important}
+.tl-real-journey .btn-ghost{background:#fff9ef!important;color:#71371f!important;border-color:#b98b5f!important}
+@media(max-width:1050px){.tl-real-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.tl-real-flow{grid-template-columns:1fr}.tl-real-journey{padding:17px}.tl-real-step{padding:12px}.tl-real-status{margin:0 0 8px}}
