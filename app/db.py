@@ -27,6 +27,7 @@ def reset_db():
 
 def ensure_indexes():
     db = get_db()
+    db.login_limits.create_index("expires", expireAfterSeconds=0)
     db.users.create_index("email", unique=True)
     db.ledger.create_index("seq", unique=True)
     db.cases.create_index("code", unique=True)

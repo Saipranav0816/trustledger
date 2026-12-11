@@ -2,10 +2,10 @@
 # Full click-by-click guide: docs/07_DEPLOY_GUIDE.md
 services:
   - type: web
-    name: trustledger
+    name: trustledger-expo
     runtime: python
     plan: free
-    branch: claude/project-thread-m75ra5
+    branch: expo-final
     autoDeploy: true            # every push to the branch redeploys (about 2-3 min)
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1   # ONE worker: the in-memory DB lives in one process
@@ -15,12 +15,14 @@ services:
         value: "1"
       - key: PYTHON_VERSION
         value: "3.12.7"
+      - key: PRODUCTION_MODE
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: MONGO_URL            # MongoDB Atlas connection string (secret, typed in the Render dashboard)
         sync: false
       - key: MONGO_DB
-        value: trustledger
+        value: trustledger_expo
       - key: FILE_STORE           # uploaded photos/bills live in MongoDB (Render's free disk is wiped on restart)
         value: db
       - key: PAYMENT_MODE

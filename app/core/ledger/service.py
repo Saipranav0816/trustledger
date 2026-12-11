@@ -103,6 +103,8 @@ def verify() -> dict:
     live_cache: dict = {}
     for e in db.ledger.find().sort("seq", 1):
         checked += 1
+        if e.get("seq") != checked:
+            problems.append({"seq": e.get("seq"), "reason": f"Sequence discontinuity: expected #{checked}."})
         if e.get("prev_hash") != prev:
             problems.append({"seq": e["seq"], "reason": "Link broken: prev_hash does not match the entry before it."})
         if compute_hash(e) != e.get("hash"):

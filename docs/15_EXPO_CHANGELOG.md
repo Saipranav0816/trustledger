@@ -1,0 +1,7 @@
+# EXPO final development log
+Branch: expo-final, based on xpo-final 37dc7e480c546d873bc91bbdbc3e7e669f1890eb.
+## Batch 1: foundation (initial increment)
+- Deterministic EXIF fixture, explicit sequence continuity, HTTPS cookie configuration, production startup guard, Mongo-backed login throttle, strict origin validation for unsafe browser requests, optional dedicated signing encryption key.
+- The origin guard is CSRF defense in depth, not a synchronizer-token implementation. Full token coverage, file validation, privacy and camera workflows remain pending.
+- Production mode requires persistent MongoDB, a strong JWT secret and HTTPS BASE_URL. Configure the new Render service with its own database. Do not rotate signing keys without migration. No cloud settings changed.
+- CI targets expo-final; tests not yet verified. Antigravity report not received.

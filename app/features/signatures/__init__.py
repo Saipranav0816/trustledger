@@ -25,7 +25,7 @@ router = APIRouter()
 
 
 def _fernet() -> Fernet:
-    key = hashlib.sha256(("signatures|" + get_settings().jwt_secret).encode()).digest()
+    key = hashlib.sha256(("signatures|" + (get_settings().signing_encryption_secret or get_settings().jwt_secret)).encode()).digest()
     return Fernet(base64.urlsafe_b64encode(key))
 
 

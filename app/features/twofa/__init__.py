@@ -10,6 +10,7 @@ from bson import ObjectId
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
+from app.config import get_settings
 from app.core.auth.security import COOKIE, make_token, read_token
 from app.core.web import render
 from app.db import get_db
@@ -38,7 +39,7 @@ def _pending_user(request: Request) -> dict:
 
 def _done(user):
     resp = RedirectResponse(HOME.get(user["role"], "/"), status_code=303)
-    resp.set_cookie(COOKIE, make_token(user["id"], user["role"]), httponly=True, samesite="lax")
+    resp.set_cookie(COOKIE, make_token(user["id"], user["role"]), httponly=True, samesite="lax", secure=(get_settings().production_mode or get_settings().secure_cookies))
     return resp
 
 

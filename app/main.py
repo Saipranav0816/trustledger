@@ -19,12 +19,18 @@ logging.basicConfig(level=logging.INFO)
 
 def create_app() -> FastAPI:
     s = get_settings()
+    s.validate_deployment()
     app = FastAPI(title="TrustLedger", docs_url="/api/docs")
     Path(s.upload_dir).mkdir(parents=True, exist_ok=True)
 
     @app.middleware("http")
     async def attach_user(request: Request, call_next):
         request.state.user = user_from_request(request)
+        if (s.production_mode or s.enforce_origin) and request.method in ("POST", "PUT", "PATCH", "DELETE"):
+            from app.core.auth.hardening import same_origin
+            from fastapi.responses import JSONResponse
+            if not same_origin(request.headers, s.base_url):
+                return JSONResponse({"detail": "Origin check failed"}, status_code=403)
         return await call_next(request)
 
     @app.exception_handler(LoginRequired)

@@ -2,6 +2,8 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import RedirectResponse
 
 from app.core.auth import service
+from app.config import get_settings
+from app.core.auth.hardening import login_allowed
 from app.core.auth.security import COOKIE, make_token, post_login_hooks
 from app.core.web import render
 
@@ -17,7 +19,7 @@ def _safe_next(nxt: str) -> str:
 
 def _login_response(user: dict, nxt: str = "") -> RedirectResponse:
     resp = RedirectResponse(_safe_next(nxt) or HOME_BY_ROLE.get(user["role"], "/"), status_code=303)
-    resp.set_cookie(COOKIE, make_token(user["id"], user["role"]), httponly=True, samesite="lax")
+    resp.set_cookie(COOKIE, make_token(user["id"], user["role"]), httponly=True, samesite="lax", secure=(get_settings().production_mode or get_settings().secure_cookies))
     return resp
 
 
@@ -28,6 +30,8 @@ def login_page(request: Request, next: str = ""):
 
 @router.post("/login")
 def login(request: Request, email: str = Form(...), password: str = Form(...), next: str = Form("")):
+    if not login_allowed(email, request.client.host if request.client else "unknown"):
+        return render(request, "login.html", {"error": "Too many attempts. Try again later.", "next": next}, 429)
     user = service.authenticate(email, password)
     if not user:
         return render(request, "login.html", {"error": "Wrong email or password.", "next": next}, 401)
@@ -39,7 +43,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), n
         if url:
             resp = RedirectResponse(url, status_code=303)
             resp.set_cookie(COOKIE, make_token(user["id"], user["role"], {"pending": True}),
-                            httponly=True, samesite="lax")
+                            httponly=True, samesite="lax", secure=(get_settings().production_mode or get_settings().secure_cookies))
             return resp
     return _login_response(user, next)
 

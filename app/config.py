@@ -12,6 +12,20 @@ class Settings(BaseSettings):
     mongo_db: str = "trustledger"
     jwt_secret: str = "dev-only-secret-change-me"
     jwt_minutes: int = 12 * 60
+    production_mode: bool = False
+    secure_cookies: bool = False
+    enforce_origin: bool = False
+    login_attempt_limit: int = Field(10, ge=1, le=100)
+    signing_encryption_secret: str = ""
+
+    def validate_deployment(self) -> None:
+        if self.production_mode:
+            if self.mongo_url.startswith("mongomock://"):
+                raise RuntimeError("Production requires a persistent MongoDB connection")
+            if len(self.jwt_secret) < 32 or self.jwt_secret == "dev-only-secret-change-me":
+                raise RuntimeError("Production requires a strong JWT_SECRET")
+            if not self.base_url.startswith("https://"):
+                raise RuntimeError("Production requires an HTTPS BASE_URL")
     razorpay_key_id: str = ""
     razorpay_key_secret: str = ""
     # auto = Razorpay if both keys are set, otherwise the built-in demo gateway

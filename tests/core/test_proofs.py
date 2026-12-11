@@ -6,7 +6,7 @@ from tests.conftest import deliver_all, jpeg_with_gps, loc
 
 def test_exif_gps_read():
     from app.core.proofs.exif import read_exif
-    ex = read_exif(jpeg_with_gps(12.9716, 77.5946))
+    ex = read_exif(jpeg_with_gps(12.9716, 77.5946, taken="2026:12:09 12:34:56"))
     assert abs(ex["lat"] - 12.9716) < 0.001 and abs(ex["lng"] - 77.5946) < 0.001
     assert ex["taken_at"].startswith("2026-12-09")
 
