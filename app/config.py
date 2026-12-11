@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_app_password: str = ""
     # empty = core only. twofa is left out by default so the demo login stays quick.
-    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice,aiprice,livewall,tracker,whatsapp,tax80g,savings"
+    features: str = "redflags,qr,dashboard,notify,myimpact,concerns,trust,signatures,thanks,voice,catalog,fairprice,aiprice,livewall,tracker,whatsapp,tax80g,savings,smartfund,fraudgraph"
     spot_check_rate: float = 0.1      # share of closed cases picked for a random call/visit check
     auto_approve_max: int = 0         # e.g. 5000: low-risk needs under this are approved by the system (0 = off)
     auto_seed: bool = True
