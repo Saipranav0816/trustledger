@@ -4,13 +4,13 @@
 
   <div>
   <span class="tl-kicker"><span></span> Giving with purpose · SDG 16</span>
-  <h1 style="margin-top:14px;max-width:18ch">Goodness grows when we give.</h1>
-  <p class="muted" style="font-size:18px;max-width:56ch">Small acts of kindness deserve lasting accountability. Follow a contribution from an approved need to verified delivery, with a public record at every step.</p>
+  <h1 style="margin-top:14px;max-width:18ch">A Little Kindness Creates a <em>Bigger Tomorrow</em></h1>
+  <p class="muted" style="font-size:18px;max-width:56ch">Support approved needs, track recorded contributions and see the evidence behind the difference you help create.</p>
   <div class="row hero-cta">
     {% if user and user.role == 'admin' %}<a class="btn btn-lg" href="/admin">Open today's tasks</a>
     {% elif user and user.role == 'coordinator' %}<a class="btn btn-lg" href="/coordinator">Post a need</a>
     {% else %}<a class="btn btn-lg" href="/needs">Find a need to support</a><a class="btn-ghost btn-lg" href="/give">Give where it's needed most</a>{% endif %}
-    <a class="btn-ghost btn-lg" href="/ledger?verify=1">Check the ledger</a>
+    <a class="btn-ghost btn-lg" href="/#follow-my-rupee">Follow My Rupee →</a>
   </div>
   </div>
   <svg class="tl-hero-art" viewBox="0 0 520 440" role="img" aria-label="A seedling growing along connected paths of giving">
@@ -26,6 +26,8 @@
 </section>
 
 <section class="tl-promise" aria-label="Our accountability principles"><div><span class="tl-kicker">01 / Purpose</span><h3>Give with intention.</h3><p>Funds are tied to approved needs.</p></div><div><span class="tl-kicker">02 / Proof</span><h3>See the difference.</h3><p>Delivery evidence is reviewed before closure.</p></div><div><span class="tl-kicker">03 / Transparency</span><h3>Follow the record.</h3><p>Anyone can inspect the public ledger.</p></div></section>
+<link rel="stylesheet" href="/static/rupee-journey.css">
+{% include "_rupee_journey.html" %}
 <section class="tl-journey">
 <div class="tl-section-intro"><div><span class="tl-kicker">The journey of a gift</span><h2>Kindness, made accountable.</h2></div><p>Five steps connect a real need to a verified outcome. No shortcuts, no invisible spending.</p></div>
 <div class="steps">
@@ -42,3 +44,4 @@
 {% endif %}
 <section class="tl-home-note card"><span class="tl-kicker">Open by design</span><h2>Trust is built on evidence.</h2><p>Explore approved needs, follow delivery records and independently check the public ledger.</p><div class="row"><a class="btn" href="/ledger?verify=1">Verify the ledger</a><a class="btn-ghost" href="/trust">Explore transparency</a></div></section>
 {% endblock %}
+{% block scripts %}<script src="/static/rupee-journey.js" defer></script>{% endblock %}

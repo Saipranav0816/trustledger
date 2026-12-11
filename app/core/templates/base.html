@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/static/life.css">
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="/static/expo.css">
+  <link rel="stylesheet" href="/static/design-2026.css">
 </head>
 {% set role = user.role if user else 'public' %}
 {% set links = nav_for(user.role if user else None) %}
@@ -31,6 +32,7 @@
     <div class="wrap">
       <a href="/" class="logo"><i></i>TrustLedger</a>
       <nav class="nav" aria-label="Main">
+        {% if here == '/' %}<a href="/#follow-my-rupee">Follow My Rupee</a>{% endif %}
         {% for n in links[:5] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ n.label }}</a>{% endfor %}
         {% if links|length > 5 %}<details><summary>More ▾</summary><div class="menu">{% for n in links[5:] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ ICON.get(n.href,'•') }} {{ n.label }}</a>{% endfor %}</div></details>{% endif %}
       </nav>
@@ -62,7 +64,7 @@
   </main>
   </div>
   <footer class="site">
-    <div class="tl-footer"><div><strong>TrustLedger</strong><p>Every rupee has a purpose. Every action leaves a trace.</p><small>SDG 16 · Transparent and accountable giving</small></div><nav aria-label="Footer"><a href="/needs">Explore needs</a><a href="/dashboard">Impact</a><a href="/trust">Trust &amp; transparency</a><a href="/ledger?verify=1">Verify the ledger</a></nav></div>
+    <div class="tl-footer"><div><strong>Trust Ledger</strong><p>Every rupee has a purpose. Every action leaves a trace.</p><small>SDG 16 · Transparent and accountable giving</small></div><nav aria-label="Footer"><a href="/#follow-my-rupee">Follow My Rupee</a><a href="/needs">Explore needs</a><a href="/dashboard">Impact</a><a href="/trust">Trust &amp; transparency</a><a href="/ledger?verify=1">Verify the ledger</a></nav></div>
   </footer>
 
   {# Phone: bottom tabs for this role + a "More" sheet with everything else #}
@@ -77,7 +79,7 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-label="Navigation">
       <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>{{ user.name if user else 'Explore TrustLedger' }} {% if user %}<span class="pill">{{ user.role }}</span>{% endif %}</b>
         <button class="btn-plain" id="tl-menu-close" type="button" aria-label="Close">✕</button></div>
-      <a href="/">🏠 Home</a>
+      <a href="/">Home</a><a href="/#follow-my-rupee">Follow My Rupee</a>
       {% for n in links if n.href not in tabhrefs %}<a href="{{ n.href }}">{{ ICON.get(n.href,'•') }} {{ n.label }}</a>{% endfor %}
       {% if user %}<a href="/logout">Log out</a>{% else %}<a href="/login">Log in</a><a href="/register">Join as donor</a>{% endif %}
     </div>

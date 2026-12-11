@@ -1,15 +1,16 @@
 {% extends "base.html" %}{% from "_state.html" import state_pill %}
 {% block title %}Follow my rupee · {{ don.contribution_id }}{% endblock %}
 {% block content %}
-<div class="eyebrow">Follow my rupee</div>
-<h1 class="text-3xl font-black">Where your {{ don.amount|rupees }} went</h1><div><span class="hash">{{ don.contribution_id }}</span></div>
+<div class="eyebrow">Follow My Rupee · Your recorded journey</div>
+<h1 class="text-3xl font-black">Your {{ don.amount|rupees }} giving journey</h1><div><span class="hash">{{ don.contribution_id }}</span></div>
 <p class="mt-1">Locked to <a class="underline font-bold" href="/case/{{ case.code }}">{{ case.code }} · {{ case.title }}</a> for {{ case.beneficiary.name|mask_name }}, {{ case.beneficiary.village }} · {{ state_pill(case.state, labels) }}</p>
 <p class="text-sm">This donation is {{ share }}% of the {{ case.raised|rupees }} raised for this need · {{ case.spent|rupees }} spent so far.</p>
+<p class="small muted">Only recorded ledger events appear below. A donation or a verified hash chain does not by itself confirm delivery or verified impact. For an illustrative explanation, <a href="/#follow-my-rupee">explore the animated journey</a>.</p>
 <div class="mt-3 border-2 p-2 inline-block {{ 'ok' if verify.ok else 'bad' }}" style="border-color: {{ '#15803d' if verify.ok else '#b91c1c' }}">
   {{ '✓ Ledger verified just now: ' ~ verify.checked ~ ' entries intact' if verify.ok else '✗ Ledger verification failed — see /ledger' }}
 </div>
 {{ slot('trail_top', don=don, case=case) }}
-<ol class="mt-6 border-l-4 border-black ml-3">
+<ol class="tl-actual-trail mt-6 border-l-4 border-black ml-3">
   {% for s in steps %}
   <li class="ml-6 mb-5 relative">
     <span class="absolute -left-[2.15rem] top-0 w-6 h-6 rounded-full border-2 border-black {{ 'bg-black' if s.mine else 'bg-white' }}"></span>

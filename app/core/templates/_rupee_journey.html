@@ -1,0 +1,30 @@
+<section class="rupee-journey" id="follow-my-rupee" data-rupee-journey aria-labelledby="rj-heading">
+<div class="rj-intro"><span class="eyebrow">Give · Track · Trust</span><h2 id="rj-heading">Follow My Rupee</h2><p>Every rupee has a story. Follow yours.</p><span class="rj-illustrative">Illustrative journey — see how TrustLedger works</span></div>
+<div class="rj-scroll"><div class="rj-stage" aria-label="Illustrated journey through donation records" tabindex="-1">
+<a class="rj-skip-link" href="#after-rupee-journey">Skip animation ↓</a>
+<div class="rj-visual" aria-hidden="true"><svg viewBox="0 0 820 560" preserveAspectRatio="xMidYMid meet">
+<defs><linearGradient id="rj-hill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6c5132"/><stop offset="1" stop-color="#302117"/></linearGradient><radialGradient id="rj-sun"><stop stop-color="#d7a15b" stop-opacity=".28"/><stop offset="1" stop-color="#d7a15b" stop-opacity="0"/></radialGradient></defs>
+<circle cx="530" cy="205" r="245" fill="url(#rj-sun)"/><path class="rj-land" d="M0 280Q160 190 320 280T650 250T820 260V560H0Z" fill="#3e3125"/><path class="rj-land" d="M0 370Q180 300 370 365T820 350V560H0Z" fill="url(#rj-hill)"/><path d="M0 500Q170 445 270 510T540 490T820 465V560H0Z" fill="#241811"/>
+<g fill="none" stroke="#a17b4c" stroke-width="2" opacity=".45"><path d="M50 308Q150 282 230 302"/><path d="M455 290Q605 257 735 280"/><path d="M60 420Q200 375 330 410"/><path d="M560 430Q700 405 820 425"/></g>
+<path data-rj-path class="rj-road" d="M78 360C115 260 205 235 254 308S385 440 434 336S537 178 596 250S687 381 741 290"/>
+<path class="rj-glow" d="M78 360C115 260 205 235 254 308S385 440 434 336S537 178 596 250S687 381 741 290"/>
+<path data-rj-trail class="rj-trail" d="M78 360C115 260 205 235 254 308S385 440 434 336S537 178 596 250S687 381 741 290"/>
+{% for x,y,t in [(78,360,'Give'),(168,270,'Need'),(255,308,'Approve'),(345,389,'Buy'),(434,336,'Deliver'),(522,210,'Review'),(596,250,'Ledger'),(741,290,'Impact')] %}
+<circle class="rj-stop" cx="{{ x }}" cy="{{ y }}" r="16"/><circle cx="{{ x }}" cy="{{ y }}" r="5" fill="#e4b46b"/><text class="rj-stop-label" x="{{ x }}" y="{{ y - 25 }}" text-anchor="middle">{{ t }}</text>{% endfor %}
+<g transform="translate(690 120)" opacity=".78"><path d="M0 110Q-3 55 5 5" stroke="#8d9b66" stroke-width="8" fill="none"/><path d="M5 60Q-52 63-62 16Q-12 5 5 60Z" fill="#899456"/><path d="M5 39Q21-20 85-15Q79 40 5 39Z" fill="#b5b66e"/><ellipse cx="4" cy="116" rx="80" ry="15" fill="#815d38"/></g>
+<g class="rj-coin" data-rj-coin transform="translate(78 360)"><circle r="24"/><text y="2">₹</text></g></svg></div>
+<div class="rj-copy"><span class="rj-overline"><span data-rj-number>01 / 08</span> · <span data-rj-name>Contribution</span></span><h3 data-rj-title>Every contribution begins with a choice.</h3><p data-rj-description>A donor selects an approved need or contributes to the General Fund. A public record is not proof of an actual payment.</p><p class="rj-note">The gold token represents attribution in records, not a physical coin travelling between locations.</p>
+<div class="rj-controls"><button type="button" data-rj-prev aria-label="Previous stage">← Previous</button><button type="button" class="rj-next" data-rj-next>Next stage →</button><button type="button" data-rj-replay>Replay</button><button type="button" class="rj-guide" data-rj-guide aria-pressed="false">Guided tour</button></div>
+<div class="rj-index" aria-label="Journey stages">{% for i in range(8) %}<button type="button" data-rj-jump="{{ i }}" aria-label="Go to stage {{ i + 1 }}" {% if i==0 %}aria-current="step"{% endif %}>{{ i+1 }}</button>{% endfor %}</div><div class="rj-progress" aria-hidden="true"><span data-rj-progress></span></div></div>
+</div></div>
+<div class="rj-mobile-stages">
+<details><summary>1 · Contribution</summary><p>The donor chooses an approved need or General Fund contribution.</p></details>
+<details><summary>2 · Need</summary><p>A coordinator records the requirement for review.</p></details>
+<details><summary>3 · Approval and allocation</summary><p>Approved caps and recorded allocations determine where money is attributed.</p></details>
+<details><summary>4 · Procurement</summary><p>Recorded purchases and invoices connect spending to the need.</p></details>
+<details><summary>5 · Delivery and evidence</summary><p>Delivery records and applicable evidence are gathered and checked.</p></details>
+<details><summary>6 · Independent review</summary><p>Required evidence and unresolved flags are examined before closure.</p></details>
+<details><summary>7 · Transparency ledger</summary><p>Sequence, facts, hashes and reconciliation have distinct checks.</p></details>
+<details><summary>8 · Impact</summary><p>Verified outcomes require completed review and closure conditions.</p></details></div>
+<div id="after-rupee-journey" class="rj-footer"><a href="/needs">Explore approved needs →</a><a href="/my-donations">Track my donation →</a><a href="/ledger?verify=1">Verify the ledger →</a></div>
+</section>
