@@ -3,10 +3,13 @@
 Run against a LOCAL demo server only. Never exercise real payments, approvals or financial mutations.
 """
 import os
+import re
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from urllib.parse import urlsplit
+from playwright.sync_api import expect, sync_playwright
 
-BASE = os.environ.get("FRONTEND_TEST_URL", "http://127.0.0.1:8000")
+BASE = os.environ.get("FRONTEND_TEST_URL", "http://127.0.0.1:8000").rstrip("/")
+assert urlsplit(BASE).scheme == "http" and urlsplit(BASE).hostname in {"127.0.0.1", "localhost", "::1"}, "Use only an isolated local demo server"
 ART = Path("frontend-screenshots")
 ART.mkdir(exist_ok=True)
 
@@ -72,9 +75,14 @@ with sync_playwright() as p:
     wp = work.new_page()
     wp.on("pageerror", lambda exc: errors.append(str(exc)))
     wp.goto(BASE + "/login", wait_until="networkidle")
-    wp.locator("#email").fill("admin@demo.org")
-    wp.locator("#pw").fill("demo1234")
-    wp.locator('form[action="/login"] button[type="submit"], form[action="/login"] button').first.click()
+    wp.locator('[data-demo-email="admin@demo.org"]').click()
+    expect(wp.locator("#email")).to_have_value("admin@demo.org")
+    expect(wp.locator("#pw")).to_have_value("demo1234")
+    wp.locator('[data-password-toggle="pw"]').click()
+    expect(wp.locator("#pw")).to_have_attribute("type", "text")
+    wp.locator('[data-password-toggle="pw"]').click()
+    expect(wp.locator("#pw")).to_have_attribute("type", "password")
+    wp.locator('form[action="/login"] button[type="submit"]').click()
     wp.wait_for_url("**/admin", timeout=15000)
     assert wp.locator(".tl-sidebar").count() == 1
     capture(wp, "12-admin-dashboard.png")
@@ -86,6 +94,48 @@ with sync_playwright() as p:
         resp = wp.goto(BASE + path, wait_until="networkidle")
         assert resp and resp.status == 200, (path, resp.status if resp else None)
         capture(wp, filename)
+    # Check each role in a fresh browser context. Never bypass role authorization.
+    for email, path in (("admin2@demo.org", "/admin"), ("coord@demo.org", "/coordinator"), ("donor@demo.org", "/needs")):
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        page = ctx.new_page()
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(BASE + "/login")
+        page.locator(f'[data-demo-email="{email}"]').click()
+        expect(page.locator("#email")).to_have_value(email)
+        expect(page.locator("#pw")).to_have_value("demo1234")
+        page.locator('form[action="/login"] button[type="submit"]').click()
+        page.wait_for_url("**" + path, timeout=15000)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), (email, "mobile overflow")
+        capture(page, "role-" + email.split("@")[0] + ".png")
+        if email.startswith("coord"):
+            expect(page.locator("#voice-box")).to_be_visible()
+            expect(page.locator("#fairprice-box")).to_be_visible()
+            assert page.goto(BASE + "/admin").status == 403
+        if email.startswith("donor"):
+            assert page.goto(BASE + "/admin").status == 403
+            # TL-0005 is the open seeded demo need. Require explicit demo mode before submitting.
+            page.goto(BASE + "/case/TL-0005")
+            expect(page.get_by_text("Demo payment mode", exact=False)).to_be_visible()
+            page.locator("#amt").fill("10")
+            page.locator('#donate-form button[type="submit"]').click()
+            page.wait_for_url("**/donate/demo/order_demo_*")
+            page.locator('button[name="outcome"][value="failure"]').click()
+            page.wait_for_url(re.compile(r"/case/TL-0005\?err="))
+            page.locator("#amt").fill("10")
+            page.locator('#donate-form button[type="submit"]').click()
+            page.wait_for_url("**/donate/demo/order_demo_*")
+            page.locator('button[name="outcome"][value="success"]').click()
+            page.wait_for_url("**/receipt/*")
+            capture(page, "16-donor-demo-receipt.png")
+            page.get_by_role("link", name="Follow my rupee", exact=False).click()
+            page.wait_for_url("**/trail/*")
+            expect(page.locator("[data-actual-stage]")).to_have_count(8)
+            expect(page.locator('[data-actual-stage="1"]')).to_have_attribute("data-status", "recorded")
+            expect(page.locator('[data-actual-stage="8"]')).to_have_attribute("data-status", "pending")
+            page.locator('[data-real-route="7"]').click()
+            expect(page.locator("[data-real-state]")).to_have_text("Pending / not established")
+            capture(page, "17-donor-actual-journey-mobile.png")
+        ctx.close()
     assert not errors, "Browser JavaScript errors: " + "; ".join(errors)
     browser.close()
     print("Frontend smoke PASS; desktop/mobile/reduced-motion/screenshots and admin tools checked.")

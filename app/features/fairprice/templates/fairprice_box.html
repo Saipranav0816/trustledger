@@ -1,12 +1,9 @@
-<div class="hidden" id="fairprice-anchor"></div>
+<section id="fairprice-box" class="ex-price-panel" aria-labelledby="fairprice-title"><h3 id="fairprice-title">Fair-price check</h3><p class="small muted">Market snapshot: {{ snap.as_of }}</p><div id="fp-out" aria-live="polite">Add food items with quantity and price to compare.</div><noscript><p class="small muted">Enable JavaScript for interactive estimates. Server-side review checks still apply.</p></noscript></section>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  const items=document.getElementById('items');if(!items)return;
- const box=document.createElement('section');box.id='fairprice-box';box.className='ex-price-panel';
- const heading=document.createElement('h3');heading.textContent='Reference price comparison';
- const date=document.createElement('p');date.className='small muted';date.textContent='Market snapshot: '+{{ snap.as_of|tojson }};
- const out=document.createElement('div');out.id='fp-out';out.setAttribute('aria-live','polite');out.textContent='Add food items with quantity and price to compare.';
- box.append(heading,date,out);(document.getElementById('need-form-after-items')||document.getElementById('fairprice-anchor')).appendChild(box);
+ const box=document.getElementById('fairprice-box'),out=document.getElementById('fp-out');
+ const target=document.getElementById('need-form-after-items');if(target)target.appendChild(box);
  let timer=null,requestNumber=0;const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
  function line(label,value,cls=''){const row=document.createElement('div');row.className='ex-price-row';const name=document.createElement('b');name.textContent=label;const detail=document.createElement('span');detail.className=cls;detail.textContent=value;row.append(name,detail);out.append(row)}
  items.addEventListener('input',()=>{clearTimeout(timer);requestNumber++;timer=setTimeout(run,400)});

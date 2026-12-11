@@ -14,7 +14,7 @@
       <input type="hidden" name="next" value="{{ next }}">
       <div><label class="label" for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" required autofocus></div>
       <div><label class="label" for="pw">Password</label><div class="ex-password"><input class="input" id="pw" name="password" type="password" autocomplete="current-password" required><button class="btn-ghost btn-sm" type="button" data-password-toggle="pw" aria-pressed="false">Show</button></div></div>
-      <button class="btn btn-lg btn-block">Log in</button>
+      <button type="submit" class="btn btn-lg btn-block">Log in</button>
     </form>
     <p class="small" style="margin:14px 0 0;text-align:center">New donor? <a href="/register">Create an account</a></p>
     {% if demo_login_enabled or demo_enabled %}<section aria-labelledby="demo-login-heading" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
