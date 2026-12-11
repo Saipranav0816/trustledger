@@ -61,7 +61,7 @@ def list_cases(query: dict | None = None) -> list[dict]:
     return out
 
 
-def create(need: NeedIn, user: dict) -> dict:
+def create(need: NeedIn, user: dict, *, offline_meta: dict | None = None) -> dict:
     estimate = sum(i.qty * i.unit_cost for i in need.items)
     if estimate <= 0:
         raise CaseError("Estimated cost must be more than ₹0")
@@ -83,15 +83,21 @@ def create(need: NeedIn, user: dict) -> dict:
         "created_at": now(),
         "history": [{"state": PENDING, "at": now(), "by": user["name"]}],
     }
+    if offline_meta:
+        doc["_id"] = offline_meta["_id"]
+        for key in ("offline_uuid", "offline_digest", "intake_photo_sha256", "intake_photo_file"):
+            doc[key] = offline_meta[key]
     res = get_db().cases.insert_one(doc)
     doc["id"] = str(res.inserted_id)
     ledger.append("case.created", col="cases", ref_id=doc["id"], case_code=doc["code"],
-                  facts={"code": doc["code"], "estimate": estimate, "created_by": user["id"]},
+                  facts={"code": doc["code"], "estimate": estimate, "created_by": user["id"],
+                         **({k: doc[k] for k in ("offline_uuid", "offline_digest", "intake_photo_sha256", "intake_photo_file")} if offline_meta else {})},
                   extra={"title": doc["title"], "village": doc["beneficiary"]["village"],
                          "items": len(doc["items"])},
                   actor=ledger.actor_of(user))
     events.emit("case.created", {"case_id": doc["id"], "code": doc["code"], "by": user["id"]})
-    _maybe_auto_approve(doc, user)
+    if not offline_meta:
+        _maybe_auto_approve(doc, user)
     return doc
 
 

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b38"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./field.css"><title>TrustLedger Field · Offline</title></head>
+<body><header><b>TrustLedger / Field intake</b><a href="/coordinator">Online portal</a></header><main>
+<h1>Register a need offline</h1><p id="status" role="status">Preparing field app…</p>
+<p class="notice">Prepare this app while online and use a trusted, locked device. Drafts contain personal data and are stored locally in this browser (not encrypted by the app); they can be lost if browser storage is cleared. Never use a shared/public device. Nothing reaches TrustLedger until sync succeeds.</p>
+<form id="need" hidden>
+<label>Need title<input name="title" required minlength="4" maxlength="120"></label>
+<label>Description<textarea name="description" maxlength="2000"></textarea></label>
+<label>Beneficiary name<input name="ben_name" required minlength="2" maxlength="80"></label>
+<label>Beneficiary phone<input name="ben_phone" inputmode="tel" required placeholder="10-digit contact number"></label>
+<label>Village<input name="ben_village" required minlength="2" maxlength="80"></label>
+<div id="items"><div class="item"><label>Item<input name="item_name" required maxlength="80"></label><label>Quantity<input type="number" name="qty" required min="1" max="100000" value="1"></label><label>Unit cost ₹<input type="number" name="cost" required min="0" max="10000000"></label></div></div>
+<button id="add" type="button">Add item</button>
+<div class="pair"><label>Latitude<input type="number" step="any" name="lat" required min="-90" max="90"></label><label>Longitude<input type="number" step="any" name="lng" required min="-180" max="180"></label></div>
+<button id="gps" type="button">Get device location</button>
+<label>Intake photograph (optional, 4 MB maximum)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+<p>Photo is intake evidence, not proof of delivery. Offline time/location and camera hints are not independently authenticated.</p>
+<label class="check"><input name="consent" type="checkbox" required> I have permission to record this beneficiary's information on this device.</label>
+<button type="submit">Save to offline queue</button></form>
+<section><h2>Pending synchronization</h2><button id="sync" type="button">Sync now</button><button id="clear" type="button" class="secondary">Discard my local drafts</button><p id="queue-status" role="status"></p><ul id="queue"></ul></section>
+<p>Reconnect and sign in as the original coordinator to synchronize. Server-side validation, duplicate checks and administrator approval still apply. No funds, OTPs or case closures happen offline.</p></main>
+<script src="./field.js" defer></script></body></html>
