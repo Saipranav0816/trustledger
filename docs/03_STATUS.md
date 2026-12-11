@@ -3,6 +3,12 @@
 > Handoff document 3 of 3. Updated after every stage (newest entry on top of the log).
 > To continue the build: read `01_PLAN.md`, then `02_BUILD_STAGES.md`, then the "Next step" below. `04_MOCKS_AND_CONFIG.md` lists what is mock and how to make it real. `05_DEMO_SCRIPT.md` is the judge demo.
 
+## Test branch `frontend-lab` (12 Dec 2026, ~5:20 AM IST): bento grid + light glass trial
+- Branched from `final-website`, which stays untouched. Not deployed (`render.yaml` here still says `final-website`).
+- Home: the "Live numbers" band is replaced by a bento grid built from core data in `app/core/pages.py::_bento` (raised, spent, needs closed, ledger re-verified on load, latest delivery) plus add-on tiles through the new `home_bento` slot (dashboard spending verified, trust score ring, 80G, savings, reviews).
+- Light frosted glass only on the hero cards, the latest-delivery card, the phone "Donate" bar (new, above the tabs on public/donor pages) and the phone menu sheet. Solid background when the browser has no blur support or the user asks for reduced transparency.
+- Tests for what changed: related pytest files 46/46, e2e 63/63, browser smoke PASS, contrast OK on the new tiles.
+
 ## Current state (Sat 12 Dec 2026, ~4:45 AM IST): FINAL website on branch `final-website`
 - **Use this branch.** It starts from the newest ChatGPT work (`expo-frontend-validation-20261212`) plus the Claude review (PR #2), then reworks the frontend into one light, warm look. `render.yaml` and the CI workflow now point at `final-website`.
 - **Look:** `app/static/site.css` is the final layer, loaded last (Fraunces headings bundled in `app/static/fonts/`, Inter body, cream/clay/saffron). Logged-in pages are light too (the dark workspace rules were removed from `design-2026.css` / `exhibition.css` / `theme.css` / `life.css`). Older stylesheets still give component layout.

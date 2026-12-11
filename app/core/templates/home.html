@@ -30,8 +30,24 @@
   </div>
 </section>
 
-<section class="tl-band" aria-label="Live numbers from the record">
-  {{ slot('home') }}
+<section class="tl-bento-wrap" aria-labelledby="bento-title">
+  <div class="tl-section-head"><div><span class="tl-kicker">Live from the record</span><h2 id="bento-title">Every number here comes from the ledger.</h2></div><a class="btn-plain" href="/dashboard">Open the impact dashboard →</a></div>
+  <div class="tl-bento">
+    {% set b = bento %}
+    {% if b.latest %}<a class="tl-tile tl-tile-hero" href="/case/{{ b.latest.code }}" data-reveal>
+      <img src="/static/art/giving-landscape.svg" alt="" width="920" height="620" loading="lazy">
+      <span class="tl-glass tl-tile-hero-card"><span class="tl-tile-k">Latest delivery</span><b>{{ b.latest.title }}</b><span>{{ b.latest.beneficiary.village }} · {{ b.latest.spent|rupees }} spent · {{ labels[b.latest.state] }}</span><span class="tl-tile-link">See the bill, photo and confirmation →</span></span>
+    </a>{% endif %}
+    <div class="tl-tile tl-tile-accent" data-reveal><span class="tl-tile-k">Raised for families</span><span class="tl-tile-v">{{ b.raised|rupees }}</span><span class="tl-tile-s">from {{ b.donors }} donor{{ 's' if b.donors != 1 }}</span></div>
+    <div class="tl-tile" data-reveal><span class="tl-tile-k">Spent, with bills</span><span class="tl-tile-v">{{ b.spent|rupees }}</span><span class="tl-tile-s">{{ ((100 * b.spent / b.raised)|round|int) if b.raised else 0 }}% of what was raised</span></div>
+    <a class="tl-tile tl-tile-chain {{ 'is-bad' if not b.chain_ok }}" href="/ledger?verify=1" data-reveal>
+      <span class="tl-tile-k">Public ledger</span>
+      <span class="tl-tile-v tl-tile-v-sm"><span class="tl-seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{ 'M5 12l4 4 10-10' if b.chain_ok else 'M6 6l12 12M18 6 6 18' }}"/></svg></span>{{ 'Intact' if b.chain_ok else 'Needs checking' }}</span>
+      <span class="tl-tile-s">{{ b.entries }} entries re-checked just now. Press to check it yourself.</span>
+    </a>
+    <div class="tl-tile" data-reveal><span class="tl-tile-k">Needs closed with proof</span><span class="tl-tile-v">{{ b.closed }}<small>/{{ b.needs }}</small></span><span class="tl-tile-s">Bill, photo and the family's code</span></div>
+    {{ slot('home_bento') }}
+  </div>
 </section>
 
 <section class="tl-how" aria-labelledby="how-title">

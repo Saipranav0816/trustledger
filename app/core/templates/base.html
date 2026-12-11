@@ -78,6 +78,9 @@
     <div class="tl-footer2-bottom"><span>© 2026 {{ site.name }}</span><span>SDG 16 · Peace, justice and strong institutions</span>{% if site.demo_pay %}<span>Payments on this site are in demo mode.</span>{% endif %}</div>
   </footer>
 
+  {% if role in ('public','donor') and not here.startswith(('/case','/donate','/give','/login','/register','/receipt','/wall','/reviews','/contact','/tax')) %}
+  <div class="tl-donate-bar tl-glass" role="region" aria-label="Quick donate"><span><b>Help a family today</b><small>Every rupee is tracked</small></span><a class="btn btn-sm" href="/needs">Donate</a></div>
+  {% endif %}
   {# Phone: bottom tabs for this role + a "More" sheet with everything else #}
   {% set tabhrefs = TABS[role] if role in TABS else TABS['public'] %}
   <nav class="tabbar" aria-label="Quick menu">

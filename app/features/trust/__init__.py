@@ -100,8 +100,19 @@ def home_slot(request, **_):
                   f'<span class="btn-ghost">How it works →</span></a>')
 
 
+
+def bento_tile(request, **_):
+    s = score()["score"]
+    if s is None:
+        return Markup('<a class="tl-tile" href="/trust" data-reveal><span class="tl-tile-k">NGO Trust Score</span>'
+                      '<span class="tl-tile-v tl-tile-v-sm">Coming soon</span><span class="tl-tile-s">There is not enough data yet: it needs a few closed needs.</span></a>')
+    return Markup(f'<a class="tl-tile tl-tile-trust" href="/trust" data-reveal><span class="tl-tile-k">NGO Trust Score</span>'
+                  f'<span class="tl-tile-v">{s}<small>/100</small></span><span class="tl-ring" style="--p:{s}" aria-hidden="true"></span>'
+                  f'<span class="tl-tile-s">Worked out live from proof times, warnings and answered questions.</span></a>')
+
 def register(app):
     from app.core.web import add_template_dir, register_nav, register_slot
+    register_slot("home_bento", bento_tile)
 
     app.include_router(router)
     add_template_dir(str(Path(__file__).parent / "templates"))

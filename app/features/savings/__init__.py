@@ -106,8 +106,18 @@ def home_slot(request, **_):
                   f'<div class="small muted">Bills came in under plan on {t["needs"]} need{"" if t["needs"] == 1 else "s"}. Every bill is on the public ledger.</div></div></div>')
 
 
+
+def bento_tile(request, **_):
+    t = total()
+    if t["saved"] <= 0:
+        return ""
+    return Markup(f'<a class="tl-tile" href="/ledger" data-reveal><span class="tl-tile-k">Saved by smart buying</span>'
+                  f'<span class="tl-tile-v">{escape(rupees(t["saved"]))}</span>'
+                  f'<span class="tl-tile-s">Bills came in under plan on {t["needs"]} need{"" if t["needs"] == 1 else "s"}.</span></a>')
+
 def register(app):
     from app.core.web import register_slot
+    register_slot("home_bento", bento_tile)
     register_slot("case_side", case_slot)
     register_slot("trail", trail_slot)
     register_slot("receipt", receipt_slot)

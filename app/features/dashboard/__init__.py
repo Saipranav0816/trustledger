@@ -60,8 +60,17 @@ def home_slot(request, **_):
                   f'<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">{html}</section>')
 
 
+
+def bento_tile(request, **_):
+    s = stats()
+    flags = s["open_flags"]
+    return Markup(f'<a class="tl-tile" href="/dashboard" data-reveal><span class="tl-tile-k">Spending verified</span>'
+                  f'<span class="tl-tile-v">{s["verified_pct"]}%</span>'
+                  f'<span class="tl-tile-s">{flags} open red flag{"" if flags == 1 else "s"} being checked</span></a>')
+
 def register(app):
     from app.core.web import add_template_dir, register_nav, register_slot
+    register_slot("home_bento", bento_tile)
 
     app.include_router(router)
     add_template_dir(str(Path(__file__).parent / "templates"))

@@ -1,7 +1,7 @@
 name: XPO regression
 on:
   push:
-    branches: [final-website, expo-final, expo-frontend-redesign, expo-frontend-rebuild, expo-frontend-design-20261212, expo-frontend-validation-20261212]
+    branches: [final-website, frontend-lab, expo-final, expo-frontend-redesign, expo-frontend-rebuild, expo-frontend-design-20261212, expo-frontend-validation-20261212]
   workflow_dispatch:
 permissions:
   contents: read

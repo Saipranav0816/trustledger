@@ -97,8 +97,18 @@ def home_slot(request, **_):
     return Markup(templates.get_template("reviews_home.html").render(rows=rows, s=summary()))
 
 
+
+def bento_tile(request, **_):
+    s = summary()
+    if not s["count"]:
+        return ""
+    return Markup(f'<a class="tl-tile" href="/reviews" data-reveal><span class="tl-tile-k">Donor reviews</span>'
+                  f'<span class="tl-tile-v">{s["average"]}<small>/5</small></span>'
+                  f'<span class="tl-tile-s">From {s["count"]} donor{"s" if s["count"] != 1 else ""} who have given.</span></a>')
+
 def register(app):
     from app.core.web import add_template_dir, register_nav, register_slot
+    register_slot("home_bento", bento_tile)
 
     app.include_router(router)
     add_template_dir(str(Path(__file__).parent / "templates"))

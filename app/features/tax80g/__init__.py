@@ -175,8 +175,16 @@ def my_donations_slot(request, user=None, **_):
     return Markup(f'<p class="text-sm mt-4 border border-black p-2">{txt} Open any receipt and press “80G tax receipt”.</p>')
 
 
+
+def bento_tile(request, **_):
+    from markupsafe import Markup as _M
+    return _M('<a class="tl-tile" href="/faq" data-reveal><span class="tl-tile-k">Tax benefit</span>'
+              '<span class="tl-tile-v tl-tile-v-sm">80G receipts</span>'
+              '<span class="tl-tile-s">Add your PAN once and download a tax receipt for any gift.</span></a>')
+
 def register(app):
     from app.core.web import add_template_dir, register_nav, register_slot
+    register_slot("home_bento", bento_tile)
 
     app.include_router(router)
     add_template_dir(str(Path(__file__).parent / "templates"))

@@ -14,7 +14,25 @@ def home(request: Request):
     done = cases.list_cases({"state": {"$in": [cases.CLOSED, cases.PROOF_SUBMITTED, cases.ALLOCATED]}})
     done.sort(key=lambda c: c.get("created_at", ""), reverse=True)
     return render(request, "home.html", {"featured": open_[:3], "recent": done[:max(0, 3 - len(open_[:3]))],
-                                         "labels": cases.STATE_LABEL})
+                                         "labels": cases.STATE_LABEL, "bento": _bento(done)})
+
+
+def _bento(done: list) -> dict:
+    """Core numbers for the home bento grid (add-ons add their own tiles via the home_bento slot)."""
+    from app.core.ledger import service as ledger
+    from app.db import get_db
+    db = get_db()
+    live = list(db.cases.find({"state": {"$nin": ["PENDING", "REJECTED"]}}, {"raised": 1, "spent": 1, "state": 1}))
+    try:
+        chain = ledger.verify()
+    except Exception:
+        chain = {"ok": False, "checked": 0}
+    delivered = [c for c in done if c["state"] in ("PROOF_SUBMITTED", "CLOSED")]
+    return {"raised": sum(c.get("raised", 0) for c in live), "spent": sum(c.get("spent", 0) for c in live),
+            "needs": len(live), "closed": sum(1 for c in live if c["state"] == "CLOSED"),
+            "donors": len(db.donations.distinct("donor_id", {"status": "paid", "source": {"$ne": "leftover"}})),
+            "chain_ok": bool(chain.get("ok")), "entries": chain.get("checked", 0),
+            "latest": delivered[0] if delivered else None}
 
 
 from datetime import datetime as _dt, timezone as _tz
