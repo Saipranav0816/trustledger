@@ -6,7 +6,7 @@ def test_public_information_pages(client):
     for url, needle in (
         ("/about", "accountable giving"),
         ("/how-it-works", "Your contribution"),
-        ("/faq", "Answers built around evidence"),
+        ("/faq", "Answers to what people ask most"),
         ("/contact", "Send message"),
     ):
         response = client.get(url)

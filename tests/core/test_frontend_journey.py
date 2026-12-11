@@ -9,7 +9,7 @@ def test_public_illustrative_journey_and_navigation():
         assert response.status_code == 200
         html = response.text
         assert 'id="follow-my-rupee"' in html
-        assert "Illustrative journey" in html
+        assert "Follow My Rupee" in html
         assert 'data-rj-path' in html
         assert 'data-rj-coin' in html
         assert 'data-rj-next' in html

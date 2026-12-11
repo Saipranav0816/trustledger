@@ -1,10 +1,10 @@
 # TrustLedger
 
-NGO Donation and Resource Management System for the SDG 16 track. Every donated rupee is locked to an approved need, nothing closes without proof, and every action is written to a tamper-evident ledger that anyone can verify.
+NGO Donation and Resource Management System for the SDG 16 track. FastAPI + Jinja, MongoDB (or an in-memory demo database). Final website: branch `final-website`. Every donated rupee is locked to an approved need, nothing closes without proof, and every action is written to a tamper-evident ledger that anyone can verify.
 
 **The 5 steps:** Need → Approve → Donate → Deliver → Close. Donors can pick a need, or "give where it's needed most" (General Fund): an admin locks that money to approved needs, and the donor follows every share.
 
-Extras (each an add-on you can switch off in `FEATURES`): voice need entry in Kannada/Hindi/English, shared village item list, fair-price check, red flags (fake/reused photos, duplicates, overpricing), QR receipts and an animated rupee tracker, Live Wall for events, WhatsApp sharing, 80G receipts + yearly donation statement, alerts, My Impact card, concerns + Trust Score, staff signatures, admin 2FA.
+Extras (each an add-on you can switch off in `FEATURES`): donor reviews, voice need entry in Kannada/Hindi/English, shared village item list, fair-price check, red flags (fake/reused photos, duplicates, overpricing), QR receipts and an animated rupee tracker, Live Wall for events, WhatsApp sharing, 80G receipts + yearly donation statement, alerts, My Impact card, concerns + Trust Score, staff signatures, admin 2FA.
 
 ## Run it (2 minutes)
 
@@ -16,9 +16,9 @@ cp .env.example .env
 uvicorn app.main:app --reload                           # open http://localhost:8000
 ```
 
-No MongoDB, no internet and no payment keys are needed for the demo: it starts with an in-memory database, 9 sample needs (2 with planted fraud), a clearly labelled demo payment screen and a simulated SMS inbox. Logins (password `demo1234`): `admin@demo.org`, `admin2@demo.org`, `coord@demo.org`, `donor@demo.org`, `arjun@demo.org`, `meera@demo.org`.
+No MongoDB, no internet and no payment keys are needed for the demo: it starts with an in-memory database, 6 sample needs (2 with planted fraud), 3 sample donor reviews, a clearly labelled demo payment screen and a simulated SMS inbox. Logins (password `demo1234`): `admin@demo.org`, `admin2@demo.org`, `coord@demo.org`, `donor@demo.org`, `arjun@demo.org`, `meera@demo.org`.
 
-Tests: `python -m pytest -q`.
+Tests: `python -m pytest -q`, then `python tests/e2e_internal_check.py`. Browser/user tests (needs a running local server and Playwright): `python scripts/frontend_visual_smoke.py`.
 
 ## Docs (read in this order)
 
@@ -35,6 +35,6 @@ Tests: `python -m pytest -q`.
 
 ## Deploy (free)
 
-Render free web service + MongoDB Atlas free cluster. Click-by-click guide and demo-morning checklist: [docs/07_DEPLOY_GUIDE.md](docs/07_DEPLOY_GUIDE.md). `render.yaml` deploys branch `claude/project-thread-m75ra5` with auto-deploy on every push. Uploaded photos and bills are stored in MongoDB (`FILE_STORE=db`) because Render's free disk is wiped on restart.
+Render free web service + MongoDB Atlas free cluster. Click-by-click guide and demo-morning checklist: [docs/07_DEPLOY_GUIDE.md](docs/07_DEPLOY_GUIDE.md). `render.yaml` deploys branch `final-website` with auto-deploy on every push. Uploaded photos and bills are stored in MongoDB (`FILE_STORE=db`) because Render's free disk is wiped on restart.
 
 Secrets (`.env`) are never committed.

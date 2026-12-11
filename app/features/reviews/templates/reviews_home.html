@@ -1,0 +1,17 @@
+{% from "_stars.html" import stars %}
+<section class="tl-reviews" aria-labelledby="reviews-title">
+  <div class="tl-section-head">
+    <div><span class="tl-kicker">From our donors</span><h2 id="reviews-title">People who gave, in their own words.</h2></div>
+    <a class="tl-score" href="/reviews"><b>{{ s.average }}</b>{{ stars(s.average) }}<small>{{ s.count }} review{{ 's' if s.count != 1 }}</small></a>
+  </div>
+  <div class="tl-review-grid">
+    {% for r in rows %}
+    <figure class="tl-review" data-reveal>
+      {{ stars(r.rating) }}
+      <blockquote>{{ r.text }}</blockquote>
+      <figcaption><span class="tl-avatar" aria-hidden="true">{{ r.name[:1] }}</span><span><b>{{ r.name }}</b><small>{{ r.role }}{% if r.place %} · {{ r.place }}{% endif %}</small></span></figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  <p class="tl-center"><a class="btn-ghost" href="/reviews">Read all reviews</a></p>
+</section>

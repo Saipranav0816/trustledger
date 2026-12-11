@@ -1,13 +1,17 @@
 /* Gentle motion: reveal on scroll, count-up numbers, button ripple. Off with "reduce motion". */
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bar = document.querySelector('.topbar');
+  if (bar) { var onScroll = function(){ bar.classList.toggle('is-scrolled', window.scrollY > 8); }; onScroll(); window.addEventListener('scroll', onScroll, {passive: true}); }
+  if (!('IntersectionObserver' in window) || reduce) { document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('in'); }); }
   if (reduce) { document.querySelectorAll('svg.art').forEach(function(s){ if (s.pauseAnimations) s.pauseAnimations(); }); return; }
   document.documentElement.classList.add('js');
   // 1. Cards, steps, stats and tasks slide in as they come into view
   var items = document.querySelectorAll('.page .card, .page .step, .page .stat, .page .task, .page .ph, .page table.audit, .page .section-title');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold: .08});
-    items.forEach(function(el, i){ el.classList.add('reveal'); el.style.transitionDelay = Math.min((i % 6) * 70, 350) + 'ms'; io.observe(el); });
+    items.forEach(function(el, i){ if (el.hasAttribute('data-reveal')) return; el.classList.add('reveal'); el.style.transitionDelay = Math.min((i % 6) * 70, 350) + 'ms'; io.observe(el); });
+    document.querySelectorAll('[data-reveal]').forEach(function(el){ io.observe(el); });
   }
   // 2. Money and counts count up (only plain numbers like "₹12,345", "40%", "17")
   function countUp(el){

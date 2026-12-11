@@ -129,5 +129,5 @@ footer.site{background:#38251d;color:#f3e2cc}footer.site::before{display:none}
 .hash,td.hash{white-space:normal;overflow-wrap:anywhere}
 .tl-home-note{margin-top:32px;padding:clamp(24px,5vw,56px)}
 body.tl-workspace{background-image:none}
-@media(min-width:900px){body.tl-workspace{background-color:#3c2920}}
+
 @media(prefers-reduced-motion:reduce){.tl-hero-art *{animation:none!important}}

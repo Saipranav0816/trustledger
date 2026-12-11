@@ -5,7 +5,7 @@ services:
     name: trustledger-expo
     runtime: python
     plan: free
-    branch: expo-final
+    branch: final-website
     autoDeploy: true            # every push to the branch redeploys (about 2-3 min)
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1   # ONE worker: the in-memory DB lives in one process

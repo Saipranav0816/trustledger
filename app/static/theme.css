@@ -246,7 +246,7 @@ h1{font-size:clamp(32px,4vw,52px);font-weight:500;letter-spacing:-.035em}h2{font
 @keyframes tl-flow{to{stroke-dashoffset:-200}}
 footer.site{background:#38251d;color:#f3e2cc;padding:36px clamp(20px,5vw,72px);text-align:left}footer.site a{color:#f3e2cc}
 .tl-footer{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;max-width:1328px;margin:auto}.tl-footer nav{display:flex;gap:18px;flex-wrap:wrap}
-@media(min-width:900px){body.tl-workspace{background:#3c2920}body.tl-workspace main.page{background:var(--cream);border-radius:24px;margin:24px auto;width:calc(100% - 48px)}}
+
 @media(max-width:1100px){.topbar .nav a{padding:8px 5px}.topbar .wrap{gap:10px}}
 @media(max-width:899px){footer.site{padding-bottom:100px}.tl-hero{min-height:0!important}.tl-hero-art{max-width:340px}}
 @media(max-width:639px){.tl-hero h1{font-size:40px}.topbar .wrap{min-height:64px}.logo{font-size:22px}.card{padding:18px}}

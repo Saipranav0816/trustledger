@@ -1,6 +1,6 @@
 # 07 — Put TrustLedger online (free): Atlas + Render, click by click
 
-Both services are free with no card: **MongoDB Atlas Free cluster** keeps the data, and a **Render free web service** runs the app. Every push to the branch `claude/project-thread-m75ra5` redeploys the site by itself in about 2 to 3 minutes. The data stays in Atlas through redeploys.
+Both services are free with no card: **MongoDB Atlas Free cluster** keeps the data, and a **Render free web service** runs the app. Every push to the branch `final-website` redeploys the site by itself in about 2 to 3 minutes. The data stays in Atlas through redeploys.
 
 Free plan limits (checked 9 Dec 2026):
 - **Render:** the site sleeps after 15 minutes with no visitors, and the first visit after that takes about 1 minute to wake. It has 750 free hours a month. The disk is wiped on every restart, so uploaded photos and bills are stored in MongoDB (`FILE_STORE=db`).
@@ -36,7 +36,7 @@ Free plan limits (checked 9 Dec 2026):
 3. Fill in the form:
    - **Name:** `trustledger`. The site address will be `https://trustledger.onrender.com`, or that name with a few extra letters if it is taken.
    - **Language:** Python 3.
-   - **Branch:** `claude/project-thread-m75ra5`. Do not use main.
+   - **Branch:** `final-website`. Do not use main.
    - **Region:** Singapore, the closest to India.
    - **Build Command:** `pip install -r requirements.txt`
    - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`

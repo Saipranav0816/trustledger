@@ -152,6 +152,8 @@ def render(request, name: str, ctx: dict | None = None, status_code: int = 200):
         and settings.auto_seed
         and settings.payment_mode == "demo"
     )
+    from app.core.donations.service import gateway
+    ctx.setdefault("site", {"name": settings.ngo_name, "address": settings.ngo_address, "demo_pay": gateway() == "demo"})
     ctx.setdefault("demo_enabled", demo_enabled)
     ctx.setdefault("demo_login_enabled", demo_login)
     ctx["request"] = request

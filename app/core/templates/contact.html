@@ -1,16 +1,27 @@
-{% extends "base.html" %}{% block title %}Contact{% endblock %}
+{% extends "base.html" %}{% block title %}Contact us{% endblock %}
 {% block content %}
 <div class="tl-contact">
-<div><span class="eyebrow">Get in touch</span><h1>We're here to help.</h1><p class="lead">Questions about giving, evidence, partnership or platform access? Send a private request to the TrustLedger administration team.</p><div class="card"><h3>What happens next?</h3><p>Messages are stored privately in the administration inbox. No email confirmation is sent automatically; response times are not guaranteed.</p><p class="small muted">Please do not share passwords, account secrets, bank details or sensitive beneficiary information.</p><a href="/faq">Read frequently asked questions →</a></div></div>
-<div class="card">
-{% if sent %}<div role="status" class="flash"><span>✓</span><span>Your message was saved in the administration inbox. No email was sent.</span></div>{% endif %}
-{% if error %}<div role="alert" class="flash is-bad"><span>!</span><span>{{ error }}</span></div>{% endif %}
-<form method="post" action="/contact" class="stack">
-<div><label for="contact-name" class="label">Your name</label><input id="contact-name" class="input" name="name" maxlength="80" autocomplete="name" value="{{ (values or {}).get('name','') }}" required></div>
-<div><label for="contact-email" class="label">Email address</label><input id="contact-email" class="input" name="email" type="email" maxlength="255" autocomplete="email" value="{{ (values or {}).get('email','') }}" required></div>
-<div><label for="contact-subject" class="label">Subject</label><select id="contact-subject" class="input" name="subject" required><option value="" disabled {% if not (values or {}).get('subject') %}selected{% endif %}>Choose a subject</option>{% for s in subjects %}<option value="{{ s }}" {% if (values or {}).get('subject') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
-<div class="tl-honeypot" aria-hidden="true"><label for="contact-website">Leave this empty</label><input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-<div><label for="contact-message" class="label">Your message</label><textarea id="contact-message" class="input" name="message" minlength="10" maxlength="2000" rows="6" required>{{ (values or {}).get('message','') }}</textarea><p class="small muted">10–2000 characters. Stored for administration follow-up.</p></div>
-<button class="btn btn-lg btn-block" type="submit">Send message →</button>
-</form></div></div>
+  <div>
+    <section class="tl-page-hero" style="padding-bottom:0"><span class="tl-kicker">Contact us</span><h1>We'd love to hear from you.</h1>
+    <p class="lead">A question about a gift, an idea for a partnership, or something that doesn't look right? Write to us and the team will get back to you.</p></section>
+    <div class="tl-contact-ways">
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>Visit</b><span>{{ site.address }}</span></div></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg><div><b>Write</b><span>Use the form. Messages go straight to the admin team's private inbox.</span></div></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M12 8v5M12 16h.01"/></svg><div><b>Something wrong with a need?</b><span>Open the need and use "Raise a concern". It's public, and an admin has to answer it.</span></div></div>
+    </div>
+  </div>
+  <div class="card" style="padding:clamp(20px,3vw,32px)">
+    {% if sent %}<div role="status" class="flash"><span>✓</span><span>Thank you. Your message reached the admin team.</span></div>{% endif %}
+    {% if error %}<div role="alert" class="flash is-bad"><span>!</span><span>{{ error }}</span></div>{% endif %}
+    <form method="post" action="/contact" class="stack">
+      <h2 style="font-size:24px;margin:0">Send a message</h2>
+      <div><label for="contact-name" class="label">Your name</label><input id="contact-name" class="input" name="name" maxlength="80" autocomplete="name" value="{{ (values or {}).get('name','') }}" required></div>
+      <div><label for="contact-email" class="label">Email address</label><input id="contact-email" class="input" name="email" type="email" maxlength="255" autocomplete="email" value="{{ (values or {}).get('email','') }}" required></div>
+      <div><label for="contact-subject" class="label">What is it about?</label><select id="contact-subject" class="input" name="subject" required><option value="" disabled {% if not (values or {}).get('subject') %}selected{% endif %}>Choose a topic</option>{% for s in subjects %}<option value="{{ s }}" {% if (values or {}).get('subject') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="tl-honeypot" aria-hidden="true"><label for="contact-website">Leave this empty</label><input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <div><label for="contact-message" class="label">Your message</label><textarea id="contact-message" class="input" name="message" minlength="10" maxlength="2000" rows="6" required>{{ (values or {}).get('message','') }}</textarea><p class="small muted">Please don't include passwords or bank details.</p></div>
+      <button class="btn btn-lg btn-block" type="submit">Send message</button>
+    </form>
+  </div>
+</div>
 {% endblock %}

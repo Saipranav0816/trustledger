@@ -10,7 +10,7 @@
   'ALLOCATED':'Funds allocated. Procurement, delivery and proof must be checked separately.',
   'PROOF_SUBMITTED':'Delivered. An admin is checking the bill, photo and the family\'s confirmation.',
   'CLOSED':'Delivered and verified. Every rupee is accounted for below.', 'REJECTED':'This need was not approved.'} %}
-<div class="next-step"><span style="font-size:20px">{{ '✅' if case.state == 'CLOSED' else '👉' }}</span><div><b>Where it stands:</b> {{ NEXT.get(case.state, '') }}</div></div>
+<div class="next-step"><span class="tl-next-ic" style="color:var(--primary);display:flex">{% if case.state == 'CLOSED' %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>{% else %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{% endif %}</span><div><b>Where it stands:</b> {{ NEXT.get(case.state, '') }}</div></div>
 <div class="grid" id="case-grid" style="gap:24px;align-items:start">
   <div class="stack" style="min-width:0">
     <div class="card">
@@ -29,9 +29,9 @@
     <div class="card">
       <div class="eyebrow">Evidence archive</div><h2 class="ex-subtitle">Where the money went</h2>
       <div class="stack" style="margin-top:10px">
-        {% for p in purchases %}<div class="row" style="justify-content:space-between"><div>🧾 <b>Bill {{ p.invoice_no }}</b> <span class="muted small">· {{ p.vendor }} · {{ p.amount|rupees }}</span></div><a class="hash" href="/uploads/{{ p.invoice_public }}" title="File fingerprint (SHA-256)">{{ p.invoice_sha256[:16] }}…</a></div>{% endfor %}
-        {% for ph in photos %}<div class="row" style="justify-content:space-between"><div>📷 <b>Delivery photo</b> <span class="muted small">· {{ ph.at|ist }} · GPS from {{ ph.gps_source }}</span></div><a class="hash" href="/uploads/{{ ph.public_file }}">{{ ph.sha256[:16] }}…</a></div>{% endfor %}
-        {% for o in otps %}<div>✅ <b>{{ {'beneficiary': 'Family confirmed with their own code', 'witness': 'Confirmed by a village witness', 'paper': 'Paper slip (weaker proof, admin checked)'}[o.method or 'beneficiary'] }}</b> <span class="muted small">· {{ o.verified_at|ist }}</span></div>{% endfor %}
+        {% for p in purchases %}<div class="row" style="justify-content:space-between"><div><b>Bill {{ p.invoice_no }}</b> <span class="muted small">· {{ p.vendor }} · {{ p.amount|rupees }}</span></div><a class="hash" href="/uploads/{{ p.invoice_public }}" title="File fingerprint (SHA-256)">{{ p.invoice_sha256[:16] }}…</a></div>{% endfor %}
+        {% for ph in photos %}<div class="row" style="justify-content:space-between"><div><b>Delivery photo</b> <span class="muted small">· {{ ph.at|ist }} · GPS from {{ ph.gps_source }}</span></div><a class="hash" href="/uploads/{{ ph.public_file }}">{{ ph.sha256[:16] }}…</a></div>{% endfor %}
+        {% for o in otps %}<div><b>{{ {'beneficiary': 'Family confirmed with their own code', 'witness': 'Confirmed by a village witness', 'paper': 'Paper slip (weaker proof, admin checked)'}[o.method or 'beneficiary'] }}</b> <span class="muted small">· {{ o.verified_at|ist }}</span></div>{% endfor %}
       </div>
     </div>
     {% endif %}
@@ -69,7 +69,7 @@
             <button type="button" class="btn-ghost btn-sm" onclick="amt.value={{ remaining }}">All {{ remaining|rupees }}</button></div>
           <input class="input" id="amt" name="amount" type="number" inputmode="numeric" min="10" max="{{ remaining }}" value="{{ [500, remaining]|min }}" required></div>
           <button type="submit" class="btn btn-lg btn-block">Give now — continue to payment →</button>
-          <p class="tiny muted" style="margin:0">🔒 Locked to {{ case.code }} only. You get a receipt with a QR to follow every rupee.</p>
+          <p class="tiny muted" style="margin:0">Locked to {{ case.code }} only. You get a receipt with a QR to follow every rupee.</p>
           {% if gateway == 'demo' %}<p class="tiny" style="margin:0"><span class="badge b-warn">Demo payment mode · no real money</span></p>{% endif %}
           <div id="donate-err" class="bad small" role="alert" aria-live="polite"></div>
           {% if gateway == 'razorpay' %}<p class="tiny muted">Payment is handled by the configured Razorpay checkout. Check the gateway mode before completing a payment.</p>{% endif %}

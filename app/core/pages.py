@@ -11,7 +11,10 @@ def home(request: Request):
     from app.core.cases import service as cases
     open_ = cases.list_cases({"state": {"$in": list(cases.OPEN_FOR_DONATIONS)}})
     open_.sort(key=lambda c: (c.get("cap") or 0) - c.get("raised", 0), reverse=True)
-    return render(request, "home.html", {"featured": open_[:3], "labels": cases.STATE_LABEL})
+    done = cases.list_cases({"state": {"$in": [cases.CLOSED, cases.PROOF_SUBMITTED, cases.ALLOCATED]}})
+    done.sort(key=lambda c: c.get("created_at", ""), reverse=True)
+    return render(request, "home.html", {"featured": open_[:3], "recent": done[:max(0, 3 - len(open_[:3]))],
+                                         "labels": cases.STATE_LABEL})
 
 
 from datetime import datetime as _dt, timezone as _tz

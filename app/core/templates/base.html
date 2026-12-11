@@ -13,19 +13,17 @@
   <link rel="stylesheet" href="/static/expo.css">
   <link rel="stylesheet" href="/static/design-2026.css">
   <link rel="stylesheet" href="/static/exhibition.css">
+  <link rel="stylesheet" href="/static/site.css">
   <link rel="icon" type="image/svg+xml" href="/static/art/brand.svg">
 </head>
 {% set role = user.role if user else 'public' %}
 {% set links = nav_for(user.role if user else None) %}
 {% set here = request.url.path %}
-{% set PRI = {'admin':['/admin','/admin/ai-auditor','/admin/emergency','/admin/risk','/admin/fund','/needs','/admin/stock','/catalog','/ledger','/coordinator','/admin/tax','/wall','/admin/flags','/admin/concerns'],
+{% set PRI = {'admin':['/admin','/admin/emergency','/admin/risk','/admin/fund','/needs','/admin/stock','/catalog','/ledger','/coordinator','/admin/tax','/wall','/admin/flags','/admin/concerns'],
    'coordinator':['/coordinator','/catalog','/needs','/sms-inbox','/ledger'],
    'donor':['/needs','/give','/my-donations','/my-impact','/dashboard','/ledger','/trust'], 'public':['/needs','/dashboard','/ledger','/trust']} %}
 {% set ns = namespace(o=[]) %}{% for h in PRI.get(role, []) %}{% for n in links if n.href == h %}{% set ns.o = ns.o + [n] %}{% endfor %}{% endfor %}
 {% for n in links if n not in ns.o %}{% set ns.o = ns.o + [n] %}{% endfor %}{% set links = ns.o %}
-{% set ICON = {'/':'🏠','/needs':'🤲','/dashboard':'📊','/ledger':'🔗','/trust':'⭐','/my-donations':'🧾','/my-impact':'🌱',
-   '/coordinator':'✍️','/catalog':'🧺','/sms-inbox':'💬','/admin':'✅','/admin/stock':'📦','/admin/witnesses':'🧑‍🤝‍🧑',
-   '/admin/tax':'🧾','/give':'💛','/admin/fund':'💰','/admin/flags':'🚩','/admin/concerns':'💬','/wall':'📺','/admin/demo-tools':'🧪','/login':'👤'} %}
 {% set TABS = {'public':['/','/needs','/dashboard','/ledger'],'donor':['/','/needs','/my-donations','/my-impact'],
    'coordinator':['/coordinator','/catalog','/needs','/ledger'],'admin':['/admin','/needs','/admin/stock','/ledger']} %}
 {% set SHORT = {'/':'Home','/my-donations':'My gifts','/coordinator':'Post need','/sms-inbox':'SMS inbox','/admin':'Today','/my-impact':'Impact'} %}
@@ -58,7 +56,7 @@
       <div class="tl-side-label">{{ role|capitalize }} workspace</div>
       <nav aria-label="All workspace pages"><a href="/" {% if here == '/' %}aria-current="page"{% endif %}>Home</a>
       {% for n in links if n.href != '/' %}<a href="{{ n.href }}" {% if here == n.href %}aria-current="page"{% endif %}><span class="tl-nav-marker" aria-hidden="true"></span>{{ n.label }}</a>{% endfor %}</nav>
-      <div class="tl-side-foot">Trust through evidence.<br><small>Every action leaves a trace.</small></div>
+      
     </aside>
     {% endif %}
     <main class="page" data-route="{{ here }}" id="main-content" tabindex="-1">
@@ -66,8 +64,18 @@
     {% block content %}{% endblock %}
   </main>
   </div>
-  <footer class="site">
-    <div class="tl-footer"><div><strong>Trust Ledger</strong><p>Every rupee has a purpose. Every action leaves a trace.</p><small>SDG 16 · Transparent and accountable giving</small></div><nav aria-label="Footer"><a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/#follow-my-rupee">Follow My Rupee</a><a href="/needs">Explore needs</a><a href="/dashboard">Impact</a><a href="/trust">Trust &amp; transparency</a><a href="/ledger?verify=1">Verify the ledger</a></nav></div>
+  <footer class="site tl-site-footer">
+    <div class="tl-footer2">
+      <div class="tl-footer2-brand">
+        <a href="/" class="logo"><img src="/static/art/brand.svg" width="36" height="36" alt=""><span>Trust Ledger</span></a>
+        <p>Every rupee has a purpose. Every action leaves a trace.</p>
+        <address>{{ site.address }}</address>
+      </div>
+      <nav aria-label="Give"><h2>Give</h2><a href="/needs">Open needs</a><a href="/give">Give where it's needed most</a><a href="/#follow-my-rupee">Follow My Rupee</a><a href="/reviews">Donor reviews</a></nav>
+      <nav aria-label="Transparency"><h2>Transparency</h2><a href="/ledger">Public record</a><a href="/ledger?verify=1">Verify the ledger</a><a href="/dashboard">Impact dashboard</a><a href="/trust">Trust score</a></nav>
+      <nav aria-label="Organisation"><h2>About us</h2><a href="/about">Our story</a><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a><a href="/contact">Contact</a></nav>
+    </div>
+    <div class="tl-footer2-bottom"><span>© 2026 {{ site.name }}</span><span>SDG 16 · Peace, justice and strong institutions</span>{% if site.demo_pay %}<span>Payments on this site are in demo mode.</span>{% endif %}</div>
   </footer>
 
   {# Phone: bottom tabs for this role + a "More" sheet with everything else #}

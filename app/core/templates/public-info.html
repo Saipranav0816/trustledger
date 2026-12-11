@@ -1,27 +1,49 @@
 {% extends "base.html" %}
-{% block title %}{{ {'about':'About','how':'How it works','faq':'Frequently asked questions'}.get(section,'Information') }}{% endblock %}
+{% block title %}{{ {'about':'Our story','how':'How it works','faq':'Questions and answers'}.get(section,'Information') }}{% endblock %}
 {% block content %}
 <div class="tl-info">
 {% if section == 'about' %}
-<span class="eyebrow">Our purpose</span><h1>A kinder tomorrow needs accountable giving.</h1>
-<p class="lead">TrustLedger connects donors, coordinators and reviewers around a recorded journey: approved needs, contributions, procurement, delivery evidence and independent review.</p>
-<div class="tl-info-grid"><article class="card"><h2>Giving with purpose</h2><p>Choose an eligible need or support the General Fund. Pooled gifts are allocated later to approved needs, with individual shares recorded.</p></article><article class="card"><h2>Evidence with context</h2><p>Invoices, delivery proof, review outcomes and unresolved concerns inform case status. A receipt or ledger entry alone cannot guarantee an outcome.</p></article><article class="card"><h2>Trust through checks</h2><p>Ledger verification checks recorded integrity and reconciliation. It is distinct from proving real-world delivery, and independent external anchors need a trusted reference.</p></article></div>
+<section class="tl-page-hero"><span class="tl-kicker">Our story</span><h1>Giving works better when you can see it work.</h1>
+<p class="lead">TrustLedger began as a student project for SDG 16 with one question: why should anyone have to just trust that a donation arrived? We built a way for small NGOs to show every step, from the family's need to the shop bill to the moment the help is handed over. It's honest, accountable giving.</p></section>
+<div class="tl-values">
+  <div><b>1 need</b>Every gift is locked to one approved need, or shared from the General Fund with a record of each share.</div>
+  <div><b>3 proofs</b>A bill, a geo-tagged photo and the family's own confirmation, checked before anything closes.</div>
+  <div><b>0 hidden steps</b>Every action is written to a public record that anyone can check.</div>
+</div>
+<div class="tl-info-grid">
+  <article class="card"><h2>For donors</h2><p>Pick a family or let us place your gift where it's needed most. Your receipt follows the money all the way, and you get a message at every step.</p></article>
+  <article class="card"><h2>For field workers</h2><p>Post a need in Kannada, Hindi or English by speaking into the phone. The app checks prices against the market as you type, and works offline in the village.</p></article>
+  <article class="card"><h2>For the NGO</h2><p>One simple to-do list, automatic red flags for fake or reused photos and overpricing, and a trust score that only goes up by doing the work well.</p></article>
+</div>
+<section class="card" style="padding:28px"><span class="tl-kicker">The team</span><h2 style="margin-top:8px">Built at RNSIT, Bengaluru</h2><p class="muted">A community project by computer science students, for the SDG 16 track: peace, justice and strong institutions. The NGO details on this site are sample values for the demo.</p></section>
+
 {% elif section == 'how' %}
-<span class="eyebrow">The accountability process</span><h1>Your contribution, from intention to evidence.</h1>
-<p class="lead">Follow the stages below. Actual transactions can have pending allocations, incomplete deliveries or unresolved review.</p>
-<div class="tl-info-grid">{% for heading,body in [('Record a need','A coordinator submits a documented requirement.'),('Review and approve','An authorized reviewer decides eligibility and cap, with separation of duties.'),('Contribute','Donors select an eligible need or the General Fund; a successful payment is recorded.'),('Allocate and procure','Approved allocations and documented purchases establish the financial trail.'),('Deliver and review','Evidence is submitted, mandatory checks are reviewed and unresolved flags must be addressed.'),('Check the public ledger','The public record and available integrity checks can be inspected separately from real-world verification.')] %}<article class="card"><span class="eyebrow">Step {{ loop.index }}</span><h2>{{ heading }}</h2><p>{{ body }}</p></article>{% endfor %}</div>
-<p><a class="btn" href="/#follow-my-rupee">Experience Follow My Rupee →</a></p>
+<section class="tl-page-hero"><span class="tl-kicker">How it works</span><h1>Your contribution, from a family's need to proof of delivery.</h1>
+<p class="lead">Five people-checked steps. Each one leaves a record you can open.</p></section>
+<ol class="tl-steps-list">
+  <li><div><h2>A need is posted</h2><p>A field coordinator visits the family and lists exactly what they need and what each item costs. Prices are compared with the market straight away.</p></div></li>
+  <li><div><h2>An admin approves it</h2><p>Someone other than the coordinator checks the need and sets a spending cap. The family's name and phone number stay private.</p></div></li>
+  <li><div><h2>You give</h2><p>Your gift is locked to that need and can't be spent on anything else. If you'd rather not choose, the General Fund shares your gift to approved needs and tells you where it went.</p></div></li>
+  <li><div><h2>Items are bought and delivered</h2><p>The shop bill is uploaded. At the door, the coordinator takes a geo-tagged photo and the family confirms with a code sent to their phone, or through a village witness.</p></div></li>
+  <li><div><h2>A second person checks, then it closes</h2><p>Red flags such as a reused photo, a photo taken far away or a price well above market must be cleared first. Any money left over moves to the General Fund.</p></div></li>
+</ol>
+<div class="card" style="padding:24px"><h2 style="font-size:22px">And the public record?</h2><p class="muted" style="margin:0">Every step is written to a ledger where each line is sealed with a code made from the line before it. Change one rupee and the seal breaks. Anyone can press "Verify" to check it, and a daily fingerprint is published on GitHub.</p></div>
+<p style="margin-top:24px"><a class="btn" href="/#follow-my-rupee">See it as a journey: Follow My Rupee</a></p>
+
 {% else %}
-<span class="eyebrow">Questions and answers</span><h1>Answers built around evidence.</h1>
-<p class="lead">What can the platform verify, and what remains dependent on review?</p>
+<section class="tl-page-hero"><span class="tl-kicker">Questions and answers</span><h1>Answers to what people ask most.</h1>
+<p class="lead">Can't find yours? <a href="/contact">Send us a message</a>.</p></section>
 <div class="tl-faq">
-<details><summary>Can I track a particular donation?</summary><p>Signed-in donors can open My Donations and follow recorded events and allocations. Pooled General Fund contributions may be allocated across needs.</p></details>
-<details><summary>Does a verified ledger prove delivery?</summary><p>No. The ledger can check chain integrity and recorded facts. Real-world delivery also requires relevant evidence and independent review.</p></details>
-<details><summary>Does every contribution reach one need immediately?</summary><p>No. Direct contributions and pooled General Fund gifts have different allocation paths. Pending or partial allocations are shown as such.</p></details>
-<details><summary>Can I raise concerns about a need?</summary><p>Open a need page and use its public concern form where available. Contact support privately for account or platform matters.</p></details>
-<details><summary>Are these transactions real?</summary><p>Exhibition deployments may use seeded demonstration records and simulated payments. Demo operations must not be treated as real money transfers.</p></details>
+<details open><summary>How do I know my money reached the family?</summary><p>Open your receipt and press "Follow my rupee". You'll see the purchase bill, the delivery photo and the family's confirmation as each one is added. You also get a message at every step.</p></details>
+<details><summary>Can I give without picking a family?</summary><p>Yes. Choose "Give where it's needed most". An admin shares your gift to approved needs, oldest gifts first, and you're told which needs it went to.</p></details>
+<details><summary>What happens to money left over?</summary><p>Each need has a cap, so it stops taking gifts when it's full. If the bills come in under plan, the rest moves to the General Fund to help the next family. The record shows the move.</p></details>
+<details><summary>Does a "verified" ledger prove the delivery happened?</summary><p>On its own, no. The ledger proves the records haven't been changed. The delivery itself is shown by the bill, the photo and the family's confirmation, which a second person checks.</p></details>
+<details><summary>How are fake photos or inflated prices caught?</summary><p>The app compares each delivery photo with earlier ones, checks where and when it was taken, and compares item prices with the market. Anything odd raises a red flag, and a need with an open flag can't close.</p></details>
+<details><summary>Is my personal information safe?</summary><p>Families' names and phone numbers are masked on every public page. Donors' names appear only in their own receipts and to staff.</p></details>
+<details><summary>Can I get an 80G tax receipt?</summary><p>Yes. Add your PAN and address once in your account, then open any receipt and press "80G tax receipt". Admins can export the yearly donor statement.</p></details>
+<details><summary>Are payments on this site real?</summary><p>Not in this demo. Payments go through a clearly labelled demo gateway and no real money moves. The same flow switches to Razorpay when the NGO adds its keys.</p></details>
 </div>
 {% endif %}
-<div class="tl-info-actions"><a class="btn" href="/needs">Explore approved needs</a><a class="btn-ghost" href="/ledger?verify=1">Verify the ledger</a><a class="btn-ghost" href="/contact">Contact support</a></div>
+<div class="tl-info-actions"><a class="btn" href="/needs">Find a need to support</a><a class="btn-ghost" href="/ledger?verify=1">Check the public record</a><a class="btn-ghost" href="/contact">Contact us</a></div>
 </div>
 {% endblock %}

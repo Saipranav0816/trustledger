@@ -257,6 +257,15 @@ def seed_demo() -> bool:
                                     "by_name": "A villager", "by_user": None, "status": "open", "at": cases.now()})
             ledger.append("concern.raised", case_code=c[5]["code"], extra={"text": "Are the solar lamps bought locally or online?"},
                           actor="public")
+    from app.features import is_on as _on
+    if _on("reviews"):
+        from app.features import reviews
+        for who, days, rating, text, place in [
+            (divya, 4, 5, "I gave for a school kit and two weeks later I could see the shop bill and a photo from the village. First time I have actually seen where my money went.", "Bengaluru"),
+            (meera, 3, 5, "The solar lamp need showed exactly what each item cost. I liked that the money stays locked to that family until the proof is checked.", "Mysuru"),
+            (arjun, 1, 4, "I chose 'give where it's needed most' and got a message when my money was shared to a need. Would love more photos, but the record is very clear.", "Bengaluru")]:
+            with _at(days, 20):
+                reviews.add_or_update(who, rating, text, place)
     post(6, 1, 14)  # same family phone as TL-0001: the planted duplicate
     made = list(c.values())
     log.info("Demo data loaded: %d needs", len(made))

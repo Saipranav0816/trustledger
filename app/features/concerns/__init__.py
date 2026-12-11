@@ -83,7 +83,7 @@ def admin_banner(request, **_):
     if not n:
         return ""
     return Markup(f'<a href="/admin/concerns" class="flash" style="text-decoration:none;justify-content:space-between;background:var(--warn-soft);color:var(--warn-text)">'
-                  f'<span>💬 <b>{escape(n)} public question{"s" if n != 1 else ""}</b> waiting for your answer.</span><b>Answer →</b></a>')
+                  f'<span><b>{escape(n)} public question{"s" if n != 1 else ""}</b> waiting for your answer.</span><b>Answer →</b></a>')
 
 
 def register(app):

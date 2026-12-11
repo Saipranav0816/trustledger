@@ -1,14 +1,14 @@
 /* Original SVG cinematic path. This is illustrative only: no payment, evidence or ledger mutation. */
 (()=>{'use strict';const root=document.querySelector('[data-rupee-journey]');if(!root)return;
 const stages=[
-['Contribution','Every contribution begins with a choice.','A donor selects an approved need or contributes to the General Fund. A public record is not proof of an actual payment.'],
-['Need','A real need. A defined purpose.','Coordinators record the requirement. Review and approval determine whether the need can receive allocated support.'],
-['Approval & allocation','Your contribution has a destination.','Approved caps limit allocations. General Fund gifts may be pooled and later shared across eligible needs, with each share recorded.'],
-['Procurement','Every expenditure leaves a record.','Purchases and invoices connect expenditure to an approved purpose. Records must be checked against actual financial entries.'],
-['Delivery & evidence','Giving becomes meaningful through delivery.','Delivery evidence may include bills, photographs and beneficiary confirmation where applicable; evidence can still require independent review.'],
-['Independent review','Evidence before closure.','A reviewer checks mandatory evidence and open flags. A delivered case is not automatically a verified or closed case.'],
-['Transparency ledger','A record that can be checked.','Hash-chain integrity, recorded facts, financial reconciliation and Merkle inclusion are distinct checks; external anchoring requires separate trust.'],
-['Impact','Small contributions. Meaningful impact.','Verified outcomes are shown only after the required evidence, review and closure checks are actually satisfied.']];
+['Contribution','It starts with you.','You pick a family’s need, or give to the General Fund and let us place it where it’s needed most.'],
+['Need','A real family, a clear list.','A field coordinator visits the home and writes down exactly what is needed and what it costs.'],
+['Approval','Your money gets a destination.','An admin checks the need and sets a spending cap. Your gift is locked to it and can’t be used for anything else.'],
+['Purchase','Every rupee spent has a bill.','Items are bought from local shops. The bill is uploaded and checked against the fair market price.'],
+['Delivery','The family receives it.','The coordinator takes a geo-tagged photo and the family confirms with a code sent to their own phone.'],
+['Review','Proof comes before closing.','A second person checks the bill, the photo and the code. Any warning has to be cleared first.'],
+['Public record','Anyone can check it.','Every step is written to a tamper-evident ledger. Change one rupee and the chain breaks for everyone to see.'],
+['Impact','Small gifts, real change.','You get a receipt that follows your rupee all the way to the family it helped.']];
 const scenes=[...root.querySelectorAll('[data-rj-scene]')];const shots=[...root.querySelectorAll('[data-rj-shot]')];
 const stageName=root.querySelector('[data-rj-name]'),stageTitle=root.querySelector('[data-rj-title]'),stageDescription=root.querySelector('[data-rj-description]'),stageNumber=root.querySelector('[data-rj-number]'),coin=root.querySelector('[data-rj-coin]'),path=root.querySelector('[data-rj-path]'),trail=root.querySelector('[data-rj-trail]'),progressBar=root.querySelector('[data-rj-progress]'),dots=[...root.querySelectorAll('[data-rj-jump]')];
 if(!path||!trail||!coin)return;const len=path.getTotalLength();trail.setAttribute('stroke-dasharray',String(len));let selected=-1,progress=0,playing=false,raf=0,last=0,manualTarget=null,manualUntil=0;const reduced=matchMedia('(prefers-reduced-motion: reduce)');

@@ -1,42 +1,92 @@
-{% extends "base.html" %}{% from "_state.html" import need_card %}{% from "_art.html" import hero_scene, kolam %}{% block title %}Home{% endblock %}
+{% extends "base.html" %}{% from "_state.html" import need_card %}{% block title %}Give to real needs, see every rupee{% endblock %}
 {% block head %}<link rel="stylesheet" href="/static/rupee-journey.css">{% endblock %}
 {% block content %}
-<section class="card hero tl-hero" style="background:linear-gradient(160deg,#FCEBD9 0%,#FFF3E4 45%,#FFF8F0 100%);border:0;padding:clamp(24px,5vw,48px)">
-
-  <div>
-  <span class="tl-kicker"><span></span> GIVE · TRACK · TRUST</span>
-  <h1 style="margin-top:14px;max-width:18ch">A Little Kindness Creates a <em>Bigger Tomorrow</em></h1>
-  <p class="muted" style="font-size:18px;max-width:56ch">Support approved needs, track recorded contributions and see the evidence behind the difference you help create.</p>
-  <div class="row hero-cta">
-    {% if user and user.role == 'admin' %}<a class="btn btn-lg" href="/admin">Open today's tasks</a>
-    {% elif user and user.role == 'coordinator' %}<a class="btn btn-lg" href="/coordinator">Post a need</a>
-    {% else %}<a class="btn btn-lg" href="/needs">Donate now</a><a class="btn-ghost btn-lg" href="/give">Give to the General Fund</a>{% endif %}
-    <a class="btn-ghost btn-lg" href="#follow-my-rupee">Follow My Rupee →</a>
+<section class="tl-hero2" aria-labelledby="hero-title">
+  <div class="tl-hero2-copy">
+    <span class="tl-kicker">Transparent giving · Bengaluru region</span>
+    <h1 id="hero-title">Give to a real family.<br><em>See exactly where it goes.</em></h1>
+    <p class="tl-hero2-lead">Every gift is locked to one approved need. Nothing is marked done until the bill, a photo and the family's own confirmation are checked, and anyone can look at the record.</p>
+    <div class="tl-hero2-cta">
+      {% if user and user.role == 'admin' %}<a class="btn btn-lg" href="/admin">Open today's tasks</a>
+      {% elif user and user.role == 'coordinator' %}<a class="btn btn-lg" href="/coordinator">Post a need</a>
+      {% else %}<a class="btn btn-lg" href="/needs">Find a need to support</a><a class="btn-ghost btn-lg" href="/give">Give where it's needed most</a>{% endif %}
+    </div>
+    <ul class="tl-hero2-points">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Money locked to one need</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Proof before closing</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Open public record</li>
+    </ul>
   </div>
+  <div class="tl-hero2-art" aria-hidden="true">
+    <div class="tl-hero2-sun"></div>
+    <img src="/static/art/giving-landscape.svg" alt="" width="920" height="620" fetchpriority="high">
+    {% if featured %}{% set f = featured[0] %}{% set pct = (100 * f.raised / f.cap)|round|int if f.cap else 0 %}
+    <a class="tl-float-card tl-float-a" href="/case/{{ f.code }}" tabindex="-1">
+      <small>Needs you now</small><b>{{ f.title }}</b>
+      <span class="tl-mini-bar"><i style="width:{{ [pct,100]|min }}%"></i></span>
+      <small>{{ f.raised|rupees }} of {{ f.cap|rupees }} · {{ pct }}%</small>
+    </a>{% endif %}
+    <div class="tl-float-card tl-float-b"><span class="tl-dot-ok"></span><span><b>Delivery confirmed</b><small>Code from the family's phone</small></span></div>
   </div>
-  <div class="tl-hero-landscape"><img src="/static/art/giving-landscape.svg" alt="Illustration of a sapling, glowing path and village in golden hills" width="920" height="620" fetchpriority="high"><span class="tl-art-caption">Small acts. Lasting change.</span></div>
 </section>
 
-<section class="tl-promise" aria-label="Our accountability principles"><div><span class="tl-kicker">01 / Purpose</span><h3>Give with intention.</h3><p>Funds are tied to approved needs.</p></div><div><span class="tl-kicker">02 / Proof</span><h3>See the difference.</h3><p>Delivery evidence is reviewed before closure.</p></div><div><span class="tl-kicker">03 / Transparency</span><h3>Follow the record.</h3><p>Anyone can inspect the public ledger.</p></div></section>
-{{ slot('home') }}
-
-<section class="tl-journey">
-<div class="tl-section-intro"><div><span class="tl-kicker">The journey of a gift</span><h2>Kindness, made accountable.</h2></div><p>Five steps connect a real need to a verified outcome. No shortcuts, no invisible spending.</p></div>
-<div class="steps">
-  {% for n, t, d in [("1","Need","A field worker posts what a family needs, even by voice."),("2","Approve","An admin checks it and sets a spending cap."),("3","Donate","Your money is locked to that one need."),("4","Deliver","Bill, geo-tagged photo and the family's own code."),("5","Close","Verified, and open for anyone to check.")] %}
-  <div class="step"><span class="n">{{ n }}</span><div><b>{{ t }}</b><div class="small muted">{{ d }}</div></div></div>
-  {% endfor %}
-</div>
+<section class="tl-band" aria-label="Live numbers from the record">
+  {{ slot('home') }}
 </section>
 
+<section class="tl-how" aria-labelledby="how-title">
+  <div class="tl-section-head"><div><span class="tl-kicker">How it works</span><h2 id="how-title">Five steps. No shortcuts.</h2></div><a class="btn-plain" href="/how-it-works">The full process →</a></div>
+  <ol class="tl-how-steps">
+    {% for t, d, icon in [
+      ("Need","A field worker visits the family and lists what they need, even by voice.","M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"),
+      ("Approve","An admin checks it and sets a spending cap.","M9 12l2 2 4-4M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6z"),
+      ("Donate","Your money is locked to that one need.","M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"),
+      ("Deliver","Bill, geo-tagged photo and the family's own code.","M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"),
+      ("Close","A second person checks it. Then it's public.","M4 4h12l4 4v12H4zM8 12h8M8 16h5")] %}
+    <li data-reveal><span class="tl-how-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg></span><span class="tl-how-n">0{{ loop.index }}</span><h3>{{ t }}</h3><p>{{ d }}</p></li>
+    {% endfor %}
+  </ol>
+</section>
 
-{% if featured %}
-<div class="tl-section-intro"><div><span class="tl-kicker">Make a difference</span><h2>Needs waiting for you</h2></div><a class="btn-plain" href="/needs">Explore all needs →</a></div>
-<div class="grid grid-3">{% for c in featured %}{{ need_card(c, labels) }}{% endfor %}</div>
+{% if featured or recent %}
+<section class="tl-featured" aria-labelledby="needs-title">
+  <div class="tl-section-head"><div><span class="tl-kicker">{{ 'Open right now' if not recent else 'Open needs and recent deliveries' }}</span><h2 id="needs-title">{{ 'Families waiting for help' if not recent else 'Help that is happening now' }}</h2></div><a class="btn-plain" href="/needs">See all needs →</a></div>
+  <div class="tl-need-grid">{% for c in featured %}{{ need_card(c, labels) }}{% endfor %}{% for c in recent %}<div class="tl-done">{{ need_card(c, labels, 'See where the money went') }}</div>{% endfor %}</div>
+</section>
 {% endif %}
+
 {% include "_rupee_journey.html" %}
-<section class="tl-impact-banner"><div><span class="tl-kicker">OUR IMPACT</span><h2>Communities that grow stronger.</h2><p>Explore the recorded contributions, spending and verified case outcomes behind the numbers.</p><a class="btn-ghost" href="/dashboard">Explore real impact →</a></div><img src="/static/art/giving-landscape.svg" alt="" width="920" height="620" loading="lazy"></section>
-<section class="tl-home-note card"><span class="tl-kicker">Open by design</span><h2>Trust is built on evidence.</h2><p>Explore approved needs, follow delivery records and independently check the public ledger.</p><div class="row"><a class="btn" href="/ledger?verify=1">Verify the ledger</a><a class="btn-ghost" href="/trust">Explore transparency</a></div></section>
-<section class="tl-contact-banner"><img src="/static/art/brand.svg" width="72" height="72" alt=""><div><h2>Stay connected.</h2><p>Have a question about giving, evidence or partnerships?</p></div><a class="btn" href="/contact">Get in touch →</a></section>
+
+<section class="tl-why" aria-labelledby="why-title">
+  <div class="tl-why-art" aria-hidden="true"><img src="/static/art/giving-landscape.svg" alt="" width="920" height="620" loading="lazy"></div>
+  <div>
+    <span class="tl-kicker">Why people trust it</span>
+    <h2 id="why-title">Built so nobody has to take our word for it.</h2>
+    <div class="tl-why-list">
+      <div data-reveal><h3>Red flags, automatically</h3><p>Reused photos, a delivery photo taken far from the village, prices well above market and duplicate families are all caught and must be cleared.</p></div>
+      <div data-reveal><h3>Two people, every time</h3><p>The person who posts a need can't approve it, and the person who delivers can't close it.</p></div>
+      <div data-reveal><h3>Private by default</h3><p>Families' names and phone numbers are masked on public pages. You see the proof, not their personal details.</p></div>
+    </div>
+    <div class="row"><a class="btn" href="/ledger?verify=1">Check the public record</a><a class="btn-ghost" href="/trust">See our trust score</a></div>
+  </div>
+</section>
+
+{{ slot('home_reviews') }}
+
+<section class="tl-faq-teaser" aria-labelledby="faq-title">
+  <div><span class="tl-kicker">Questions</span><h2 id="faq-title">Before you give</h2><p class="muted">Short answers to what people ask most.</p><a class="btn-ghost" href="/faq">All questions</a></div>
+  <div class="tl-faq">
+    <details><summary>How do I know my money reached the family?</summary><p>Open your receipt and press "Follow my rupee". You'll see the purchase bill, the delivery photo and the family's confirmation as each one happens.</p></details>
+    <details><summary>What if a need gets more money than it needs?</summary><p>Each need has a cap, so it stops taking gifts once it's full. Anything left after the bills moves to the General Fund to help the next family, and the record shows it.</p></details>
+    <details><summary>Can I give without picking a family?</summary><p>Yes. Choose "Give where it's needed most". An admin shares it out to approved needs and you're told which ones.</p></details>
+  </div>
+</section>
+
+<section class="tl-cta-final">
+  <img src="/static/art/brand.svg" width="64" height="64" alt="">
+  <h2>A little kindness creates a bigger tomorrow.</h2>
+  <p>Start with any amount. You'll see every step.</p>
+  <div class="row" style="justify-content:center"><a class="btn btn-lg" href="/needs">Find a need</a><a class="btn-ghost btn-lg" href="/contact">Talk to us</a></div>
+</section>
 {% endblock %}
 {% block scripts %}<script src="/static/rupee-journey.js" defer></script>{% endblock %}

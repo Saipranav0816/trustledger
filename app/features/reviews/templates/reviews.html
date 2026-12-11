@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% from "_stars.html" import stars %}{% block title %}Reviews{% endblock %}
+{% block content %}
+<section class="tl-page-hero">
+  <span class="tl-kicker">Reviews</span>
+  <h1>What donors say about giving here.</h1>
+  <p class="lead">Only people who have made a gift can leave a review, and every review stays up unless it breaks the rules.</p>
+</section>
+<div class="tl-reviews-layout">
+  <aside class="card tl-review-summary">
+    {% if s.count %}
+      <div class="tl-big-score">{{ s.average }}</div>{{ stars(s.average, 22) }}
+      <p class="small muted">{{ s.count }} review{{ 's' if s.count != 1 }}</p>
+      <div class="tl-star-bars">{% for k, v in s.stars.items() %}<div><span>{{ k }}★</span><i><b style="width:{{ (100 * v / s.count)|round|int }}%"></b></i><span>{{ v }}</span></div>{% endfor %}</div>
+    {% else %}<p>No reviews yet.</p>{% endif %}
+    {% if can_post %}
+    <form method="post" action="/reviews" class="stack tl-review-form">
+      <h2>{{ 'Update your review' if mine else 'Share your experience' }}</h2>
+      <fieldset class="tl-star-input"><legend class="label">Your rating</legend>
+        {% for i in range(5,0,-1) %}<input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" {{ 'checked' if (mine and mine.rating == i) or (not mine and i == 5) }}><label for="star{{ i }}" title="{{ i }} stars">★</label>{% endfor %}
+      </fieldset>
+      <label class="label" for="review-text">Your review</label>
+      <textarea class="input" id="review-text" name="text" rows="4" minlength="15" maxlength="600" required placeholder="How did it go? Did you see where your money went?">{{ mine.text if mine }}</textarea>
+      <label class="label" for="review-place">Town or city (optional)</label>
+      <input class="input" id="review-place" name="place" maxlength="40" value="{{ mine.place if mine }}" placeholder="Bengaluru">
+      <button class="btn btn-block">Post review</button>
+    </form>
+    {% elif user and user.role == 'donor' %}<p class="small muted">You can review after your first gift.</p>
+    {% elif not user %}<p class="small muted"><a href="/login">Log in</a> as a donor to leave a review.</p>{% endif %}
+  </aside>
+  <div class="tl-review-list">
+    {% for r in rows %}
+    <figure class="tl-review {{ 'is-hidden' if r.hidden }}">
+      <div class="row" style="justify-content:space-between">{{ stars(r.rating) }}<small class="muted">{{ r.at[:10] }}</small></div>
+      <blockquote>{{ r.text }}</blockquote>
+      <figcaption><span class="tl-avatar" aria-hidden="true">{{ r.name[:1] }}</span><span><b>{{ r.name }}</b><small>{{ r.role }}{% if r.place %} · {{ r.place }}{% endif %}</small></span>
+      {% if user and user.role == 'admin' %}<form method="post" action="/admin/reviews/{{ r._id }}/{{ 'show' if r.hidden else 'hide' }}" style="margin-left:auto"><button class="btn-ghost btn-sm">{{ 'Show' if r.hidden else 'Hide' }}</button></form>{% endif %}</figcaption>
+    </figure>
+    {% else %}<p class="muted">Be the first to share how it went.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -46,6 +46,19 @@ with sync_playwright() as p:
     capture(home, "05-contact-desktop.png")
     home.goto(BASE + "/faq", wait_until="networkidle")
     capture(home, "06-faq-desktop.png")
+    # Real-website pages: reviews, about, how it works, contact form submission.
+    for path in ("/reviews", "/about", "/how-it-works"):
+        assert home.goto(BASE + path, wait_until="networkidle").status == 200, path
+    home.goto(BASE + "/contact", wait_until="networkidle")
+    home.locator("#contact-name").fill("Browser Test")
+    home.locator("#contact-email").fill("visitor@example.com")
+    home.locator("#contact-subject").select_option("General question")
+    home.locator("#contact-message").fill("Hello from the automated browser test.")
+    home.locator('form[action="/contact"] button[type="submit"]').click()
+    home.wait_for_url("**/contact?sent=1")
+    expect(home.get_by_text("Your message reached the admin team", exact=False)).to_be_visible()
+    home.goto(BASE + "/", wait_until="networkidle")
+    assert home.locator(".tl-reviews .tl-review").count() >= 1, "home reviews section"
 
     mobile = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
     m = mobile.new_page()
@@ -87,7 +100,6 @@ with sync_playwright() as p:
     assert wp.locator(".tl-sidebar").count() == 1
     capture(wp, "12-admin-dashboard.png")
     for path, filename in (
-        ("/admin/ai-auditor", "13-ai-auditor.png"),
         ("/admin/emergency", "14-emergency.png"),
         ("/admin/support", "15-support-inbox.png"),
     ):
@@ -135,6 +147,13 @@ with sync_playwright() as p:
             page.locator('[data-real-route="7"]').click()
             expect(page.locator("[data-real-state]")).to_have_text("Pending / not established")
             capture(page, "17-donor-actual-journey-mobile.png")
+            # A donor who has given can leave a review; it shows on /reviews and the home page.
+            page.goto(BASE + "/reviews")
+            page.locator("#review-text").fill("Browser test: the receipt and the journey were easy to follow.")
+            page.locator('form[action="/reviews"] button').click()
+            page.wait_for_url(re.compile(r"/reviews\?msg="))
+            expect(page.get_by_text("Browser test: the receipt", exact=False).first).to_be_visible()
+            capture(page, "18-donor-review-mobile.png")
         ctx.close()
     assert not errors, "Browser JavaScript errors: " + "; ".join(errors)
     browser.close()
