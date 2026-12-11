@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Independent verification{% endblock %}
+{% block content %}
+<h1>Independent ledger verification</h1>
+<p class="muted">A Merkle root commits to a specific prefix of ledger hashes. Retain a published anchor outside TrustLedger to verify inclusion independently.</p>
+<div class="card"><h2>External anchor files</h2>
+{% if anchors %}<table class="audit"><thead><tr><th>Snapshot</th><th>Last sequence</th><th>Live prefix</th></tr></thead><tbody>
+{% for a in anchors %}<tr><td>{{ a.file }}</td><td>{{ a.last_seq }}</td><td>{{ 'Matches' if a.ok else 'Mismatch' }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p>No anchor files are present in this deployment. External anchoring is not established.</p>{% endif %}
+<p><a class="btn-ghost" href="/api/anchors">Anchor metadata JSON</a> <a class="btn-ghost" href="/api/anchors/local-preview">Local snapshot preview (not external)</a></p>
+<p>For an anchored sequence, download <code>/api/anchors/{filename}/proof/{seq}</code>. Obtain the original anchor separately, then run <code>python verify.py proof.json trusted-anchor.json</code>.</p>
+<p class="small muted">Hash inclusion verifies a recorded commitment, not delivery truth or the identity of its publisher.</p></div>
+{% endblock %}

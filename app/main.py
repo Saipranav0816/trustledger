@@ -89,6 +89,7 @@ def _core_nav():
     register_nav("SMS inbox (simulated)", "/sms-inbox", ("coordinator", "admin"))
     register_nav("My donations", "/my-donations", ("donor",))
     register_nav("Ledger", "/ledger", ("public",))
+    register_nav("Verify anchors", "/anchors", ("public",))
 
 
 def _core_routers():
@@ -97,13 +98,14 @@ def _core_routers():
     from app.core.donations.router import router as donations_router
     from app.core.inventory.router import router as inventory_router
     from app.core.ledger.router import router as ledger_router
+    from app.core.ledger.anchors import router as anchors_router
     from app.core.proofs.router import router as proofs_router
     from app.core.trail.router import router as trail_router
     from app.core.demo_tools import router as demo_router
     from app.core.witnesses.router import router as witnesses_router
     from app.core.fund.router import router as fund_router
 
-    return [cases_router, ledger_router, donations_router, inventory_router, proofs_router, trail_router,
+    return [cases_router, ledger_router, anchors_router, donations_router, inventory_router, proofs_router, trail_router,
             witnesses_router, demo_router, fund_router]
 
 

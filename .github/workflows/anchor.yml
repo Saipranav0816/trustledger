@@ -24,7 +24,7 @@ jobs:
           MONGO_DB: ${{ secrets.MONGO_DB || 'trustledger' }}
           AUTO_SEED: "false"
         run: |
-          if [ -z "$MONGO_URL" ]; then echo "MONGO_URL secret not set; skipping."; exit 0; fi
+          if [ -z "$MONGO_URL" ]; then echo "MONGO_URL secret not set; cannot publish."; exit 1; fi
           python -m scripts.anchor
       - name: Commit anchor
         run: |

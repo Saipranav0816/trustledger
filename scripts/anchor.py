@@ -8,7 +8,6 @@ entries (even recomputing every hash), the root for that day no longer matches.
   python -m scripts.anchor            # write today's anchor file
   python -m scripts.anchor --check    # re-check every anchor file against the live ledger
 """
-import hashlib
 import json
 import sys
 from datetime import datetime, timezone
@@ -17,25 +16,20 @@ from pathlib import Path
 ANCHOR_DIR = Path(__file__).resolve().parent.parent / "anchors"
 
 
-def merkle_root(hashes: list[str]) -> str:
-    if not hashes:
-        return "0" * 64
-    level = list(hashes)
-    while len(level) > 1:
-        if len(level) % 2:
-            level.append(level[-1])
-        level = [hashlib.sha256((level[i] + level[i + 1]).encode()).hexdigest() for i in range(0, len(level), 2)]
-    return level[0]
+from verify import merkle_root
 
 
 def ledger_hashes(db, upto_seq: int | None = None) -> list[str]:
-    q = {"seq": {"$lte": upto_seq}} if upto_seq else {}
+    q = {"seq": {"$lte": upto_seq}} if upto_seq is not None else {}
     return [e["hash"] for e in db.ledger.find(q, {"hash": 1}).sort("seq", 1)]
 
 
 def make_anchor(db) -> dict:
-    hashes = ledger_hashes(db)
-    last = db.ledger.find_one(sort=[("seq", -1)])
+    rows = list(db.ledger.find({}, {"seq": 1, "hash": 1}).sort("seq", 1))
+    if any(row["seq"] != i for i, row in enumerate(rows, 1)):
+        raise ValueError("Cannot anchor a discontinuous ledger")
+    hashes = [row["hash"] for row in rows]
+    last = rows[-1] if rows else None
     return {
         "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -49,9 +43,15 @@ def make_anchor(db) -> dict:
 def check_all(db, folder: Path = ANCHOR_DIR) -> list[dict]:
     results = []
     for f in sorted(folder.glob("*.json")):
-        a = json.loads(f.read_text())
-        root = merkle_root(ledger_hashes(db, a["last_seq"])) if a["last_seq"] else "0" * 64
-        results.append({"file": f.name, "ok": root == a["merkle_root"], "last_seq": a["last_seq"]})
+        try:
+            a = json.loads(f.read_text())
+            hashes = ledger_hashes(db, a["last_seq"])
+            ok = (len(hashes) == a["entries"] == a["last_seq"] and
+                  (hashes[-1] if hashes else None) == a["head_hash"] and
+                  merkle_root(hashes) == a["merkle_root"])
+            results.append({"file": f.name, "ok": ok, "last_seq": a["last_seq"]})
+        except (OSError, KeyError, TypeError, ValueError):
+            results.append({"file": f.name, "ok": False, "last_seq": None})
     return results
 
 
@@ -63,9 +63,23 @@ def main(argv):
         for r in res:
             print(("OK   " if r["ok"] else "FAIL ") + f"{r['file']} (up to entry #{r['last_seq']})")
         return 0 if all(r["ok"] for r in res) else 1
+    from app.config import get_settings
+    from app.core.ledger.service import verify
+    if get_settings().mongo_url.startswith("mongomock://"):
+        print("Refusing to publish an ephemeral demo ledger")
+        return 1
+    if not verify()["ok"]:
+        print("Refusing to anchor an invalid ledger")
+        return 1
     a = make_anchor(db)
+    if not a["entries"]:
+        print("Refusing to anchor an empty ledger")
+        return 1
     ANCHOR_DIR.mkdir(exist_ok=True)
-    out = ANCHOR_DIR / f"{a['date']}.json"
+    out = ANCHOR_DIR / f"{a['date']}-{a['last_seq']}-{a['merkle_root'][:12]}.json"
+    if out.exists():
+        print(f"Already anchored: {out.name}")
+        return 0
     out.write_text(json.dumps(a, indent=2) + "\n")
     print(f"Wrote {out.name}: {a['entries']} entries, root {a['merkle_root']}")
     return 0
