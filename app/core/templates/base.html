@@ -35,7 +35,7 @@
       <nav class="nav" aria-label="Main">
         {% if here == '/' %}<a href="/#follow-my-rupee">Follow My Rupee</a>{% endif %}
         {% for n in links[:5] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ n.label }}</a>{% endfor %}
-        {% if links|length > 5 %}<details><summary>More ▾</summary><div class="menu">{% for n in links[5:] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ ICON.get(n.href,'•') }} {{ n.label }}</a>{% endfor %}</div></details>{% endif %}
+        {% if links|length > 5 %}<details><summary>More ▾</summary><div class="menu">{% for n in links[5:] %}<a class="{{ 'on' if here == n.href }}" href="{{ n.href }}">{{ n.label }}</a>{% endfor %}</div></details>{% endif %}
       </nav>
       <div class="who" style="margin-left:auto">
         {{ slot('nav_right') }}
@@ -72,7 +72,7 @@
   {% set tabhrefs = TABS[role] if role in TABS else TABS['public'] %}
   <nav class="tabbar" aria-label="Quick menu">
     {% for h in tabhrefs %}{% set n = (links|selectattr('href','equalto',h)|first) %}
-      {% if n or h == '/' %}<a class="{{ 'on' if here == h }}" href="{{ h }}"><span class="ic">{{ ICON.get(h,'•') }}</span>{{ SHORT.get(h, n.label if n else 'Home') }}</a>{% endif %}
+      {% if n or h == '/' %}<a class="{{ 'on' if here == h }}" href="{{ h }}"><span class="ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if h == '/' %}<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>{% elif h == '/needs' %}<path d="M12 20V9M12 14C7 14 5 11 5 6c5 0 7 3 7 8Zm0-4c0-5 3-7 7-7 0 4-2 7-7 7Z"/><path d="M5 21h14"/>{% elif h == '/dashboard' %}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>{% elif h == '/ledger' %}<path d="m8 4 5 5-5 5-5-5zM16 10l5 5-5 5-5-5z"/><path d="M12 10h4M10 14l2 2"/>{% else %}<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>{% endif %}</svg></span>{{ SHORT.get(h, n.label if n else 'Home') }}</a>{% endif %}
     {% endfor %}
     <button type="button" id="tl-menu-toggle" aria-controls="more" aria-expanded="false"><span class="ic" aria-hidden="true">☰</span>More</button>
   </nav>

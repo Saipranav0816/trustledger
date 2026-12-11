@@ -8,9 +8,12 @@
 </div>
 {% if done %}
 <div class="section-title"><h2>Funded, in delivery or closed</h2></div>
-<table class="audit">
+<div class="tl-needs-archive-table"><table class="audit">
   <tr><th>Code</th><th>Need</th><th>Raised</th><th>Spent</th><th>State</th></tr>
   {% for c in done %}<tr><td><a class="hash" href="/case/{{ c.code }}">{{ c.code }}</a></td><td><a href="/case/{{ c.code }}" style="color:inherit;text-decoration:none;font-weight:600">{{ c.title }}</a><div class="small muted">{{ c.beneficiary.village }}</div></td><td>{{ c.raised|rupees }}</td><td>{{ c.spent|rupees }}</td><td>{{ state_pill(c.state, labels) }}</td></tr>{% endfor %}
-</table>
+</table></div>
+<div class="tl-needs-archive-grid">{% for c in done %}
+<a class="tl-needs-history-card" href="/case/{{ c.code }}"><div class="row" style="justify-content:space-between;gap:10px"><span class="hash">{{ c.code }}</span>{{ state_pill(c.state, labels) }}</div><strong>{{ c.title }}</strong><span class="small muted">{{ c.beneficiary.village }}</span><div class="tl-needs-history-amounts"><span><small>Raised</small><b>{{ c.raised|rupees }}</b></span><span><small>Spent</small><b>{{ c.spent|rupees }}</b></span></div><span class="tl-needs-history-action">View evidence and history →</span></a>
+{% endfor %}</div>
 {% endif %}
 {% endblock %}

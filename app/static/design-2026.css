@@ -117,3 +117,18 @@ h3{font-family:var(--font-body)}
 .tl-real-journey .btn-ghost{background:#fff9ef!important;color:#71371f!important;border-color:#b98b5f!important}
 @media(max-width:1050px){.tl-real-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.tl-real-flow{grid-template-columns:1fr}.tl-real-journey{padding:17px}.tl-real-step{padding:12px}.tl-real-status{margin:0 0 8px}}
+
+
+.tl-needs-archive-grid{display:none}
+.tabbar .ic svg{display:block;margin:auto;stroke-width:1.8}
+.tabbar a .ic,.tabbar button .ic{display:grid;place-items:center}
+.tl-needs-history-card{display:flex;flex-direction:column;gap:9px;padding:16px;border:1px solid #decbb5;border-radius:16px;background:#fff9ef;color:#38251d!important;text-decoration:none!important}
+.tl-needs-history-card strong{font-size:16px;line-height:1.35}
+.tl-needs-history-card .hash{font-size:12px}
+.tl-needs-history-card .pill{white-space:nowrap}
+.tl-needs-history-amounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 0 7px;border-top:1px solid #decbb5}
+.tl-needs-history-amounts span{display:flex;flex-direction:column;gap:3px}
+.tl-needs-history-amounts small{font-size:11px;color:#735c4c}
+.tl-needs-history-amounts b{font-size:15px}
+.tl-needs-history-action{color:#8b482c;font-size:12px;font-weight:700}
+@media(max-width:700px){.tl-needs-archive-table{display:none}.tl-needs-archive-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}}
