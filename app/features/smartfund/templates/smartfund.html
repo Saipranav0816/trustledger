@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Smart allocation{% endblock %}
+{% block content %}
+<h1>Intelligent Fund Allocation</h1><p>Read-only recommendations. Authorize each allocation in General Fund.</p>
+<div class="row" style="gap:16px;flex-wrap:wrap"><div class="stat">Available <b>{{ p.balance|rupees }}</b></div><div class="stat">Recommended <b>{{ (p.balance-p.remaining)|rupees }}</b></div><div class="stat">Unallocated <b>{{ p.remaining|rupees }}</b></div></div>
+<p>Priority: waiting time (45 points, capped at 30 days), unmet funding proportion (35), completion proportion (20). No inferred urgency.</p>
+{% for r in p.rows %}<div class="card" style="margin:12px 0"><h3><a href="/case/{{ r.code }}">{{ r.code }} · {{ r.title }}</a></h3><p>Priority {{ r.score }} points · {{ r.days }} days waiting</p><progress max="80" value="{{ r.score }}" style="width:100%"></progress><p>Waiting {{ r.wait }} · Unmet funding {{ r.deprivation }} · Completion {{ r.completion }}</p><p>Gap {{ r.gap|rupees }} · Suggested <b>{{ r.recommended|rupees }}</b></p>{% if r.recommended %}<a class="btn" href="/admin/fund">Review in General Fund</a>{% endif %}</div>{% else %}<p>No eligible needs.</p>{% endfor %}
+<h2>Held for review</h2>{% for r in p.held %}<p>{{ r.code }} — {{ r.reason }}</p>{% else %}<p>None.</p>{% endfor %}
+{% endblock %}
