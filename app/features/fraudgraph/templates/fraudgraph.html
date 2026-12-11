@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Fraud intelligence graph{% endblock %}
+{% block content %}
+<h1>Fraud Intelligence Graph</h1><p>Red nodes are investigation leads or existing open flags, not proof of fraud. Shared vendors and coordinators are normal. Scope: first 100 non-rejected cases and up to 500 records per evidence collection.</p>
+<div class="card"><label for="graphfilter">Filter by case</label> <select id="graphfilter" class="input"><option value="">All cases</option>{% for n in graph.nodes if n.kind == 'case' %}<option>{{ n.id }}</option>{% endfor %}</select><p id="graphdetail" aria-live="polite">Select a node to inspect its connections.</p><div style="overflow:auto;max-height:650px"><svg id="fraudsvg" role="img" aria-label="Case relationship network" style="min-width:760px;width:100%;height:520px"></svg></div></div>
+<h2>Cross-case leads</h2>{% for l in graph.leads %}<div class="card" style="margin:8px 0"><b>{{ l.label }}</b> · {{ l.kind }}<p>{% for c in l.cases %}<a href="/case/{{ c }}">{{ c }}</a> {% endfor %}</p></div>{% else %}<p>No exact shared-evidence matches in this scope. Existing perceptual photo flags may still appear in the graph.</p>{% endfor %}
+<script>
+(function(){
+const data={{ graph|tojson }},svg=document.getElementById("fraudsvg"),filter=document.getElementById("graphfilter"),detail=document.getElementById("graphdetail"),ns="http://www.w3.org/2000/svg";
+function el(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text)e.textContent=text;svg.appendChild(e);return e;}
+function draw(){svg.replaceChildren();let edges=data.edges,nodes=data.nodes;
+if(filter.value){let targets=new Set(edges.filter(e=>e.source===filter.value).map(e=>e.target));edges=edges.filter(e=>targets.has(e.target));let ids=new Set([filter.value,...edges.flatMap(e=>[e.source,e.target])]);nodes=nodes.filter(n=>ids.has(n.id));}
+const left=nodes.filter(n=>n.kind==="case"),right=nodes.filter(n=>n.kind!=="case"),h=Math.max(520,Math.max(left.length,right.length)*32+50),pos={};svg.setAttribute("viewBox","0 0 900 "+h);svg.style.height=h+"px";
+[left,right].forEach((arr,i)=>arr.forEach((n,j)=>pos[n.id]=[i?560:100,(j+1)*h/(arr.length+1)]));
+edges.forEach(e=>{if(!pos[e.source]||!pos[e.target])return;let a=pos[e.source],b=pos[e.target];el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#9ca3af","stroke-opacity":0.55});});
+nodes.forEach(n=>{let [x,y]=pos[n.id];let c=el("circle",{cx:x,cy:y,r:8,fill:n.risk?"#b91c1c":n.kind==="case"?"#2563eb":"#64748b",tabindex:0,role:"button","aria-label":n.label});let show=()=>{detail.textContent=n.label+" · "+n.kind+" · "+edges.filter(e=>e.source===n.id||e.target===n.id).length+" connections";};c.addEventListener("click",show);c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")show();});el("text",{x:x+13,y:y+4,"font-size":12,fill:"currentColor"},n.label.slice(0,44));});}
+filter.addEventListener("change",draw);draw();
+})();
+</script>{% endblock %}
