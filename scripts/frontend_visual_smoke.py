@@ -127,7 +127,7 @@ with sync_playwright() as p:
             page.locator('button[name="outcome"][value="success"]').click()
             page.wait_for_url("**/receipt/*")
             capture(page, "16-donor-demo-receipt.png")
-            page.get_by_role("link", name="Follow my rupee", exact=False).click()
+            page.locator("main").get_by_role("link", name="Follow my rupee", exact=False).first.click()
             page.wait_for_url("**/trail/*")
             expect(page.locator("[data-actual-stage]")).to_have_count(8)
             expect(page.locator('[data-actual-stage="1"]')).to_have_attribute("data-status", "recorded")

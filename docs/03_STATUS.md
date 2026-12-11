@@ -3,7 +3,18 @@
 > Handoff document 3 of 3. Updated after every stage (newest entry on top of the log).
 > To continue the build: read `01_PLAN.md`, then `02_BUILD_STAGES.md`, then the "Next step" below. `04_MOCKS_AND_CONFIG.md` lists what is mock and how to make it real. `05_DEMO_SCRIPT.md` is the judge demo.
 
-## Current state
+## Current state (Sat 12 Dec 2026, ~3:30 AM IST): exhibition frontend, after the Claude review
+- **Where the newest code lives:** `expo-frontend-validation-20261212` (tip `e478ebb`) plus the Claude review fixes on `claude/project-thread-3o2voa`. History is one straight line: `claude/project-thread-m75ra5` (Claude build, 10 Dec) → `xpo-final` (XPO add-ons) → `expo-final` (EXPO hardening, **this is what Render deploys**, see `render.yaml`) → `expo-frontend-redesign` / `-rebuild` (early frontend tries) → `expo-frontend-design-20261212` (PR #1) → `expo-frontend-validation-20261212`. Nothing from the Claude build was deleted.
+- **How it runs:** FastAPI + Jinja (`uvicorn app.main:app`), config in `app/config.py` / `.env` (see `.env.example`), in-memory Mongo (`mongomock://`) unless `MONGO_URL` is set. Render: `render.yaml`, one worker, `PRODUCTION_MODE=true`, branch `expo-final`. CI: `.github/workflows/xpo-regression.yml` (pytest, e2e, admin routes, Playwright browser smoke `scripts/frontend_visual_smoke.py`).
+- **Added since the Claude build (ChatGPT work, 11 Dec):** add-ons `smartfund`, `fraudgraph`, `ngoindex`, `risk`, `aiauditor`, `emergency`, `offlinefield` (PWA in `app/static/field/`); Merkle anchors (`app/core/ledger/anchors.py`, `anchors/`, `verify.py`, `app/static/merkle-verifier.js`); login throttling + deployment guards (`app/core/auth/hardening.py`); contact/FAQ/support inbox (`app/core/support.py`); docs 14 and 15.
+- **Frontend rework, who did what (from commit times and CI):** Astra built the warm editorial look and Follow My Rupee (`d95d1b1` to `0a6cad1`, 1:08 to 1:31 AM, CI green at the end; files `design-2026.css`, `rupee-journey.*`, `_rupee_journey.html`, public pages). The 6.2 model took over from `4a0f8b9` (1:37 AM) to `e478ebb`: page-by-page restyle of almost every template, new `exhibition.css` / `exhibition.js`, original SVG art, need cards with category filter, checkout steps, Merkle path picture, demo login buttons. CI browser check failed on every 6.2 commit.
+- **Claude review fixes (12 Dec):**
+  1. Workspace (logged-in pages) back to Astra's deep chocolate + amber. The validation pass had replaced it with a green light palette that matched nothing else. Astra's dark version had unreadable text; every flagged text now passes WCAG AA contrast on admin, donor and coordinator pages (checked with a script).
+  2. Home page showed the same totals twice (6.2's hero strip and the existing Live numbers). The hero strip is removed.
+  3. Browser smoke test failed because the footer also has a "Follow My Rupee" link; the test now clicks the one inside the page. Passes locally.
+- **Not done / next:** README still points at the old branch; Render still deploys `expo-final` (old look) until the new branch is merged there; merge PR #1 + the review PR only after the person checks the look.
+
+## Earlier state (10 Dec, Claude build)
 - **Internal testing DONE (Wed 9 Dec, ~9:45 PM IST): 108/108 automated tests and 63/63 end-to-end checks pass.** One real bug was fixed (the General Fund share alert). Report: `09_INTERNAL_TEST_REPORT.md`. Next: user-perspective walkthrough on the live site by Antigravity (`10_ANTIGRAVITY_PROMPT.md`).
 - **Built on 9 Dec, now covered by the internal tests above:**
   - Stage 10: the team's 7 ideas

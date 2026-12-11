@@ -35,35 +35,35 @@
 @media(max-width:700px){.ex-real-route{grid-template-columns:repeat(4,1fr);row-gap:16px}.ex-real-route:before{display:none}.ex-home-stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.ex-home-stats>div:nth-child(2){border-right:0}.ex-home-stats>div:nth-child(-n+2){border-bottom:1px solid #decbb5}.ex-home-stats>div{padding:13px}}
 @media(prefers-reduced-motion:reduce){.page *{scroll-behavior:auto!important}.ex-real-shot,.rj-scene-shot{transition:none!important}}
 
-/* Exhibition validation: light operations palette, isolated from public illustrations. */
-body.tl-workspace,.tl-workspace .tl-layout{background:#faf8f3;color:#293a35}
-.tl-workspace .tl-sidebar,.tl-workspace .tabbar,.tl-workspace .more-sheet .sheet{background:#fffdf8;border-color:#d8dfd5;color:#293a35}
-.tl-workspace .tl-sidebar a,.tl-workspace .tabbar a,.tl-workspace .tabbar button,.tl-workspace .more-sheet .sheet a{color:#344b42}
-.tl-workspace .tl-sidebar a[aria-current=page],.tl-workspace .tl-sidebar a:hover,.tl-workspace .tabbar .on{background:#e7eee3;color:#234b3c}
-.tl-workspace .tl-side-label,.tl-workspace .tl-side-foot{color:#53645b;border-color:#d8dfd5}
-.tl-workspace .tl-sidebar a[aria-current=page] .tl-nav-marker{background:#326e56;border-color:#326e56}
-.tl-workspace .tl-layout>main.page,.tl-workspace .page h1,.tl-workspace .page h2,.tl-workspace .page h3{color:#293a35}
-.tl-workspace .page .card,.tl-workspace .page .stat,.tl-workspace .page .step,.tl-workspace .page .task,.tl-workspace .page table.audit,.tl-workspace .tl-actual-trail>li{background:#fffdf9;border-color:#d8dfd5;color:#293a35}
-.tl-workspace .page .muted,.tl-workspace .page .small.muted,.tl-workspace .page .stat .k,.tl-workspace .page .label,.tl-workspace .page .text-gray-600,.tl-workspace .page .ed-references small{color:#56685e}
-.tl-workspace .page a:not(.btn):not(.btn-ghost),.tl-workspace .page .audit a,.tl-workspace .task a[style*="--ink"]{color:#285b47!important}
-.tl-workspace .page table.audit th,.tl-workspace .page table.audit tr:hover td,.tl-workspace .page .ph{background:#eef2e9;color:#293a35}
-.tl-workspace .page table.audit td{border-color:#d8dfd5}
-.tl-workspace .page .hash,.tl-workspace .tl-actual-trail .hash{background:#eef2e9;color:#344b42}
-.tl-workspace .page .eyebrow{color:#80522e}
-.tl-workspace .btn{background:#326e56;color:white;border-color:#326e56}
-.tl-workspace .btn:hover{background:#24523e}
-.tl-workspace .btn-ghost{background:#fffdf8;border-color:#9cae9f;color:#285b47}
-.tl-workspace .btn-ghost:hover{background:#e7eee3}
-.tl-workspace .ex-ops-intro,.tl-workspace .ex-audit-flow>div{background:#e8efe5;border-color:#d0ddcf;color:#293a35}
-.tl-workspace .ex-ops-intro h2{color:#293a35!important}
-.tl-workspace .ex-ops-intro p,.tl-workspace .ex-audit-flow small,.tl-workspace .page .aa-answer-text,.tl-workspace .page .ed-description,.tl-workspace .ex-public-name{color:#465e50}
-.tl-workspace .ex-meter{background:#e1e7dc}
-.tl-workspace .ex-emergency-stage span{color:#465e50;border-color:#b9c7b8}
-.tl-workspace .ex-emergency-stage .done{background:#e3efdf;color:#285b38;border-color:#92ad89}
-.tl-workspace .ex-emergency-stage .blocked{background:#f9e4df;color:#8d322b;border-color:#c98c82}
-.tl-workspace .page .card .ok,.tl-workspace .ex-evidence-check.ok{color:#32643c}
-.tl-workspace .page .card .bad{color:#a0392d}
-.tl-workspace .ex-review-flags{background:#fff0eb!important;color:#7d3028!important;border-color:#d6a49a!important}
-.tl-workspace .ex-review-flags .bad{color:#8b3027!important}
-.tl-workspace footer.site{background:#344b42;border-color:#d8dfd5;color:#fffdf8}
-@media print{body.tl-workspace,.tl-workspace .tl-layout,.tl-workspace .page .card{background:white!important;color:black!important}}
+
+/* Staff/donor workspace: Astra's deep chocolate + amber palette (design-2026.css), with contrast fixes.
+   Replaces the green "light operations" override from the validation pass. */
+.tl-workspace .page p,.tl-workspace .page .lead,.tl-workspace .page .ph p,.tl-workspace .page .muted,.tl-workspace .page .small.muted,.tl-workspace .page .stat .k,.tl-workspace .page .label{color:#dcc7ae}
+.tl-workspace .page .bad,.tl-workspace .page .text-red-600,.tl-workspace .page td .bad{color:#ffab9c}
+.tl-workspace .page .ok{color:#a9dfb2}
+.tl-workspace .page b,.tl-workspace .page strong{color:inherit}
+/* Light "islands" (cards, banners, notices that keep a cream background) use the public ink colours. */
+.tl-workspace .page :is(.ex-case-hero,.next-step,.flash,.tl-quicklinks a,.aa-empty,.aa-guard,.aa-index,.ed-notice,.ed-guard,.ed-empty,.ex-chain,.ex-ledger-seq,.tl-cause-card,.tl-needs-history-card,.ex-tamper-notice,.ex-band,.ex-merkle-visual,.ex-payment-card,.ex-voice-box,.ex-price-panel,.ex-check-mark,.border-black,.card[style*='background:']){color:#38251d}
+.tl-workspace .page :is(.ex-case-hero,.next-step,.aa-empty,.aa-guard,.ed-notice,.ed-guard,.ed-empty,.ex-chain,.tl-cause-card,.tl-needs-history-card,.ex-tamper-notice,.ex-band,.ex-payment-card,.ex-voice-box,.ex-price-panel,.border-black) :is(h1,h2,h3,h4,b,strong,summary,label,div,li){color:#38251d}
+.tl-workspace .page :is(.ex-case-hero,.next-step,.aa-empty,.aa-guard,.ed-notice,.ed-guard,.ed-empty,.ex-chain,.ex-ledger-seq,.tl-cause-card,.tl-needs-history-card,.ex-tamper-notice,.ex-band,.ex-merkle-visual,.ex-payment-card,.ex-voice-box,.ex-price-panel,.border-black) :is(p,.muted,.small.muted,small,span:not(.badge):not(.pill):not(.hash):not(.active)){color:#5f4a3c}
+.tl-workspace .page :is(.ex-case-hero,.next-step,.aa-empty,.ed-empty,.ex-chain,.tl-cause-card,.tl-needs-history-card,.ex-band,.ex-payment-card,.ex-voice-box,.ex-price-panel,.border-black) .eyebrow{color:#9a4a22}
+.tl-workspace .page :is(.ex-case-hero,.next-step,.aa-empty,.ed-notice,.ed-guard,.ed-empty,.ex-chain,.tl-cause-card,.ex-band,.ex-payment-card,.ex-voice-box,.ex-price-panel,.border-black) a:not(.btn):not(.btn-ghost),.tl-workspace .page .tl-quicklinks a,.tl-workspace .page a.flash,.tl-workspace .page .flash :is(a,b,span){color:#7b3618}
+.tl-workspace .page .flash.is-bad,.tl-workspace .page .flash.is-bad :is(a,b,span){color:#8d2a1d}
+.tl-workspace .page :is(.ex-case-hero,.tl-cause-card,.ex-band,.ex-payment-card,.ex-voice-box,.ex-price-panel,.border-black,.ed-notice,.ed-guard) .bad{color:#a3261a}
+.tl-workspace .page :is(.ex-case-hero,.tl-cause-card,.ex-band,.ex-payment-card,.ex-voice-box,.ex-price-panel,.border-black) .ok{color:#2c6a3b}
+.tl-workspace .page :is(.ex-case-hero,.tl-cause-card,.ex-band,.ex-payment-card,.ex-voice-box,.ex-price-panel,.border-black) .btn-ghost{background:#fff9ef;border-color:#b98b5f;color:#5b2c14}
+.tl-workspace .page .ed-stat strong{color:#a9dfb2}
+.tl-workspace main.page h1+p,.tl-workspace main.page h1+div+p,.tl-workspace main.page h1.text-3xl+p,.tl-workspace main.page h1.text-3xl+div+p,.tl-workspace main.page .lead,.tl-workspace .page .ed-stat :is(span,small),.tl-workspace .page .ed-heading p{color:#dcc7ae}
+.tl-workspace .page .tl-quicklinks a *{color:inherit}
+.tl-workspace .page :is(.pill,.badge).bad{color:#8d2a1d}.tl-workspace .page :is(.pill,.badge).ok{color:#1f5a30}
+.tl-workspace .page .card .small.muted b{color:#fff3e1}
+.tl-workspace .page .ex-checkout-steps .active{color:#fff9ef}
+.tl-workspace .page .ex-chain i{color:#7b3618}.tl-workspace .page .ex-chain span{color:#38251d}
+.tl-workspace .page .tl-quicklinks a:not(.btn):not(.btn-ghost),.tl-workspace .page a.flash:not(.btn){color:#7b3618}
+.tl-workspace .page a.flash.is-bad:not(.btn){color:#8d2a1d}
+.tl-workspace .page a:is(.pill,.badge).bad:not(.btn):not(.btn-ghost){color:#8d2a1d}
+.tl-workspace .page .card:not(.tl-cause-card):not(.ex-payment-card) .small.muted b{color:#fff3e1}
+.tl-workspace .page .ex-payment-card .ex-checkout-steps span.active{color:#fff9ef}
+.tl-workspace .page .ex-check-mark.done{color:#fff9ef}
+.tl-workspace .page .card:not(.tl-cause-card):not(.ex-payment-card) .small.muted b[style*="--ink"]{color:#fff3e1!important}
+.tl-workspace .topbar{color:#38251d}
