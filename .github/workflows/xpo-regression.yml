@@ -1,7 +1,7 @@
 name: XPO regression
 on:
   push:
-    branches: [expo-final]
+    branches: [expo-final, expo-frontend-redesign]
   workflow_dispatch:
 permissions:
   contents: read
