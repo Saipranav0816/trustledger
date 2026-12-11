@@ -12,3 +12,8 @@ Branch: expo-final, based on xpo-final 37dc7e480c546d873bc91bbdbc3e7e669f1890eb.
 - Published external anchors still require a separately configured persistent database and an authorized publisher on a default branch or external scheduler. No anchor publication or default branch change has occurred.
 - Proofs verify a hash against a separately trusted anchor; not raw event content, delivery truth, or publisher identity. Full ledger export/privacy review and independent anchoring remain pending.
 - Added unit and route tests; CI results pending.
+
+## Batch 3: NGO intelligence
+- Public NGO Trust Index compares application records with four fictional generated case datasets using benchmark-v1; original /trust unchanged. Confidence is a separate heuristic, and fictional/unverified profiles are never ranked as verified or offered for donations. Scoring policy uses 40/20/20/20 operational factors, normalizes flag/concern burden by case count, and shows integrity separately. Not certification, not multi-tenancy.
+- Admin risk review combines exact graph leads and open flag types with deduplication and explicit scope limits; not an ML probability or an accusation.
+- Tests added; verification pending.
