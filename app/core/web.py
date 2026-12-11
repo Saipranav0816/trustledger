@@ -142,7 +142,17 @@ def render(request, name: str, ctx: dict | None = None, status_code: int = 200):
     ctx.setdefault("user", getattr(request.state, "user", None))
     from app.config import get_settings
     settings = get_settings()
-    ctx.setdefault("demo_enabled", settings.demo_data and settings.demo_tools and not settings.production_mode)
+    demo_enabled = settings.demo_data and settings.demo_tools and not settings.production_mode
+    # The public exhibition uses HTTPS/production hardening with a demo-only DB.
+    # Allow login shortcuts on this page only when all demo switches are active.
+    demo_login = (
+        name == "login.html"
+        and settings.demo_data
+        and settings.demo_tools
+        and settings.auto_seed
+        and settings.payment_mode == "demo"
+    )
+    ctx.setdefault("demo_enabled", demo_enabled or demo_login)
     ctx["request"] = request
     ctx["slot"] = lambda slot_name, **kw: _slot(request, slot_name, **kw)
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
