@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% from "_state.html" import need_card %}{% from "_art.html" import hero_scene, kolam %}{% block title %}Home{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/rupee-journey.css">{% endblock %}
 {% block content %}
 <section class="card hero tl-hero" style="background:linear-gradient(160deg,#FCEBD9 0%,#FFF3E4 45%,#FFF8F0 100%);border:0;padding:clamp(24px,5vw,48px)">
 
@@ -26,7 +27,6 @@
 </section>
 
 <section class="tl-promise" aria-label="Our accountability principles"><div><span class="tl-kicker">01 / Purpose</span><h3>Give with intention.</h3><p>Funds are tied to approved needs.</p></div><div><span class="tl-kicker">02 / Proof</span><h3>See the difference.</h3><p>Delivery evidence is reviewed before closure.</p></div><div><span class="tl-kicker">03 / Transparency</span><h3>Follow the record.</h3><p>Anyone can inspect the public ledger.</p></div></section>
-<link rel="stylesheet" href="/static/rupee-journey.css">
 {% include "_rupee_journey.html" %}
 <section class="tl-journey">
 <div class="tl-section-intro"><div><span class="tl-kicker">The journey of a gift</span><h2>Kindness, made accountable.</h2></div><p>Five steps connect a real need to a verified outcome. No shortcuts, no invisible spending.</p></div>

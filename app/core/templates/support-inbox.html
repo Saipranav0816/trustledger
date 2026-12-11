@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Support inbox{% endblock %}{% block content %}
+<span class="eyebrow">Administrator · Private</span><h1>Support inbox</h1><p class="lead">Contact requests stored in the application database. Messages are not published and no outgoing email is configured here.</p>
+<div class="stack">{% for m in rows %}<article class="card"><div class="row" style="justify-content:space-between"><h2 style="font-size:24px">{{ m.subject }}</h2><span class="small">{{ m.created_at|ist }}</span></div><p><b>{{ m.name }}</b> · <a href="mailto:{{ m.email }}">{{ m.email }}</a></p><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ m.message }}</p></article>{% else %}<p class="card">No contact requests have been received.</p>{% endfor %}</div>
+{% endblock %}

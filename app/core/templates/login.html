@@ -17,13 +17,14 @@
       <button class="btn btn-lg btn-block">Log in</button>
     </form>
     <p class="small" style="margin:14px 0 0;text-align:center">New donor? <a href="/register">Create an account</a></p>
-    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+    {% if demo_enabled %}<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
       <div class="label">Demo accounts · tap one to fill it in (password demo1234)</div>
       <div class="row" style="gap:8px;margin-top:6px">
         {% for e, r in [('admin@demo.org','Admin'),('admin2@demo.org','Admin 2'),('coord@demo.org','Coordinator'),('donor@demo.org','Donor')] %}
         <button type="button" class="btn-ghost btn-sm" data-keep="1" onclick="email.value='{{ e }}';pw.value='demo1234';pw.focus()">{{ r }}</button>{% endfor %}
       </div>
     </div>
+    {% endif %}
   </div>
 </div>
 <style>@media(min-width:800px){ #auth-grid{grid-template-columns:1fr 1fr}} @media(max-width:799px){ #auth-grid>.card:first-child{display:none!important}}</style>

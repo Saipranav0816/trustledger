@@ -10,6 +10,7 @@ from app.config import get_settings
 from app.core.auth.router import router as auth_router
 from app.core.auth.security import LoginRequired, user_from_request
 from app.core.pages import router as pages_router
+from app.core.support import router as support_router
 from app import events
 from app.core.web import register_nav, render, reset_plugins
 from app.db import ensure_indexes
@@ -59,6 +60,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(pages_router)
+    app.include_router(support_router)
     for r in _core_routers():
         app.include_router(r)
 
@@ -80,6 +82,11 @@ def create_app() -> FastAPI:
 
 def _core_nav():
     register_nav("Needs", "/needs", ("public",))
+    register_nav("How it works", "/how-it-works", ("public",))
+    register_nav("About", "/about", ("public",))
+    register_nav("FAQ", "/faq", ("public",))
+    register_nav("Contact", "/contact", ("public",))
+    register_nav("Support inbox", "/admin/support", ("admin",))
     register_nav("Post a need", "/coordinator", ("coordinator", "admin"))
     register_nav("Today", "/admin", ("admin",))
     register_nav("General Fund", "/admin/fund", ("admin",))

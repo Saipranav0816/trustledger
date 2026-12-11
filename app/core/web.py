@@ -140,6 +140,9 @@ templates.env.globals["nav_for"] = nav_for
 def render(request, name: str, ctx: dict | None = None, status_code: int = 200):
     ctx = dict(ctx or {})
     ctx.setdefault("user", getattr(request.state, "user", None))
+    from app.config import get_settings
+    settings = get_settings()
+    ctx.setdefault("demo_enabled", settings.demo_data and settings.demo_tools and not settings.production_mode)
     ctx["request"] = request
     ctx["slot"] = lambda slot_name, **kw: _slot(request, slot_name, **kw)
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)

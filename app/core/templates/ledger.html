@@ -1,11 +1,11 @@
 {% extends "base.html" %}{% from "_state.html" import header %}{% block title %}Ledger{% endblock %}
 {% block content %}
-{% call header("The public record book", "Every step, from a need being posted to the family confirming delivery, is written here in order. Anyone can read it, and anyone can check that nothing was secretly changed.", "Open to everyone") %}
-<a class="btn" href="/ledger?verify=1">🔍 Check nothing was changed</a>{% endcall %}
+{% call header("The public record book", "Recorded events are linked through a SHA-256 hash chain. Verification checks recorded integrity and facts, not whether real-world delivery occurred.", "Open to everyone") %}
+<a class="btn" href="/ledger?verify=1">Verify recorded ledger integrity</a>{% endcall %}
 
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px">
   <div class="card" style="padding:16px"><div style="font-size:24px">📒</div><b>Like a sealed notebook</b><div class="small muted">Each line is stamped with a code made from the line before it. Change one rupee anywhere and every stamp after it stops matching.</div></div>
-  <div class="card" style="padding:16px"><div style="font-size:24px">🔍</div><b>Check it yourself</b><div class="small muted">Press the button above. The app re-checks every line and compares it with the live records. Green means nothing was altered.</div></div>
+  <div class="card" style="padding:16px"><div style="font-size:24px">🔍</div><b>Check it yourself</b><div class="small muted">Press the button above. The app re-checks every line and compares it with the live records. A successful check supports chain integrity; it does not establish real-world legitimacy.</div></div>
   <div class="card" style="padding:16px"><div style="font-size:24px">🙈</div><b>Private details hidden</b><div class="small muted">Names and phone numbers of families are masked. Staff are shown by role, not by name.</div></div>
 </div>
 
@@ -14,13 +14,13 @@
 {% if result %}
   {% if result.ok %}
   <div class="card" style="background:var(--ok-soft);border-color:#B9DCC6;margin-bottom:20px">
-    <div style="font:700 22px var(--font-head);color:var(--ok-text)">✓ Nothing has been changed</div>
-    <div>We re-checked all <b>{{ result.checked }}</b> records. Every stamp links up, and every amount matches what is stored today.</div>
+    <div style="font:700 22px var(--font-head);color:var(--ok-text)">✓ Ledger integrity checks passed</div>
+    <div>We checked <b>{{ result.checked }}</b> recorded entries against the verification rules. Integrity and financial checks are separate from evidence and real-world delivery.</div>
     <details class="small muted" style="margin-top:6px"><summary>Technical detail</summary>Chain head (SHA-256): <span class="hash">{{ result.head }}</span></details></div>
   {% else %}
   <div class="card" style="background:var(--bad-soft);border-color:#F2B8B0;margin-bottom:20px">
-    <div style="font:700 22px var(--font-head);color:var(--bad)">✗ Something was changed{% if result.broken_at %} at record #{{ result.broken_at }}{% endif %}</div>
-    <div>The records no longer match what was written at the time. This is exactly how a secret edit gets caught.</div>
+    <div style="font:700 22px var(--font-head);color:var(--bad)">✗ Ledger integrity check failed{% if result.broken_at %} at record #{{ result.broken_at }}{% endif %}</div>
+    <div>One or more checks failed. Inspect the technical reasons and affected records below.</div>
     <ul style="margin:8px 0 0 18px;list-style:disc">{% for p in result.problems %}<li>{% if p.seq %}<b>Record #{{ p.seq }}:</b> {% endif %}{{ p.reason }}</li>{% endfor %}</ul></div>
   {% endif %}
 {% endif %}
