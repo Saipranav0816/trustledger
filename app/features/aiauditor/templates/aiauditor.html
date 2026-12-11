@@ -43,12 +43,12 @@
   {% set ai = result.mode == 'Gemini tool-assisted investigation' %}
   <section class="aa-results" id="aa-results" aria-labelledby="aa-result-title">
     <div class="aa-results-heading"><div><div class="eyebrow">Investigation result</div><h2 id="aa-result-title">Audit report</h2></div><span class="badge {{ 'b-ok' if ai else 'b-warn' }}"><span class="dot"></span>{{ 'Gemini assisted' if ai else 'Deterministic fallback' }}</span></div>
-    <article class="card aa-answer {{ 'aa-answer-ai' if ai else 'aa-answer-fallback' }}">
+    <div class="ex-audit-flow" aria-label="Investigation evidence returned"><div><span>01</span><b>Question submitted</b><small>Selected scope</small></div><div><span>02</span><b>Tool evidence</b><small>{{ result.evidence|length }} results returned</small></div><div><span>03</span><b>Policy retrieval</b><small>{{ result.policies|length }} references returned</small></div><div><span>04</span><b>Report</b><small>{{ "AI-assisted" if ai else "Deterministic evidence only" }}</small></div></div><article class="card aa-answer {{ 'aa-answer-ai' if ai else 'aa-answer-fallback' }}">
       <div class="aa-answer-title"><h3>{{ result.mode }}</h3><span class="pill">{{ selected or 'Organization overview' }}</span></div>
       <p class="aa-answer-text">{{ result.answer }}</p>
       <p class="small muted">{{ 'Model-generated text is advisory. Verify conclusions against the tool outputs.' if ai else 'No AI conclusion is claimed. The evidence below is calculated by the application.' }}</p>
     </article>
-    <div class="aa-results-grid">
+    <div class="row aa-report-actions"><button class="btn-ghost btn-sm" type="button" onclick="print()">Print report</button><a href="/ledger?verify=1" class="btn-ghost btn-sm">Inspect ledger</a></div><div class="aa-results-grid">
       <section>
         <div class="aa-section-head aa-evidence-head"><span class="aa-index">03</span><div><h2>Tool evidence</h2><p class="small muted">{{ result.evidence|length }} read-only tool results</p></div></div>
         <div class="aa-evidence">

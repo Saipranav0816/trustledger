@@ -39,7 +39,7 @@ if (typeof document !== "undefined") {
     }
     function reset() {
       saved = null; tamper.disabled = true; el("result").hidden = true;
-      el("detail").hidden = true; el("steps").replaceChildren();
+      el("detail").hidden = true; el("steps").replaceChildren(); const v=el("visual");if(v){v.hidden=true;v.replaceChildren();}
     }
     function bounds() {
       const n = Number(pick.selectedOptions[0]?.dataset.count || 0);
@@ -57,6 +57,11 @@ if (typeof document !== "undefined") {
       el("root").textContent = anchor.merkle_root; el("source").textContent = source;
       el("github").hidden = !url; if (url) el("github").href = url;
       el("save-proof").disabled = !saved; el("save-anchor").disabled = !saved;
+      const visual=el("visual");if(visual){visual.replaceChildren();visual.hidden=false;
+        function node(label,hash,match){const n=document.createElement("div");n.className="ex-merkle-node";if(match!==undefined)n.dataset.match=String(match);const b=document.createElement("b");b.textContent=label;const c=document.createElement("code");c.textContent=String(hash||"Unavailable");n.append(b,c);visual.append(n)}
+        function arrow(){const a=document.createElement("span");a.className="ex-merkle-arrow";a.textContent="↓";a.setAttribute("aria-hidden","true");visual.append(a)}
+        node("Selected leaf",proof.leaf_hash);let index=Number(proof.seq)-1;for(const [k,sibling] of (Array.isArray(proof.siblings)?proof.siblings:[]).entries()){arrow();node("Level "+(k+1)+" · "+(index%2?"left":"right")+" sibling",sibling);index=Math.floor(index/2)}arrow();node("Computed root",result.computed,result.ok);node("Trusted root",anchor.merkle_root,result.ok);
+      }
     }
     function saveJson(name, data) {
       const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:"application/json"}));
