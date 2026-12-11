@@ -1,7 +1,90 @@
-{% extends "base.html" %}{% block title %}AI auditor{% endblock %}{% block content %}
-<h1>Evidence-backed AI auditor</h1><p class="muted">Administrator only. Retrieves policy and runs allowlisted read-only tools. It cannot authorize a decision or move funds. If Gemini is configured, your question and minimized evidence are sent to Gemini; do not include personal data or secrets.</p>
-<form class="card stack" method="post"><label>Case scope <select name="case_code"><option value="">Organization overview</option>{% for c in cases|sort %}<option {{ 'selected' if selected==c }}>{{ c }}</option>{% endfor %}</select></label>
-<label>Investigation question <textarea required name="question" maxlength="600" rows="3" placeholder="Why is this case held for review?">{{ question or '' }}</textarea></label><button class="btn">Investigate</button></form>
-{% if result %}<div class="card stack"><h2>{{ result.mode }}</h2><p style="white-space:pre-wrap">{{ result.answer }}</p><p class="small muted">Model-generated text is advisory. Verify it against the tool outputs.</p>
-<h3>Retrieved policy</h3>{% for p in result.policies %}<div><b>{{ p.id }} · {{ p.title }}</b><p class="small">{{ p.text }}</p></div>{% endfor %}
-<h3>Deterministic tool evidence</h3>{% for e in result.evidence %}<div><b>{{ e.tool }}</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ e.result|tojson(indent=2) }}</pre></div>{% endfor %}</div>{% endif %}{% endblock %}
+{% extends "base.html" %}
+{% block title %}AI auditor{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/ai-auditor.css">{% endblock %}
+{% block content %}
+<div class="aa">
+  <header class="aa-hero">
+    <div class="aa-hero-copy">
+      <div class="aa-kicker"><span class="aa-dot"></span> TRUSTLEDGER / AUDIT INTELLIGENCE</div>
+      <h1>Evidence-backed AI auditor</h1>
+      <p>Investigate the records. Understand the risks. Make informed decisions with policy and evidence side by side.</p>
+      <div class="aa-chips"><span>Administrator only</span><span>Read-only tools</span><span>Policy retrieval</span></div>
+    </div>
+    <div class="aa-emblem" aria-hidden="true">
+      <svg viewBox="0 0 160 160" fill="none"><circle cx="80" cy="80" r="73" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="3 7"/><circle cx="80" cy="80" r="59" stroke="currentColor" stroke-opacity=".32"/><path d="M80 37 116 51v28c0 23-14 38-36 47-22-9-36-24-36-47V51l36-14Z" fill="white" fill-opacity=".45" stroke="currentColor" stroke-width="2.5"/><path d="m63 80 12 12 23-26" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="7" r="4" fill="currentColor"/><circle cx="153" cy="80" r="4" fill="currentColor"/><circle cx="7" cy="80" r="4" fill="currentColor"/></svg>
+      <span>Evidence first</span>
+    </div>
+  </header>
+  <div class="aa-workspace">
+    <section class="card aa-form-card">
+      <div class="aa-section-head"><span class="aa-index">01</span><div><h2>Start an investigation</h2><p class="small muted">Choose the scope and ask a question.</p></div></div>
+      <form method="post" id="aa-form">
+        <label class="label" for="aa-case">Case scope</label>
+        <select id="aa-case" class="input" name="case_code"><option value="">Organization overview</option>{% for c in cases|sort %}<option value="{{ c }}" {{ 'selected' if selected==c }}>{{ c }}</option>{% endfor %}</select>
+        <div class="aa-question-label"><label class="label" for="aa-question">Investigation question</label><span class="tiny muted" id="aa-counter">{{ (question or '')|length }}/600</span></div>
+        <textarea required id="aa-question" class="input" name="question" maxlength="600" rows="4" placeholder="For example: Why is this case held for review?">{{ question or '' }}</textarea>
+        <p class="aa-privacy">Do not include personal data or secrets. If Gemini is configured, your question and minimized evidence are sent to Gemini.</p>
+        <button type="submit" class="btn aa-submit" data-keep="1" id="aa-submit"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Investigate</span><span class="aa-arrow" aria-hidden="true">→</span></button>
+        <p class="small muted aa-loading" id="aa-loading" role="status" hidden>Investigation submitted. Retrieving evidence…</p>
+      </form>
+    </section>
+    <aside class="card aa-guide">
+      <div class="aa-section-head"><span class="aa-index">02</span><div><h2>Quick investigations</h2><p class="small muted">Choose a prompt to get started.</p></div></div>
+      <div class="aa-prompts">
+        <button type="button" data-question="Check ledger integrity and explain the verification results."><span class="aa-prompt-icon" aria-hidden="true">01</span><span><b>Ledger integrity</b><small>Check the audit trail</small></span><span aria-hidden="true">↗</span></button>
+        <button type="button" data-question="Investigate the selected case and explain its risk signals with policy references." data-case="1"><span class="aa-prompt-icon" aria-hidden="true">02</span><span><b>Fraud risk</b><small>Review suspicious signals</small></span><span aria-hidden="true">↗</span></button>
+        <button type="button" data-question="Analyze the General Fund balance and explain the rules governing allocations."><span class="aa-prompt-icon" aria-hidden="true">03</span><span><b>Fund audit</b><small>Review available funds</small></span><span aria-hidden="true">↗</span></button>
+        <button type="button" data-question="What policy and evidence are required to close a suspicious case?" data-case="1"><span class="aa-prompt-icon" aria-hidden="true">04</span><span><b>Closure policy</b><small>Understand review requirements</small></span><span aria-hidden="true">↗</span></button>
+      </div>
+      <p class="small aa-guard"><b>Human oversight stays in control.</b> The auditor cannot approve cases, authorize decisions or transfer money.</p>
+    </aside>
+  </div>
+  {% if result %}
+  {% set ai = result.mode == 'Gemini tool-assisted investigation' %}
+  <section class="aa-results" id="aa-results" aria-labelledby="aa-result-title">
+    <div class="aa-results-heading"><div><div class="eyebrow">Investigation result</div><h2 id="aa-result-title">Audit report</h2></div><span class="badge {{ 'b-ok' if ai else 'b-warn' }}"><span class="dot"></span>{{ 'Gemini assisted' if ai else 'Deterministic fallback' }}</span></div>
+    <article class="card aa-answer {{ 'aa-answer-ai' if ai else 'aa-answer-fallback' }}">
+      <div class="aa-answer-title"><h3>{{ result.mode }}</h3><span class="pill">{{ selected or 'Organization overview' }}</span></div>
+      <p class="aa-answer-text">{{ result.answer }}</p>
+      <p class="small muted">{{ 'Model-generated text is advisory. Verify conclusions against the tool outputs.' if ai else 'No AI conclusion is claimed. The evidence below is calculated by the application.' }}</p>
+    </article>
+    <div class="aa-results-grid">
+      <section>
+        <div class="aa-section-head aa-evidence-head"><span class="aa-index">03</span><div><h2>Tool evidence</h2><p class="small muted">{{ result.evidence|length }} read-only tool results</p></div></div>
+        <div class="aa-evidence">
+        {% for e in result.evidence %}
+          {% set v = e.result %}
+          <article class="card aa-evidence-card">
+            <div class="aa-tool-header"><span class="aa-tool-icon" aria-hidden="true">{{ {'ledger_check':'↔','case_summary':'▤','risk_signals':'!','fund_summary':'₹'}.get(e.tool,'•') }}</span><div><h3>{{ {'ledger_check':'Ledger integrity','case_summary':'Case overview','risk_signals':'Risk signals','fund_summary':'General Fund'}.get(e.tool,e.tool) }}</h3><span class="tiny muted">{{ e.tool }}</span></div></div>
+            {% if v.status is defined %}<p class="muted">{{ v.status }}</p>
+            {% elif e.tool == 'ledger_check' %}
+              <span class="badge {{ 'b-ok' if v.ok else 'b-bad' }}">{{ 'Integrity check passed' if v.ok else 'Integrity issue detected' }}</span>
+              <div class="aa-metrics"><div><strong>{{ v.checked }}</strong><span>Entries checked</span></div><div><strong>{{ v.problem_count }}</strong><span>Problems</span></div></div>
+              {% if v.first_sequence is not none %}<p class="small">First affected sequence: #{{ v.first_sequence }}</p>{% endif %}
+            {% elif e.tool == 'fund_summary' %}
+              <div class="aa-metrics"><div><strong>{{ v.available|rupees }}</strong><span>Available balance</span></div>{% if v.selected_case_gap is not none %}<div><strong>{{ v.selected_case_gap|rupees }}</strong><span>Selected case gap</span></div>{% endif %}</div>
+            {% elif e.tool == 'case_summary' %}
+              <span class="pill">{{ v.case_code }} · {{ v.state|replace('_',' ') }}</span>
+              <div class="aa-metrics"><div><strong>{{ v.raised|rupees }}</strong><span>Raised</span></div><div><strong>{{ v.spent|rupees }}</strong><span>Spent</span></div><div><strong>{{ v.proof_count }}</strong><span>Proofs</span></div><div><strong>{{ v.open_flags }}</strong><span>Open flags</span></div></div>
+            {% elif e.tool == 'risk_signals' %}
+              <div class="aa-metrics"><div><strong>{{ v.priority if v.priority is not none else '—' }}</strong><span>Review priority</span></div><div><strong>{{ v.open_rules|length }}</strong><span>Open rules</span></div></div>
+              {% if v.signals %}<div class="aa-signal-list">{% for s in v.signals %}<span>{{ s.type|replace('_',' ') }} · +{{ s.points }}</span>{% endfor %}</div>{% endif %}
+              <p class="tiny muted">Heuristic priority, not a probability of fraud.</p>
+            {% endif %}
+            <details class="aa-raw"><summary>Inspect raw evidence</summary><pre>{{ e.result|tojson(indent=2) }}</pre></details>
+          </article>
+        {% else %}<p class="card muted">No tool evidence was returned.</p>{% endfor %}
+        </div>
+      </section>
+      <section>
+        <div class="aa-section-head aa-evidence-head"><span class="aa-index">04</span><div><h2>Retrieved policy</h2><p class="small muted">{{ result.policies|length }} relevant policy references</p></div></div>
+        <div class="aa-policy-list">{% for p in result.policies %}<article class="card aa-policy"><span class="aa-policy-id">{{ p.id }}</span><div><h3>{{ p.title }}</h3><p>{{ p.text }}</p></div></article>{% else %}<p class="card muted">No policies returned.</p>{% endfor %}</div>
+      </section>
+    </div>
+  </section>
+  {% else %}
+  <section class="aa-empty"><div class="aa-empty-icon" aria-hidden="true">⌕</div><div><h3>Ready for your first investigation</h3><p class="muted small">Your report, evidence cards and relevant policy references will appear here after you investigate.</p></div></section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/ai-auditor.js" defer></script>{% endblock %}

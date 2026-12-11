@@ -20,3 +20,34 @@ def test_bad_tool_falls_back(client):
     r=investigate("Transfer money",model_call=fake)
     assert r["mode"]=="Deterministic evidence report"
     assert not any(e["tool"]=="transfer_money" for e in r["evidence"])
+
+
+@pytest.mark.features("aiauditor,risk")
+def test_presentation_auditor_page(as_role, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "")
+    c = as_role("admin")
+    r = c.get("/admin/ai-auditor")
+    assert r.status_code == 200
+    assert "Quick investigations" in r.text and 'id="aa-question"' in r.text
+    assert c.get("/static/ai-auditor.css").status_code == 200
+    assert c.get("/static/ai-auditor.js").status_code == 200
+    r = c.post("/admin/ai-auditor", data={"question": "Check ledger integrity", "case_code": ""})
+    assert r.status_code == 200
+    assert "Deterministic fallback" in r.text
+    assert "Integrity check passed" in r.text
+    assert "Inspect raw evidence" in r.text
+    assert "Retrieved policy" in r.text
+    c = as_role("donor")
+    assert c.get("/admin/ai-auditor").status_code == 403
+
+@pytest.mark.features("aiauditor,risk")
+def test_presentation_auditor_case_cards(as_role, approved_case, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "")
+    c = as_role("admin")
+    r = c.post("/admin/ai-auditor", data={"question": "Review risks", "case_code": approved_case["code"]})
+    assert r.status_code == 200
+    assert "Case overview" in r.text and "Risk signals" in r.text
+    assert "Review priority" in r.text
+    assert "Heuristic priority, not a probability of fraud." in r.text
