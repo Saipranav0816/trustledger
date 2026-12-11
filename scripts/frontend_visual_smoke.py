@@ -31,7 +31,7 @@ with sync_playwright() as p:
     capture(home, "02-follow-my-rupee-start.png")
     home.locator('[data-rj-jump="7"]').click()
     home.wait_for_timeout(650)
-    assert home.locator("[data-rj-name]").inner_text() == "Impact"
+    assert home.locator("[data-rj-name]").inner_text() == "Impact", f"stage={home.locator('[data-rj-name]').inner_text()}, progress={home.evaluate('window.scrollY')}, js={home.evaluate('document.querySelector(\"[data-rupee-journey]\").dataset.rjReady')}"
     capture(home, "03-follow-my-rupee-impact.png")
     home.locator("[data-rj-replay]").click()
     home.wait_for_timeout(450)
