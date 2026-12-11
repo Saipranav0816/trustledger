@@ -6,7 +6,7 @@
   <div class="stat"><div class="label">Shared so far</div><b>{{ t.shared|rupees }}</b></div>
   <div class="stat"><div class="label">Gifts</div><b>{{ t.gifts }}</b></div>
 </div>
-{% if t.idle %}<div class="task red" style="margin-bottom:16px"><div class="md:col-span-12"><b>{{ t.idle|plural("gift") }} {{ "has" if t.idle|length == 1 else "have" }} waited more than {{ t.idle_days }} days.</b> Donors trusted you to decide, so please share them soon.</div></div>{% endif %}
+<section class="card ex-chart-card"><h2>Allocation breakdown</h2><div class="ex-bar-list"><div><span>Shared to needs</span><div class="ex-meter"><span style="width:{{ 100*t.shared/(t.shared+t.balance) if t.shared+t.balance else 0 }}%"></span></div><strong>{{ t.shared|rupees }}</strong></div><div><span>Awaiting allocation</span><div class="ex-meter"><span style="width:{{ 100*t.balance/(t.shared+t.balance) if t.shared+t.balance else 0 }}%"></span></div><strong>{{ t.balance|rupees }}</strong></div></div><p class="small muted">Allocations remain subject to approved caps and existing authorization.</p></section>{% if t.idle %}<div class="task red" style="margin-bottom:16px"><div class="md:col-span-12"><b>{{ t.idle|plural("gift") }} {{ "has" if t.idle|length == 1 else "have" }} waited more than {{ t.idle_days }} days.</b> Donors trusted you to decide, so please share them soon.</div></div>{% endif %}
 
 <div class="section-title"><h2>Open needs</h2></div>
 {% if not needs %}<div class="card">No approved needs are open right now. Approve a need in <a href="/admin">Today</a> first.</div>{% endif %}
@@ -16,7 +16,7 @@
   <div class="md:col-span-5"><a href="/case/{{ c.code }}" style="color:var(--ink);text-decoration:none"><span class="hash">{{ c.code }}</span> <b>{{ c.title }}</b></a>
     <div class="text-xs">{{ c.beneficiary.village }} · {{ c.raised|rupees }} of {{ c.cap|rupees }} · approved {{ c.waiting_since|ist }}</div>
     <div class="row" style="gap:6px;margin-top:6px">{% for tg in c.tags %}<span class="badge b-info">{{ tg }}</span>{% endfor %}</div></div>
-  <div class="md:col-span-3 text-sm"><b>{{ c.left|rupees }}</b> still needed</div>
+  <div class="md:col-span-3 text-sm"><b>{{ c.left|rupees }}</b> still needed<div class="ex-meter"><span style="width:{{ [100,100*c.raised/c.cap]|min if c.cap else 0 }}%"></span></div></div>
   <div class="md:col-span-4">
     {% if c.created_by == me.id %}<span class="small muted">You posted this need: another admin must share to it.</span>
     {% elif t.balance > 0 %}
