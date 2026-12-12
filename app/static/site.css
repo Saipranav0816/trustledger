@@ -363,3 +363,11 @@ a.tl-tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-up);border-co
   .tl-tile-s{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.tl-donate-bar{animation:none}}
+
+/* Admin sidebar groups (frontend-lab) */
+.tl-side-groups{display:grid;gap:2px}
+.tl-side-group{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:2px}
+.tl-side-group-title{font:600 11px/1.2 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 12px 6px}
+.tl-side-group:nth-of-type(2) .tl-side-group-title{color:var(--primary)}
+.tl-workspace .tl-sidebar{scrollbar-width:thin}
+@media(min-width:1080px){.tl-workspace .tl-side-groups a{padding-top:7px;padding-bottom:7px;min-height:0}}

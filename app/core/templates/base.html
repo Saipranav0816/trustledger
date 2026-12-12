@@ -19,7 +19,7 @@
 {% set role = user.role if user else 'public' %}
 {% set links = nav_for(user.role if user else None) %}
 {% set here = request.url.path %}
-{% set PRI = {'admin':['/admin','/admin/emergency','/admin/risk','/admin/fund','/needs','/admin/stock','/catalog','/ledger','/coordinator','/admin/tax','/wall','/admin/flags','/admin/concerns'],
+{% set PRI = {'admin':['/admin','/admin/risk','/admin/fraudgraph','/admin/flags','/admin/smartfund','/admin/emergency','/ledger','/anchors','/needs','/admin/stock','/catalog','/admin/fund','/admin/tax','/wall','/admin/concerns'],
    'coordinator':['/coordinator','/catalog','/needs','/sms-inbox','/ledger'],
    'donor':['/needs','/give','/my-donations','/my-impact','/dashboard','/ledger','/trust'], 'public':['/needs','/dashboard','/ledger','/trust']} %}
 {% set ns = namespace(o=[]) %}{% for h in PRI.get(role, []) %}{% for n in links if n.href == h %}{% set ns.o = ns.o + [n] %}{% endfor %}{% endfor %}
@@ -54,9 +54,25 @@
     {% if user and here != '/' %}
     <aside class="tl-sidebar" aria-label="Workspace navigation">
       <div class="tl-side-label">{{ role|capitalize }} workspace</div>
+      {% set GROUPS = {'admin': [
+          ('Overview', ['/admin']),
+          ('Intelligence & security', ['/admin/risk','/admin/fraudgraph','/admin/flags','/admin/smartfund','/admin/emergency','/ledger','/anchors','/ngo-index','/admin/demo-tools']),
+          ('Operations', ['/needs','/coordinator','/admin/stock','/catalog','/admin/witnesses','/sms-inbox','/coordinator/offline']),
+          ('Money & donors', ['/admin/fund','/admin/tax','/wall','/admin/concerns','/reviews','/admin/support']),
+          ('Public site', ['/dashboard','/trust','/how-it-works','/about','/faq','/contact'])]} %}
+      {% if role in GROUPS %}
+      <nav aria-label="All workspace pages" class="tl-side-groups"><a href="/"><span class="tl-nav-marker" aria-hidden="true"></span>Home</a>
+      {% set ns2 = namespace(used=['/']) %}
+      {% for title, hrefs in GROUPS[role] %}{% set items = [] %}{% for h in hrefs %}{% for n in links if n.href == h %}{% set _ = items.append(n) %}{% endfor %}{% endfor %}
+        {% if items %}<div class="tl-side-group"><div class="tl-side-group-title">{{ title }}</div>
+        {% for n in items %}{% set ns2.used = ns2.used + [n.href] %}<a href="{{ n.href }}" {% if here == n.href %}aria-current="page"{% endif %}><span class="tl-nav-marker" aria-hidden="true"></span>{{ n.label }}</a>{% endfor %}</div>{% endif %}
+      {% endfor %}
+      {% set rest = links|rejectattr('href','in',ns2.used)|list %}{% if rest %}<div class="tl-side-group"><div class="tl-side-group-title">More</div>{% for n in rest %}<a href="{{ n.href }}" {% if here == n.href %}aria-current="page"{% endif %}><span class="tl-nav-marker" aria-hidden="true"></span>{{ n.label }}</a>{% endfor %}</div>{% endif %}
+      </nav>
+      {% else %}
       <nav aria-label="All workspace pages"><a href="/" {% if here == '/' %}aria-current="page"{% endif %}>Home</a>
       {% for n in links if n.href != '/' %}<a href="{{ n.href }}" {% if here == n.href %}aria-current="page"{% endif %}><span class="tl-nav-marker" aria-hidden="true"></span>{{ n.label }}</a>{% endfor %}</nav>
-      
+      {% endif %}
     </aside>
     {% endif %}
     <main class="page" data-route="{{ here }}" id="main-content" tabindex="-1">
